@@ -1,0 +1,553 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "rm": "https://www.radiomicelio.es/vocab/"
+  },
+  "@id": "https://www.radiomicelio.es/utilidades/perspectiva-3d/ontologia/",
+  "@graph": [
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d",
+      "@type": "WebApplication",
+      "name": "Perspectiva 3D",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Canvas y caché del navegador.",
+      "isAccessibleForFree": true,
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "featureList": "Vista 3D en perspectiva cónica e isométrica; alzado, perfil, planta y zaga en un lateral redimensionable; caché en el navegador con vaciado.",
+      "about": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/alzado"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perfil"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/planta"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/zaga"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vista-isometrica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perspectiva-conica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ],
+      "isPartOf": {
+        "@id": "https://www.radiomicelio.es/#website"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema",
+      "@type": "DefinedTermSet",
+      "name": "Perspectiva 3D",
+      "description": "Vistas con las que se define un volumen en el modelado industrial: ortográficas y de volumen.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/ontologia/",
+      "hasDefinedTerm": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/alzado"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perfil"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/planta"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/zaga"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vista-isometrica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perspectiva-conica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Vistas ortográficas",
+      "alternateName": [
+        "Orthographic views",
+        "Proyección ortogonal",
+        "Vistas diédricas"
+      ],
+      "description": "Proyecciones paralelas sobre los planos del triedro. Cada una conserva las medidas del plano que mira y no tiene punto de fuga. Cruzadas, fijan el volumen: lo que cambia en una vista tiene que seguir midiendo lo mismo en las otras.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/vistas-ortograficas/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Vistas ortográficas",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Orthographic views",
+          "@language": "en"
+        },
+        {
+          "@value": "Proyección ortogonal",
+          "@language": "es"
+        },
+        {
+          "@value": "Vistas diédricas",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Proyecciones paralelas sobre los planos del triedro. Cada una conserva las medidas del plano que mira y no tiene punto de fuga. Cruzadas, fijan el volumen: lo que cambia en una vista tiene que seguir midiendo lo mismo en las otras.",
+        "@language": "es"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/alzado",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Alzado",
+      "alternateName": [
+        "Front view",
+        "Vista frontal"
+      ],
+      "description": "Vista ortográfica desde delante. Fija el ancho y el alto: en un vehículo, los faros, la parrilla y el parabrisas. No muestra la longitud.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/alzado/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Alzado",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Front view",
+          "@language": "en"
+        },
+        {
+          "@value": "Vista frontal",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Vista ortográfica desde delante. Fija el ancho y el alto: en un vehículo, los faros, la parrilla y el parabrisas. No muestra la longitud.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/zaga"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perfil"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perfil",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Perfil",
+      "alternateName": [
+        "Side view",
+        "Vista lateral",
+        "Alzado lateral"
+      ],
+      "description": "Vista ortográfica del costado izquierdo. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/perfil/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Perfil",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Side view",
+          "@language": "en"
+        },
+        {
+          "@value": "Vista lateral",
+          "@language": "es"
+        },
+        {
+          "@value": "Alzado lateral",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Vista ortográfica del costado izquierdo. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/planta"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/alzado"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/planta",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Planta",
+      "alternateName": [
+        "Top view",
+        "Vista superior",
+        "Planta superior"
+      ],
+      "description": "Vista ortográfica desde arriba. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/planta/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Planta",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Top view",
+          "@language": "en"
+        },
+        {
+          "@value": "Vista superior",
+          "@language": "es"
+        },
+        {
+          "@value": "Planta superior",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Vista ortográfica desde arriba. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perfil"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/zaga",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Zaga",
+      "alternateName": [
+        "Rear view",
+        "Vista posterior",
+        "Alzado posterior"
+      ],
+      "description": "Vista ortográfica desde atrás. Repite el ancho y el alto desde el otro extremo: el cierre del volumen y, en un vehículo, el maletero, los pilotos y el difusor.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/zaga/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Zaga",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Rear view",
+          "@language": "en"
+        },
+        {
+          "@value": "Vista posterior",
+          "@language": "es"
+        },
+        {
+          "@value": "Alzado posterior",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Vista ortográfica desde atrás. Repite el ancho y el alto desde el otro extremo: el cierre del volumen y, en un vehículo, el maletero, los pilotos y el difusor.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/alzado"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Vistas de volumen",
+      "alternateName": [
+        "3D views",
+        "Proyección tridimensional"
+      ],
+      "description": "Las vistas que enseñan el sólido ya cruzado en los tres ejes. La isométrica lo hace sin punto de fuga; la perspectiva cónica, con el recorte de una cámara o del ojo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/vistas-tridimensionales/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Vistas de volumen",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "3D views",
+          "@language": "en"
+        },
+        {
+          "@value": "Proyección tridimensional",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Las vistas que enseñan el sólido ya cruzado en los tres ejes. La isométrica lo hace sin punto de fuga; la perspectiva cónica, con el recorte de una cámara o del ojo.",
+        "@language": "es"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vista-isometrica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Vista isométrica",
+      "alternateName": [
+        "Isometric view",
+        "Vista axonométrica"
+      ],
+      "description": "Proyección en la que los tres ejes se ven con la misma escala. Muestra el volumen sin la deformación del punto de fuga, así que sirve para reconocer piezas y comprobar que las vistas no se contradicen.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/vista-isometrica/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Vista isométrica",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Isometric view",
+          "@language": "en"
+        },
+        {
+          "@value": "Vista axonométrica",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Proyección en la que los tres ejes se ven con la misma escala. Muestra el volumen sin la deformación del punto de fuga, así que sirve para reconocer piezas y comprobar que las vistas no se contradicen.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perspectiva-conica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perspectiva-conica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Perspectiva cónica",
+      "alternateName": [
+        "Perspective view",
+        "Perspectiva"
+      ],
+      "description": "Proyección con punto de fuga. Lo que está más lejos se ve más pequeño, como en una cámara o en el ojo. Es la vista con la que se juzgan las proporciones percibidas, no las cotas del plano.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/perspectiva-conica/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Perspectiva cónica",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Perspective view",
+          "@language": "en"
+        },
+        {
+          "@value": "Perspectiva",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Proyección con punto de fuga. Lo que está más lejos se ve más pequeño, como en una cámara o en el ojo. Es la vista con la que se juzgan las proporciones percibidas, no las cotas del plano.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vista-isometrica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Blueprint",
+      "alternateName": [
+        "Reference box",
+        "Caja de referencia",
+        "Planos de fondo"
+      ],
+      "description": "Las vistas ortográficas colocadas como planos perpendiculares entre sí. Al ajustar el sólido en una, el cambio se lee en las demás y en la vista de volumen. Así el modelo mantiene las proporciones desde cualquier ángulo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/blueprint/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Blueprint",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Reference box",
+          "@language": "en"
+        },
+        {
+          "@value": "Caja de referencia",
+          "@language": "es"
+        },
+        {
+          "@value": "Planos de fondo",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Las vistas ortográficas colocadas como planos perpendiculares entre sí. Al ajustar el sólido en una, el cambio se lee en las demás y en la vista de volumen. Así el modelo mantiene las proporciones desde cualquier ángulo.",
+        "@language": "es"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/alzado"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perfil"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/planta"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/zaga"
+        }
+      ]
+    }
+  ]
+}

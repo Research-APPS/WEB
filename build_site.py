@@ -38,6 +38,7 @@ from entities import (
 from project_data import BRANCHES, GROUPS, PROFILES, group_profiles
 from project_pages import EN_CONSTRUCCION, build_project, project_graph
 from comic_pages import COMIC_CSS, build_comics, comic_cards, load_comics
+from utilidades_pages import build_utilidades, utilidades_css
 
 ONTOLOGY_NS = f"{SITE_URL}/ontology#"
 ROOT = Path(__file__).parent
@@ -427,6 +428,29 @@ APP_JS = r"""
 """
 
 
+SPACES = (
+    ("/utilidades/", "Utilidades"),
+    ("/tecnologia/it/", "Tecnología"),
+    ("/atlas/", "Wiki musical"),
+    ("/lab/", "Laboratorio"),
+    ("/chess-lab/", "Chess Lab"),
+    ("/story-lab/", "Story Lab"),
+    ("/arcade/", "Arcade"),
+    ("/escena/", "Escena"),
+    ("/productora/", "Productora"),
+)
+
+
+def _space_links(active_path):
+    parts = []
+    for href, label in SPACES:
+        on = bool(active_path) and (active_path == href or active_path.startswith(href))
+        current = ' aria-current="page"' if active_path == href else ""
+        mark = " active-onto" if on else ""
+        parts.append(f'<a class="side-person{mark}" href="{href}"{current}>{label}</a>')
+    return "".join(parts)
+
+
 def build_sidebar_html(active_section=None, active_path=None):
     sections = []
     for branch, info in BRANCHES.items():
@@ -449,12 +473,8 @@ def build_sidebar_html(active_section=None, active_path=None):
     return f'''<aside class="sidebar" id="sidebar"><div class="sidebar-inner">
       <a class="side-home" href="/">RADIO MICELIO <span>Inicio ↗</span></a>
       <div class="side-section-label">El proyecto</div>{"".join(sections)}
-      <details class="side-resources"{" open" if active_section in ("wiki", "lab", "tecnologia") else ""}><summary>Otros espacios</summary>
-        <nav aria-label="Otros espacios"><a class="side-person" href="/tecnologia/it/">Tecnología</a>
-        <a class="side-person" href="/atlas/">Wiki musical</a>
-        <a class="side-person" href="/lab/">Laboratorio</a><a class="side-person" href="/chess-lab/">Chess Lab</a>
-        <a class="side-person" href="/story-lab/">Story Lab</a><a class="side-person" href="/arcade/">Arcade</a>
-        <a class="side-person" href="/escena/">Escena</a><a class="side-person" href="/productora/">Productora</a></nav>
+      <details class="side-resources"{" open" if active_section in ("wiki", "lab", "tecnologia", "utilidades") else ""}><summary>Otros espacios</summary>
+        <nav aria-label="Otros espacios">{_space_links(active_path)}</nav>
       </details><a class="side-ontology" href="/ontologia/">Ontología del proyecto ↗</a>
     </div></aside>'''
 
@@ -1770,7 +1790,7 @@ def build():
                 p.rmdir()
     DOCS.mkdir(parents=True, exist_ok=True)
 
-    write_text(DOCS / "assets" / "style.css", STYLE_CSS + (ROOT / "assets_src" / "project.css").read_text(encoding="utf-8") + COMIC_CSS)
+    write_text(DOCS / "assets" / "style.css", STYLE_CSS + (ROOT / "assets_src" / "project.css").read_text(encoding="utf-8") + COMIC_CSS + utilidades_css())
     write_text(DOCS / "assets" / "app.js", APP_JS)
     write_text(DOCS / "assets" / "graph.js", GRAPH_JS)
     write_text(DOCS / "CNAME", "www.radiomicelio.es\n")
@@ -1801,6 +1821,7 @@ def build():
     build_arcade_game_pages()
     build_upcoming_pages()
     build_tecnologia()
+    build_utilidades(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, with_context)
     build_404()
     build_graph_data()
     build_ontology_jsonld()

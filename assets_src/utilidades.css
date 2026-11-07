@@ -1,0 +1,259 @@
+/* Perspectiva 3D. El resto del sitio no usa estas clases. */
+.page-util .p3d-alias {
+  margin-top: -6px;
+  color: var(--muted);
+  font: italic 15px/1.4 Georgia, serif;
+}
+.p3d-term-list { padding-left: 18px; }
+.p3d-term-list li { margin: 0 0 10px; }
+
+body.page-util-tool .content-col {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body.page-util-tool main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  width: 100%;
+  padding: 10px 12px 18px;
+}
+body.page-util-tool footer.site { max-width: none; }
+body.page-util-tool h1 { font-size: clamp(28px, 4vw, 40px); }
+body.page-util-tool .lead { margin-bottom: 12px; }
+
+.p3d-app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 70vh;
+  min-height: 70dvh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.p3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.p3d-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.p3d-group-label {
+  padding-left: 2px;
+  color: var(--muted);
+  font: 650 10px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.p3d-seg {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #14181f;
+}
+.p3d-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.p3d-bar button svg { width: 16px; height: 16px; flex: none; display: block; }
+.p3d-bar button[aria-pressed="true"] {
+  color: var(--text);
+  background: rgba(239, 43, 43, .16);
+}
+.p3d-bar button:hover { background: rgba(255, 255, 255, .06); }
+.p3d-bar button[aria-pressed="true"]:hover { background: rgba(239, 43, 43, .22); }
+.p3d-cache {
+  margin: 0 8px 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.p3d-stage {
+  flex: 1;
+  min-height: 68vh;
+  min-height: 68dvh;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  min-width: 0;
+}
+.p3d-main { flex: 1 1 auto; min-width: 0; min-height: 0; }
+.p3d-side {
+  flex: 0 0 var(--side, 32%);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.p3d-stage.is-stack { flex-direction: column; }
+.p3d-stage.is-stack .p3d-side { flex-direction: row; flex-basis: var(--side, 38%); }
+
+.p3d-view {
+  position: relative;
+  flex: var(--grow, 1) 1 0;
+  min-width: 0;
+  min-height: 0;
+  background: #10141a;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.p3d-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.p3d-view.is-linked { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.p3d-cap {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(16, 20, 26, .78);
+  color: #e7edf4;
+  text-decoration: none;
+  font: 600 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .02em;
+}
+.p3d-cap span {
+  display: block;
+  color: #9aa6b4;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+.p3d-axes {
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  bottom: 8px;
+  margin: 0;
+  color: #9aa6b4;
+  font-size: 11px;
+  pointer-events: none;
+}
+.p3d-split {
+  flex: 0 0 18px;
+  touch-action: none;
+  position: relative;
+  background: transparent;
+}
+.p3d-split::after {
+  content: "";
+  position: absolute;
+  background: #3a414c;
+  border-radius: 2px;
+}
+.p3d-split-side { cursor: col-resize; }
+.p3d-split-side::after { top: 18%; bottom: 18%; left: 7px; width: 4px; }
+.p3d-split-row { cursor: row-resize; }
+.p3d-split-row::after { left: 18%; right: 18%; top: 7px; height: 4px; }
+.p3d-stage.is-stack .p3d-split-side { cursor: row-resize; }
+.p3d-stage.is-stack .p3d-split-side::after { top: 7px; bottom: auto; left: 18%; right: 18%; width: auto; height: 4px; }
+.p3d-stage.is-stack .p3d-split-row { cursor: col-resize; }
+.p3d-stage.is-stack .p3d-split-row::after { left: 7px; right: auto; top: 18%; bottom: 18%; width: 4px; height: auto; }
+.p3d-split:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+
+.p3d-notes { margin-top: 16px; }
+.p3d-notes summary { cursor: pointer; font-weight: 650; }
+.p3d-notes p { max-width: 68ch; }
+
+body.util-capture { overflow: hidden; }
+body.util-capture .p3d-copy,
+body.util-capture .crumbs,
+body.util-capture header.site,
+body.util-capture footer.site,
+body.util-capture .sidebar,
+body.util-capture .sidebar-backdrop { display: none !important; }
+body.util-capture .content-col { height: 100dvh; min-height: 0; overflow: hidden; }
+body.util-capture main { padding: 0; min-height: 0; height: 100%; overflow: hidden; }
+body.util-capture .p3d-app {
+  min-height: 0;
+  height: 100%;
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+body.util-capture .p3d-stage { min-height: 0; }
+body.util-capture .p3d-bar { padding: 8px 8px 0; }
+.p3d-seg-wrap { flex-wrap: wrap; }
+.p3d-bar button.p3d-unit { min-width: 36px; padding: 0 8px; justify-content: center; }
+.p3d-len {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 8px;
+  color: var(--text-2);
+  font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.p3d-len[hidden] { display: none; }
+.p3d-len input {
+  width: 72px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #0e1218;
+  color: var(--text);
+  font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.p3d-keys {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 12px;
+  background: #0b0e18e6;
+  border: 1px solid var(--line);
+  color: #e7edf4;
+  font: 500 14px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px) scale(.96);
+  transition: opacity .12s ease-out, transform .12s ease-out;
+}
+.p3d-keys.on { opacity: 1; transform: none; }
+.p3d-keys kbd {
+  font: 600 18px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-width: 36px;
+  text-align: center;
+  padding: 8px 10px 7px;
+  border-radius: 8px;
+  background: #2a303a;
+  color: #c5ced8;
+  box-shadow: 0 2px 0 #15181e;
+}
+.p3d-keys kbd.on {
+  background: #ffe66a;
+  color: #201a00;
+  box-shadow: 0 2px 0 #b09a2c;
+}
+@media (prefers-reduced-motion: reduce) {
+  .p3d-keys { transition: none; transform: none; }
+}

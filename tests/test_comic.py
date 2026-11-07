@@ -115,6 +115,10 @@ class ComicTest(unittest.TestCase):
         order = [html.index('aria-label="Zoo"'), html.index('aria-label="Sísmico"'), html.index('aria-label="Jaula"')]
         self.assertEqual(order, sorted(order))
 
+    def test_comic_hub_lists_chapters_before_characters(self):
+        html = (build_site.DOCS / "comic" / "index.html").read_text()
+        self.assertLess(html.index("<h2>Capítulos</h2>"), html.index("Personajes</a></h2>"))
+
     def test_lists_and_quotes(self):
         html = text_html([{"type": "list-item", "list": "ordered", "spans": [{"text": "a"}]}, {"type": "quote", "spans": [{"text": "b", "italic": True}]}])
         self.assertEqual(html, "<ol>\n<li>a</li>\n</ol>\n<blockquote><em>b</em></blockquote>")

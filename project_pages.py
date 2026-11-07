@@ -236,10 +236,10 @@ def build_project(shell, write_text, write_json, docs, crumbs_html, crumbs_jsonl
 
     for key, b in BRANCHES.items():
         body = f'<p class="eyebrow">Radio Micelio · {"Música" if key == "banda" else "Historias"}</p><h1>{b["label"]}</h1><p class="lead">{b["description"]}</p>'
+        body += (branch_extra or {}).get(key, "")  # lo propio de la rama primero: en el cómic, los capítulos antes que los personajes
         for group, g in GROUPS.items():
             if g["branch"] == key:
                 body += f'<section class="roster-section"><div class="section-heading"><h2><a href="{g["url"]}">{g["label"]}</a></h2><span>{len(group_profiles(group)):02d}</span></div>{cards(group_profiles(group))}</section>'
-        body += (branch_extra or {}).get(key, "")
         body += ontology_link(b["url"] + "ontologia/", f"Ontología · {b['label']}")
         branch_node = next(n for n in graph if n["@id"] == abs_url(f"/id/{key}"))
         page(b["url"], b["label"], b["description"], body,

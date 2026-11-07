@@ -8,7 +8,7 @@
   "@id": "mf:MicrofoniaOntology",
   "dcterms:title": "Ontología de microfonía",
   "dcterms:license": "https://creativecommons.org/licenses/by/4.0/",
-  "dcterms:created": "2026-11-07T13:41:03+01:00",
+  "dcterms:created": "2026-11-07T17:39:14+01:00",
   "@graph": [
     {
       "@id": "mf:MicrofoniaScheme",
