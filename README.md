@@ -190,3 +190,11 @@ Referencias del modelo: [identidad en JSON-LD (W3C)](https://www.w3.org/TR/json-
 Archivos de implementación: `project_data.py` valida los datos;
 `project_pages.py` genera fichas y ontologías; `assets_src/project.css` define su
 presentación; `build_site.py` construye el conjunto del sitio.
+
+## Cómics por capas (desde Comic Stage)
+
+Comic Stage (rm_prod, la fuente de verdad) exporta cada cómic aquí: `content/comic/<slug>.json`, un contrato versionado
+(`schema_version` 1.x) con las páginas publicadas por capas (imagen, zonas, relato) y su ontología, más las imágenes en
+`assets_src/comic/<slug>/`. `comic_pages.py` genera `/comic/<slug>/`: HTML legible sin JavaScript, con las zonas como enlaces, el
+relato, las entidades con su jerarquía y relaciones, JSON-LD (`ComicStory`) y el propio contrato en `/comic/<slug>/ontologia.json`.
+El JSON solo trae datos; aquí se escapa todo. Para actualizar: exportar desde Comic Stage, `python3 build_site.py` y revisar antes del commit.

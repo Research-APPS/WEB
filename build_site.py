@@ -37,6 +37,7 @@ from entities import (
 
 from project_data import BRANCHES, GROUPS, PROFILES, group_profiles
 from project_pages import EN_CONSTRUCCION, build_project, project_graph
+from comic_pages import COMIC_CSS, build_comics, comic_cards, load_comics
 
 ONTOLOGY_NS = f"{SITE_URL}/ontology#"
 ROOT = Path(__file__).parent
@@ -1755,6 +1756,7 @@ def build_robots():
 
 def build():
     project_graph()  # Valida también la ontología antes de sustituir docs/.
+    comics = load_comics(ROOT)  # y los cómics exportados por Comic Stage
     domain_ids = {d["id"] for d in DOMAINS}
     for profile in PROFILES:
         if not set(profile["dominios"]).issubset(domain_ids):
@@ -1768,7 +1770,7 @@ def build():
                 p.rmdir()
     DOCS.mkdir(parents=True, exist_ok=True)
 
-    write_text(DOCS / "assets" / "style.css", STYLE_CSS + (ROOT / "assets_src" / "project.css").read_text(encoding="utf-8"))
+    write_text(DOCS / "assets" / "style.css", STYLE_CSS + (ROOT / "assets_src" / "project.css").read_text(encoding="utf-8") + COMIC_CSS)
     write_text(DOCS / "assets" / "app.js", APP_JS)
     write_text(DOCS / "assets" / "graph.js", GRAPH_JS)
     write_text(DOCS / "CNAME", "www.radiomicelio.es\n")
@@ -1802,7 +1804,8 @@ def build():
     build_404()
     build_graph_data()
     build_ontology_jsonld()
-    build_project(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld)
+    build_project(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, branch_extra={"comic": comic_cards(comics)})
+    build_comics(comics, page_shell, write_text, DOCS, crumbs_html, crumbs_jsonld)
     build_sitemap()
     build_robots()
 

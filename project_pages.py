@@ -201,7 +201,8 @@ def project_graph(include_custom=True):
     return merge_overlay(graph, load_overlay()) if include_custom else graph
 
 
-def build_project(shell, write_text, write_json, docs, crumbs_html, crumbs_jsonld):
+def build_project(shell, write_text, write_json, docs, crumbs_html, crumbs_jsonld, branch_extra=None):
+    """branch_extra: HTML que se añade a la portada de una rama (p. ej. los capítulos del cómic, de comic_pages.py)."""
     context = {"@vocab": "https://schema.org/", "rm": SITE_URL + "/vocab/",
                "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#"}
     context.update(PREFIXES)
@@ -238,6 +239,7 @@ def build_project(shell, write_text, write_json, docs, crumbs_html, crumbs_jsonl
         for group, g in GROUPS.items():
             if g["branch"] == key:
                 body += f'<section class="roster-section"><div class="section-heading"><h2><a href="{g["url"]}">{g["label"]}</a></h2><span>{len(group_profiles(group)):02d}</span></div>{cards(group_profiles(group))}</section>'
+        body += (branch_extra or {}).get(key, "")
         body += ontology_link(b["url"] + "ontologia/", f"Ontología · {b['label']}")
         branch_node = next(n for n in graph if n["@id"] == abs_url(f"/id/{key}"))
         page(b["url"], b["label"], b["description"], body,
