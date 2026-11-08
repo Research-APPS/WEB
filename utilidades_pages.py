@@ -284,6 +284,41 @@ ICON_GRID = _icon(
     '<path d="M2.2 2.2h11.6v11.6H2.2z"/>'
     '<path d="M2.2 6h11.6M2.2 10h11.6M6 2.2v11.6M10 2.2v11.6"/>'
 )
+ICON_ELEPHANT = _icon(
+    '<path d="M3.4 8.2c.2-2.6 2-4.6 4.4-4.6 2.6 0 4.6 2 4.6 4.6v3"/>'
+    '<path d="M3.4 8.4C2 8.6 1.2 10 1.8 11.4"/>'
+    '<path d="M8.2 3.8c.4-1.5 1.6-2.1 2.6-1.5"/>'
+    '<circle cx="6.2" cy="7.2" r=".45" fill="currentColor" stroke="none"/>'
+)
+ICON_PANTHER = _icon(
+    '<path d="M1.8 8.6c.8-1.2 1.8-.8 2.6.4 1.2-1.8 2.6-2.6 4.2-2.2 1.8.4 2.8 1.6 3.4 3"/>'
+    '<path d="M12 10.2c.9.1 1.8.8 1.7 1.6"/>'
+    '<path d="M1.8 8.8C.8 8 1 6.4 2.2 6"/>'
+    '<path d="M4.4 10.4 4.1 13M6.8 10.6 6.7 13.2M9.4 10.4 9.7 13.1M11.8 10.6 12.2 13"/>'
+    '<circle cx="13.2" cy="9.4" r=".35" fill="currentColor" stroke="none"/>'
+)
+ICON_PERSON = _icon(
+    '<circle cx="8" cy="3.2" r="1.45"/>'
+    '<path d="M8 4.8v4.2M5.2 7.2h5.6M8 9 5.4 13.2M8 9l2.6 4.2"/>'
+)
+ICON_MOUSE = _icon(
+    '<circle cx="5.4" cy="5.6" r="1.45"/>'
+    '<circle cx="9.2" cy="5.6" r="1.45"/>'
+    '<ellipse cx="7.2" cy="9.4" rx="3.1" ry="2.2"/>'
+    '<path d="M10 10.2c1.5.7 3 .3 3.6-.8"/>'
+)
+ICON_ANT = _icon(
+    '<circle cx="4" cy="8.4" r="1.45"/>'
+    '<circle cx="8" cy="8.1" r="1.65"/>'
+    '<circle cx="11.7" cy="7.6" r="1.25"/>'
+    '<path d="M11.4 6.5 13.6 3.8M12.4 6.3l2 .2"/>'
+    '<path d="M6.4 9.6 4.6 12.6M8 9.7v3M9.6 9.4l1.8 2.8"/>'
+)
+ICON_WALK = _icon(
+    '<circle cx="6" cy="3.3" r="1.35"/>'
+    '<path d="M6 4.8v3.4M6 8.2 3.8 12.4M6 8.2l2.4 4.2M4.2 7h3.4"/>'
+    '<path d="M10.2 5.2 13.6 7.4 10.2 9.6"/>'
+)
 
 
 def _tool_body(crumbs_html, crumbs):
@@ -327,11 +362,22 @@ def _tool_body(crumbs_html, crumbs):
         <button type="button" data-mode="isometrica" aria-pressed="false">{ICON_ISO}<span>Isométrica</span></button>
       </div>
     </div>
+    <div class="p3d-group p3d-group-zoom">
+      <span class="p3d-group-label">Zoom</span>
+      <div class="p3d-seg p3d-seg-wrap" role="group" aria-label="Nivel de zoom">
+        <button type="button" class="p3d-zoom" data-lens="elefante" aria-pressed="false" title="Elefante">{ICON_ELEPHANT}<span>Elefante</span></button>
+        <button type="button" class="p3d-zoom" data-lens="pantera" aria-pressed="false" title="Pantera">{ICON_PANTHER}<span>Pantera</span></button>
+        <button type="button" class="p3d-zoom" data-lens="persona" aria-pressed="true" title="Persona">{ICON_PERSON}<span>Persona</span></button>
+        <button type="button" class="p3d-zoom" data-lens="raton" aria-pressed="false" title="Ratón">{ICON_MOUSE}<span>Ratón</span></button>
+        <button type="button" class="p3d-zoom" data-lens="hormiga" aria-pressed="false" title="Hormiga">{ICON_ANT}<span>Hormiga</span></button>
+      </div>
+    </div>
     <div class="p3d-group">
       <span class="p3d-group-label">Encuadre</span>
       <div class="p3d-seg" role="group" aria-label="Encuadre">
         <button type="button" id="p3d-reset">{ICON_FRAME}<span>Encuadrar</span></button>
         <button type="button" id="p3d-capture" aria-pressed="false">{ICON_CLEAN}<span>Vista limpia</span></button>
+        <button type="button" id="p3d-avatar" aria-pressed="false" title="Andar dentro: arriba y abajo caminan, izquierda y derecha giran, ratón para mirar">{ICON_WALK}<span>Andar</span></button>
       </div>
     </div>
     <div class="p3d-group">
@@ -382,7 +428,7 @@ def _tool_body(crumbs_html, crumbs):
 <div class="p3d-copy">
 <details class="p3d-notes">
   <summary>Qué fija cada vista</summary>
-  <p>El cubo de partida es un metro cúbico: cada arista mide un metro y está centrado. En cada vista simplificada, un punto mueve ese vértice en los dos ejes que la vista muestra; una arista mueve sus dos extremos a la vez, y al elegirla se puede escribir su medida en metros. Un clic en un objeto del entorno 3D lleva las vistas a ese objeto, siempre a la misma escala; un clic fuera las deja vacías. Mayús y las flechas desplazan la vista. Mayús y + o − cambian el zoom del objetivo sin mover el punto en el que estás: − abre el ángulo cuando, desde dentro, todo se ve demasiado cerca. La grilla no cambia la medida del objeto: en metros marca cada metro, y en centímetros parte ese metro en diez. Lo que queda en la dirección de la mirada no cambia: para eso está otra vista. El ejemplo del coche se puede abrir para comparar, y no se edita. El navegador guarda el cubo y el tamaño de las vistas hasta que vacíes la caché. En un plano europeo normalizado estas vistas irían en proyección del primer diedro. Aquí están en un lateral. No es un plano de fabricación.</p>
+  <p>El cubo de partida es un metro cúbico: cada arista mide un metro y está centrado. En cada vista simplificada, un punto mueve ese vértice en los dos ejes que la vista muestra; una arista mueve sus dos extremos a la vez, y al elegirla se puede escribir su medida en metros. Un clic en un objeto del entorno 3D lleva las vistas a ese objeto, siempre a la misma escala; un clic fuera las deja vacías. Mayús y las flechas desplazan la vista. El zoom tiene cinco tamaños, de elefante a hormiga: Mayús y + crece hacia el elefante, Mayús y − mengua hacia la hormiga. Andar coloca la mirada dentro del objeto: arriba y abajo caminan, izquierda y derecha giran, y el ratón mira en todos los ángulos. La criatura grande ocupa más sitio: el elefante mira desde arriba, da un paso largo y ve la habitación cerca; la hormiga va a ras de suelo, avanza un paso mínimo y lo mismo se ve lejos. La grilla no cambia la medida del objeto: en metros marca cada metro, y en centímetros parte ese metro en diez. Lo que queda en la dirección de la mirada no cambia: para eso está otra vista. El ejemplo del coche se puede abrir para comparar, y no se edita. El navegador guarda el cubo y el tamaño de las vistas hasta que vacíes la caché. En un plano europeo normalizado estas vistas irían en proyección del primer diedro. Aquí están en un lateral. No es un plano de fabricación.</p>
   {"".join(notes)}
 </details>
 <p class="ontology-link"><a href="{ONTOLOGY_PATH}">Ontología de las vistas</a> · <a href="{ONTOLOGY_PATH}ontology.jsonld">JSON-LD</a></p>

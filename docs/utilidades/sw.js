@@ -1,5 +1,5 @@
 /* Caché de Utilidades. La genera build_site.py; no se edita a mano. */
-const CACHE = "rm-utilidades-5dea093f42";
+const CACHE = "rm-utilidades-6ba1949135";
 const PRECACHE = ["/utilidades/", "/utilidades/perspectiva-3d/", "/utilidades/perspectiva-3d/ontologia/", "/utilidades/perspectiva-3d/ontologia/ontology.jsonld", "/utilidades/perspectiva-3d/vistas-ortograficas/", "/utilidades/perspectiva-3d/alzado/", "/utilidades/perspectiva-3d/perfil/", "/utilidades/perspectiva-3d/planta/", "/utilidades/perspectiva-3d/zaga/", "/utilidades/perspectiva-3d/vistas-tridimensionales/", "/utilidades/perspectiva-3d/vista-isometrica/", "/utilidades/perspectiva-3d/perspectiva-conica/", "/utilidades/perspectiva-3d/blueprint/", "/assets/perspectiva-3d.js", "/assets/style.css", "/assets/app.js", "/assets/persistence.js"];
 let accept = true;
 

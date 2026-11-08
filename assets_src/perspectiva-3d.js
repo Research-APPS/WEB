@@ -246,8 +246,35 @@
     mm: { mul: 1000, name: "mm" },
   };
 
+  const ZOOM_LEVELS = [
+    { id: "elefante", fov: 0.34, eye: 0.84, step: 0.18 },
+    { id: "pantera", fov: 0.44, eye: 0.64, step: 0.1 },
+    { id: "persona", fov: 0.56, eye: 0.42, step: 0.06 },
+    { id: "raton", fov: 1.05, eye: 0.24, step: 0.028 },
+    { id: "hormiga", fov: 1.75, eye: 0.1, step: 0.012 },
+  ];
+
+  function nearestLens(fov) {
+    let best = ZOOM_LEVELS[2];
+    let gap = Infinity;
+    ZOOM_LEVELS.forEach((level) => {
+      const next = Math.abs(Math.log(level.fov) - Math.log(fov || FOV));
+      if (next < gap) { gap = next; best = level; }
+    });
+    return best;
+  }
+
   function blank() {
-    return { ...DEFAULTS, rows: DEFAULTS.rows.slice(), shape: "cubo", verts: null, pan: [0, 0, 0] };
+    return {
+      ...DEFAULTS,
+      rows: DEFAULTS.rows.slice(),
+      shape: "cubo",
+      verts: null,
+      pan: [0, 0, 0],
+      eye: [0, 0, 0],
+      avatar: false,
+      lens: "persona",
+    };
   }
 
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -256,6 +283,8 @@
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || "null");
       if (!raw || raw.v !== 1 || !Array.isArray(raw.rows) || raw.rows.length !== 4) return blank();
+      const savedLens = raw.lens === "gato" ? "pantera" : raw.lens;
+      const level = ZOOM_LEVELS.find((item) => item.id === savedLens) || nearestLens(+raw.fov || DEFAULTS.fov);
       return {
         v: 1,
         side: clamp(+raw.side || DEFAULTS.side, 0.18, 0.7),
@@ -267,7 +296,10 @@
         pitch: Number.isFinite(+raw.pitch) ? +raw.pitch : DEFAULTS.pitch,
         zoom: clamp(+raw.zoom || DEFAULTS.zoom, 0.08, 2.6),
         pan: loadPan(raw.pan),
-        fov: clamp(+raw.fov || DEFAULTS.fov, 0.18, 2.4),
+        fov: level.fov,
+        lens: level.id,
+        avatar: !!raw.avatar,
+        eye: loadPan(raw.eye),
         grid: !!raw.grid,
         unit: UNIT[raw.unit] ? raw.unit : "m",
       };
@@ -299,6 +331,92 @@
     }
     state.zoom = DEFAULTS.zoom;
     state.fov = DEFAULTS.fov;
+    state.lens = "persona";
+  }
+
+  function lensIndex() {
+    const index = ZOOM_LEVELS.findIndex((level) => level.id === state.lens);
+    return index >= 0 ? index : ZOOM_LEVELS.indexOf(nearestLens(state.fov));
+  }
+
+  function syncLens() {
+    const id = (ZOOM_LEVELS[lensIndex()] || ZOOM_LEVELS[2]).id;
+    app.querySelectorAll("[data-lens]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.lens === id));
+    });
+  }
+
+  function setLens(index) {
+    const level = ZOOM_LEVELS[clamp(index, 0, ZOOM_LEVELS.length - 1)];
+    state.lens = level.id;
+    state.fov = level.fov;
+    applyEyeHeight();
+    syncLens();
+  }
+
+  function roomBox() {
+    const obj = selectedObject();
+    return obj ? boundsOf(obj.faces) : modelBounds();
+  }
+
+  function clampEye(point) {
+    const box = roomBox();
+    const out = [0, 0, 0];
+    for (let i = 0; i < 3; i++) {
+      const span = box.max[i] - box.min[i];
+      const pad = span > 0.36 ? 0.12 : Math.max(span * 0.15, 0.01);
+      const lo = box.min[i] + pad;
+      const hi = box.max[i] - pad;
+      out[i] = lo <= hi ? clamp(point[i], lo, hi) : (box.min[i] + box.max[i]) / 2;
+    }
+    return out;
+  }
+
+  function eyeHeight(box) {
+    const level = ZOOM_LEVELS[lensIndex()] || ZOOM_LEVELS[2];
+    return box.min[2] + (box.max[2] - box.min[2]) * level.eye;
+  }
+
+  function applyEyeHeight() {
+    if (!state.avatar || !state.eye) return;
+    const box = roomBox();
+    state.eye = clampEye([state.eye[0], state.eye[1], eyeHeight(box)]);
+  }
+
+  function placeAvatar() {
+    const box = roomBox();
+    state.eye = clampEye([
+      (box.min[0] + box.max[0]) / 2,
+      (box.min[1] + box.max[1]) / 2,
+      eyeHeight(box),
+    ]);
+    state.pitch = 0;
+  }
+
+  function gazeForward() {
+    const cp = Math.cos(state.pitch);
+    return [-cp * Math.cos(state.yaw), -cp * Math.sin(state.yaw), -Math.sin(state.pitch)];
+  }
+
+  function syncAvatar() {
+    const btn = document.getElementById("p3d-avatar");
+    if (btn) btn.setAttribute("aria-pressed", String(!!state.avatar));
+    if (mainCanvas) mainCanvas.style.cursor = state.avatar ? "crosshair" : "";
+  }
+
+  function releaseLook() {
+    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+  }
+
+  function setAvatar(on) {
+    state.avatar = !!on;
+    if (state.avatar) {
+      setMode("conica", false);
+      placeAvatar();
+    } else releaseLook();
+    syncAvatar();
+    saveState();
+    renderAll();
   }
 
   function lookAt(eye, target, upHint) {
@@ -481,6 +599,14 @@
       } else {
         cam.scale = Math.min(w, h) * 0.86 / 2.6;
       }
+    } else if (state.avatar && state.eye) {
+      const placed = lookAt(state.eye, add(state.eye, gazeForward()), cameraUp());
+      cam.eye = placed.eye;
+      cam.x = placed.x;
+      cam.y = placed.y;
+      cam.z = placed.z;
+      const lens = clamp(+state.fov || FOV, 0.18, 2.4);
+      cam.focal = (Math.min(w, h) * 0.5) / Math.tan(lens / 2);
     } else {
       const lens = clamp(+state.fov || FOV, 0.18, 2.4);
       cam.focal = (Math.min(w, h) * 0.5) / Math.tan(lens / 2);
@@ -694,39 +820,95 @@
     return n % 2 === 1;
   }
 
-  function drawQuadGrid(ctx, cam, w, h, world, faceId) {
-    const spec = faceGrid(world);
-    if (!spec) return;
-    const corner = [0, 1, 2, 3].map((i) => project(world[i], cam, w, h));
-    if (corner.some((p) => !p)) return;
+  function clipGridChain(points, cam) {
+    const sub = [];
+    let cur = null;
+    const push = (p) => {
+      if (!cur) {
+        cur = [p];
+        sub.push(cur);
+      } else cur.push(p);
+    };
+    const camPts = points.map((p) => toCam(p, cam));
+    for (let i = 0; i < camPts.length - 1; i++) {
+      const a = camPts[i];
+      const b = camPts[i + 1];
+      const aIn = !cam.persp || a[2] >= NEAR;
+      const bIn = !cam.persp || b[2] >= NEAR;
+      if (!aIn && !bIn) { cur = null; continue; }
+      const hit = () => {
+        const dz = b[2] - a[2];
+        const t = Math.abs(dz) < 1e-12 ? 0 : (NEAR - a[2]) / dz;
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR];
+      };
+      if (aIn && bIn) {
+        if (!cur) push(a);
+        push(b);
+      } else if (aIn) {
+        if (!cur) push(a);
+        push(hit());
+        cur = null;
+      } else {
+        cur = null;
+        push(hit());
+        push(b);
+      }
+    }
+    return sub;
+  }
+
+  function strokeGridChain(ctx, cam, w, h, worlds) {
+    clipGridChain(worlds, cam).forEach((part) => {
+      if (part.length < 2) return;
+      const first = projectCam(part[0], cam, w, h);
+      if (!Number.isFinite(first.x) || !Number.isFinite(first.y)) return;
+      ctx.beginPath();
+      ctx.moveTo(first.x, first.y);
+      for (let i = 1; i < part.length; i++) {
+        const p = projectCam(part[i], cam, w, h);
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    });
+  }
+
+  function visibleFace(world, cam, w, h) {
+    const src = world.map((p) => toCam(p, cam));
+    const poly = cam.persp ? clipNear(src) : src;
+    if (poly.length < 3) return null;
+    const screen = poly.map((p) => projectCam(p, cam, w, h));
+    if (screen.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return null;
     let area = 0;
-    for (let i = 0; i < 4; i++) {
-      const a = corner[i];
-      const b = corner[(i + 1) % 4];
+    for (let i = 0; i < screen.length; i++) {
+      const a = screen[i];
+      const b = screen[(i + 1) % screen.length];
       area += a.x * b.y - b.x * a.y;
     }
-    if (Math.abs(area) < 36) return;
+    if (Math.abs(area) < 12) return null;
+    return screen;
+  }
+
+  function drawQuadGrid(ctx, cam, w, h, world, faceId) {
+    const spec = faceGrid(world);
+    if (!spec || !visibleFace(world, cam, w, h)) return;
     const step = gridStep();
     const every = Math.max(1, Math.round(1 / step));
     ctx.save();
     ctx.lineWidth = 1;
+    ctx.lineJoin = "round";
     const line = (horizontal) => {
       const count = horizontal ? spec.nv : spec.nu;
       const other = horizontal ? spec.nu : spec.nv;
       for (let i = 0; i <= count; i++) {
-        ctx.beginPath();
-        let started = false;
+        const pts = [];
         for (let j = 0; j <= other; j++) {
           const u = horizontal ? j / other : i / count;
           const v = horizontal ? i / count : j / other;
-          const p = project(gridPoint(world, u, v), cam, w, h);
-          if (!p) { started = false; continue; }
-          if (!started) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-          started = true;
+          pts.push(gridPoint(world, u, v));
         }
         ctx.strokeStyle = i % every === 0 ? "rgba(232, 196, 120, .95)" : "rgba(214, 232, 246, .8)";
-        ctx.stroke();
+        strokeGridChain(ctx, cam, w, h, pts);
       }
     };
     line(false);
@@ -735,12 +917,15 @@
       const quad = [0, 1, 2, 3].map((k) => {
         const u = (cell.i + (k === 1 || k === 2 ? 1 : 0)) / spec.nu;
         const v = (cell.j + (k >= 2 ? 1 : 0)) / spec.nv;
-        return project(gridPoint(world, u, v), cam, w, h);
+        return gridPoint(world, u, v);
       });
-      if (!quad.some((p) => !p)) {
+      const src = quad.map((p) => toCam(p, cam));
+      const poly = cam.persp ? clipNear(src) : src;
+      if (poly.length >= 3) {
+        const screen = poly.map((p) => projectCam(p, cam, w, h));
         ctx.beginPath();
-        ctx.moveTo(quad[0].x, quad[0].y);
-        for (let k = 1; k < 4; k++) ctx.lineTo(quad[k].x, quad[k].y);
+        ctx.moveTo(screen[0].x, screen[0].y);
+        for (let k = 1; k < screen.length; k++) ctx.lineTo(screen[k].x, screen[k].y);
         ctx.closePath();
         ctx.fillStyle = "rgba(255, 214, 120, .42)";
         ctx.fill();
@@ -760,21 +945,26 @@
       const face = mesh[fi];
       if (kind !== "main" && face.object !== selectedId) continue;
       const spec = faceGrid(face.pts);
-      if (!spec) continue;
-      const outline = face.pts.map((p) => project(p, cam, cam.viewW, cam.viewH));
-      if (outline.some((p) => !p) || !inside(x, y, outline)) continue;
+      if (!spec || !visibleFace(face.pts, cam, cam.viewW, cam.viewH)) continue;
+      const outlineSrc = face.pts.map((p) => toCam(p, cam));
+      const outlinePoly = cam.persp ? clipNear(outlineSrc) : outlineSrc;
+      const outline = outlinePoly.map((p) => projectCam(p, cam, cam.viewW, cam.viewH));
+      if (!inside(x, y, outline)) continue;
       let depth = 0;
       outline.forEach((p) => { depth += p.depth; });
       depth /= outline.length;
       if (best && depth > best.depth) continue;
       for (let i = 0; i < spec.nu; i++) {
         for (let j = 0; j < spec.nv; j++) {
-          const quad = [0, 1, 2, 3].map((k) => {
+          const quadWorld = [0, 1, 2, 3].map((k) => {
             const u = (i + (k === 1 || k === 2 ? 1 : 0)) / spec.nu;
             const v = (j + (k >= 2 ? 1 : 0)) / spec.nv;
-            return project(gridPoint(face.pts, u, v), cam, cam.viewW, cam.viewH);
+            return gridPoint(face.pts, u, v);
           });
-          if (!quad.some((p) => !p) && inside(x, y, quad)) best = { fi: fi, i: i, j: j, depth: depth, object: face.object };
+          const quadSrc = quadWorld.map((p) => toCam(p, cam));
+          const quadPoly = cam.persp ? clipNear(quadSrc) : quadSrc;
+          const quad = quadPoly.map((p) => projectCam(p, cam, cam.viewW, cam.viewH));
+          if (quad.length >= 3 && inside(x, y, quad)) best = { fi: fi, i: i, j: j, depth: depth, object: face.object };
         }
       }
     }
@@ -843,28 +1033,40 @@
     ctx.restore();
   }
 
-  function drawMeasureLabel(ctx, w, kind) {
+  function clipLabel(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let end = text.length;
+    while (end > 1 && ctx.measureText(text.slice(0, end) + "…").width > maxWidth) end -= 1;
+    return text.slice(0, end) + "…";
+  }
+
+  function drawMeasureLabel(ctx, w, h, kind) {
+    if (w < 240 || h < 120) return;
     const obj = selectedObject();
     const box = obj ? boundsOf(obj.faces) : modelBounds();
     const axes = viewAxes(kind);
     const du = Math.abs(box.max[axes[0]] - box.min[axes[0]]);
     const dv = Math.abs(box.max[axes[1]] - box.min[axes[1]]);
     const viewName = kind === "main" || kind === "planta" ? "planta" : kind;
-    const lines = obj
-      ? [obj.name, viewName + " " + formatMeters(du) + " × " + formatMeters(dv), formatMeters2(du * dv), "grilla cada " + formatGridStep()]
+    const measure = viewName + " " + formatMeters(du) + " × " + formatMeters(dv);
+    let lines = obj
+      ? [obj.name, measure, formatMeters2(du * dv), "grilla cada " + formatGridStep()]
       : ["grilla cada " + formatGridStep()];
+    if (w < 280 || h < 190) lines = [measure];
     ctx.save();
     ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
     ctx.lineJoin = "round";
+    const max = Math.max(48, w - 128);
     lines.forEach((line, i) => {
       const y = 8 + i * 15;
+      const shown = clipLabel(ctx, line, max);
       ctx.strokeStyle = "rgba(16,20,26,.82)";
       ctx.lineWidth = 3;
-      ctx.strokeText(line, w - 10, y);
-      ctx.fillStyle = obj && i === 2 ? "#ffe7a3" : "#e7eef6";
-      ctx.fillText(line, w - 10, y);
+      ctx.strokeText(shown, w - 10, y);
+      ctx.fillStyle = obj && lines.length > 2 && i === 2 ? "#ffe7a3" : "#e7eef6";
+      ctx.fillText(shown, w - 10, y);
     });
     ctx.restore();
   }
@@ -1050,11 +1252,10 @@
       }
     }
     if (arrow) drawViewArrow(ctx, arrow, false);
-    if (kind === "main") drawSelectBox(ctx, cam, w, h);
     if (editable && kind === "main" && (hot || pinned)) drawHot3d(ctx, cam, w, h);
     if (editable && kind !== "main") drawHandles(ctx, cam, w, h, kind);
-    if (state.grid) drawMeasureLabel(ctx, w, kind);
-    else if (kind !== "main") drawObjectName(ctx, w);
+    if (state.grid) drawMeasureLabel(ctx, w, h, kind);
+    else if (kind !== "main" && w >= 240 && h >= 120) drawObjectName(ctx, w);
   }
 
   function drawObjectName(ctx, w) {
@@ -1069,32 +1270,6 @@
     ctx.strokeText(obj.name, w - 10, 8);
     ctx.fillStyle = "#e7eef6";
     ctx.fillText(obj.name, w - 10, 8);
-    ctx.restore();
-  }
-
-  function drawSelectBox(ctx, cam, w, h) {
-    const obj = selectedObject();
-    if (!obj) return;
-    const box = boundsOf(obj.faces);
-    const mn = box.min;
-    const mx = box.max;
-    const corners = [
-      [mn[0], mn[1], mn[2]], [mx[0], mn[1], mn[2]], [mx[0], mx[1], mn[2]], [mn[0], mx[1], mn[2]],
-      [mn[0], mn[1], mx[2]], [mx[0], mn[1], mx[2]], [mx[0], mx[1], mx[2]], [mn[0], mx[1], mx[2]],
-    ].map((p) => project(p, cam, w, h));
-    const links = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
-    ctx.save();
-    ctx.strokeStyle = "#ffd27a";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    links.forEach((e) => {
-      const a = corners[e[0]];
-      const b = corners[e[1]];
-      if (!a || !b) return;
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-    });
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -1280,13 +1455,20 @@
     canvases().forEach((canvas) => renderCanvas(canvas, canvas.dataset.canvas === "main" ? "main" : canvas.dataset.canvas));
     syncCaption();
     syncLen();
+    syncLens();
+    syncAvatar();
   }
 
   function syncCaption() {
     const el = stage.querySelector(".p3d-axes");
     if (!el) return;
     const obj = selectedObject();
-    el.textContent = (obj ? obj.name : "Sin objeto") + " · X longitud · Y izquierda · Z alto";
+    const name = obj ? obj.name : "Sin objeto";
+    if (state.avatar && document.pointerLockElement !== mainCanvas) {
+      el.textContent = "Andando · " + name + " · clic para mirar · ← → giran";
+      return;
+    }
+    el.textContent = (state.avatar ? "Andando · " : "") + name + " · X longitud · Y izquierda · Z alto";
   }
 
   function edgeLen(index) {
@@ -1310,10 +1492,21 @@
     }
   }
 
+  const lenHome = document.getElementById("p3d-len") && document.getElementById("p3d-len").parentElement;
+
+  function placeLen() {
+    const box = document.getElementById("p3d-len");
+    const mainView = document.getElementById("vista-3d");
+    if (!box || !lenHome || !mainView) return;
+    const host = stacked() ? mainView : lenHome;
+    if (box.parentElement !== host) host.appendChild(box);
+  }
+
   function syncLen() {
     const box = document.getElementById("p3d-len");
     const input = document.getElementById("p3d-len-input");
     if (!box || !input) return;
+    placeLen();
     const show = !!(editable && pinned && pinned.edge && pinned.edges && pinned.edges.length);
     box.hidden = !show;
     if (!show || document.activeElement === input) return;
@@ -1341,6 +1534,7 @@
   function applyLayout() {
     const stack = stacked();
     stage.classList.toggle("is-stack", stack);
+    placeLen();
     const total = stack ? stage.clientHeight : stage.clientWidth;
     const sidePx = Math.round(clamp(state.side, 0.18, 0.7) * Math.max(total, 1));
     stage.style.setProperty("--side", sidePx + "px");
@@ -1356,6 +1550,10 @@
 
   function setMode(mode, snap) {
     state.mode = mode === "isometrica" ? "isometrica" : "conica";
+    if (state.mode !== "conica" && state.avatar) {
+      state.avatar = false;
+      releaseLook();
+    }
     if (snap) snapAngles();
     app.querySelectorAll("[data-mode]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.mode === state.mode));
@@ -1457,11 +1655,28 @@
   const pointers = new Map();
   mainCanvas.addEventListener("pointerdown", (ev) => {
     try { mainCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    if (state.avatar) {
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, look: true });
+      if (document.pointerLockElement !== mainCanvas && mainCanvas.requestPointerLock) {
+        const pending = mainCanvas.requestPointerLock();
+        if (pending && pending.catch) pending.catch(() => {});
+      }
+      return;
+    }
     pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     orbit = { x: ev.clientX, y: ev.clientY, yaw: state.yaw, pitch: state.pitch, pinch: null };
   });
   mainCanvas.addEventListener("pointermove", (ev) => {
-    if (!pointers.has(ev.pointerId)) return;
+    const prev = pointers.get(ev.pointerId);
+    if (!prev) return;
+    if (prev.look || state.avatar) {
+      if (document.pointerLockElement === mainCanvas) return;
+      state.yaw -= (ev.clientX - prev.x) * 0.008;
+      state.pitch += (ev.clientY - prev.y) * 0.008;
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, look: true });
+      renderAll();
+      return;
+    }
     pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (pointers.size === 2) {
       const pts = Array.from(pointers.values());
@@ -1476,7 +1691,12 @@
     renderAll();
   });
   function endOrbit(ev) {
+    const looking = !!(pointers.get(ev.pointerId) && pointers.get(ev.pointerId).look);
     pointers.delete(ev.pointerId);
+    if (looking) {
+      if (pointers.size === 0) saveState();
+      return;
+    }
     if (pointers.size === 0 && orbit) {
       const moved = Math.hypot(ev.clientX - orbit.x, ev.clientY - orbit.y) > 5 || orbit.pinch;
       const x = orbit.x;
@@ -1497,8 +1717,20 @@
   }
   mainCanvas.addEventListener("pointerup", endOrbit);
   mainCanvas.addEventListener("pointercancel", endOrbit);
+  document.addEventListener("mousemove", (ev) => {
+    if (!state.avatar || document.pointerLockElement !== mainCanvas) return;
+    if (!ev.movementX && !ev.movementY) return;
+    state.yaw -= ev.movementX * 0.0032;
+    state.pitch += ev.movementY * 0.0032;
+    renderAll();
+  });
+  document.addEventListener("pointerlockchange", () => {
+    if (document.pointerLockElement !== mainCanvas) saveState();
+    renderAll();
+  });
   mainCanvas.addEventListener("wheel", (ev) => {
     ev.preventDefault();
+    if (state.avatar) return;
     state.zoom = clamp(state.zoom * (ev.deltaY > 0 ? 1.06 : 0.94), 0.08, 2.6);
     renderAll();
     saveState();
@@ -1515,7 +1747,7 @@
     state.shape = "cubo";
   }
 
-  function setShape(shape) {
+  function setShape(shape, keepEye) {
     state.shape = shape === "ejemplo" ? "ejemplo" : "cubo";
     if (state.shape === "ejemplo") useExample();
     else useCube(state.verts);
@@ -1525,6 +1757,10 @@
     freeze = null;
     edit = null;
     state.pan = [0, 0, 0];
+    if (state.avatar) {
+      if (keepEye) state.eye = clampEye(state.eye || [0, 0, 0]);
+      else placeAvatar();
+    }
     measureFrame();
     stage.querySelectorAll("canvas").forEach((canvas) => { canvas.style.cursor = ""; });
     app.querySelectorAll("[data-shape]").forEach((btn) => {
@@ -1669,12 +1905,25 @@
     });
   }
   resetBtn.addEventListener("click", () => {
+    if (state.avatar) {
+      state.avatar = false;
+      releaseLook();
+    }
     snapAngles();
     state.pan = [0, 0, 0];
     measureFrame();
     saveState();
     renderAll();
   });
+  app.querySelectorAll("[data-lens]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setLens(ZOOM_LEVELS.findIndex((level) => level.id === btn.dataset.lens));
+      saveState();
+      renderAll();
+    });
+  });
+  const avatarBtn = document.getElementById("p3d-avatar");
+  if (avatarBtn) avatarBtn.addEventListener("click", () => setAvatar(!state.avatar));
 
   function buttonLabel(btn, text) {
     const span = btn.querySelector("span");
@@ -1721,6 +1970,7 @@
       await Promise.all(keys.filter((key) => key.startsWith("rm-utilidades-")).map((key) => caches.delete(key)));
     }
     try { localStorage.removeItem(KEY); } catch (e) {}
+    releaseLook();
     state = blank();
     useCube(null);
     setShape("cubo");
@@ -1746,7 +1996,7 @@
   }
   new ResizeObserver(() => { applyLayout(); renderAll(); }).observe(stage);
 
-  setShape(state.shape || "cubo");
+  setShape(state.shape || "cubo", true);
   setMode(state.mode, false);
   syncMeasure();
   applyLayout();
@@ -1761,14 +2011,29 @@
   function paintKeys() {
     const box = document.getElementById("p3d-keys");
     if (!box) return;
-    const on = held.has("Shift") || held.has("+") || held.has("-");
+    const turning = state.avatar && (held.has("ArrowLeft") || held.has("ArrowRight"));
+    const walking = state.avatar && (held.has("ArrowUp") || held.has("ArrowDown") || turning);
+    const on = held.has("Shift") || held.has("+") || held.has("-") || walking;
     box.classList.toggle("on", on);
     box.setAttribute("aria-hidden", String(!on));
     box.querySelectorAll("kbd").forEach((key) => key.classList.toggle("on", held.has(key.dataset.key)));
     const note = box.querySelector("span");
     if (note) {
-      note.textContent = held.has("+") ? "más zoom" : held.has("-") ? "menos zoom" : "mueve la vista";
+      note.textContent = held.has("+") ? "creces" : held.has("-") ? "menguas" : turning ? "giras" : walking ? "andas" : "mueve la vista";
     }
+  }
+
+  function walk(sx, sy) {
+    if (!state.eye) return;
+    if (sx) {
+      state.yaw -= sx * 0.045;
+      renderAll();
+      return;
+    }
+    const step = (ZOOM_LEVELS[lensIndex()] || ZOOM_LEVELS[2]).step;
+    const ahead = [-Math.cos(state.yaw), -Math.sin(state.yaw), 0];
+    state.eye = clampEye(add(state.eye, mul(ahead, sy * step)));
+    renderAll();
   }
 
   function zoomInKey(ev) {
@@ -1811,12 +2076,19 @@
       ev.preventDefault();
       held.add("Shift");
       held.add(zoom > 0 ? "+" : "-");
-      state.fov = clamp((state.fov || FOV) * (zoom > 0 ? 1 / 1.08 : 1.08), 0.18, 2.4);
+      setLens(lensIndex() + (zoom > 0 ? -1 : 1));
       paintKeys();
       renderAll();
       return;
     }
     const dir = ARROW[ev.key];
+    if (dir && state.avatar) {
+      ev.preventDefault();
+      held.add(ev.key);
+      paintKeys();
+      walk(dir[0], dir[1]);
+      return;
+    }
     if (!dir || !ev.shiftKey) return;
     ev.preventDefault();
     held.add(ev.key);
