@@ -39,6 +39,7 @@ from project_data import BRANCHES, GROUPS, PROFILES, group_profiles
 from project_pages import EN_CONSTRUCCION, build_project, project_graph
 from comic_pages import COMIC_CSS, build_comics, comic_cards, load_comics
 from utilidades_pages import build_utilidades, utilidades_css
+from juego_pages import build_juego
 
 ONTOLOGY_NS = f"{SITE_URL}/ontology#"
 ROOT = Path(__file__).parent
@@ -1827,6 +1828,7 @@ def build():
     build_ontology_jsonld()
     build_project(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, branch_extra={"comic": comic_cards(comics)})
     build_comics(comics, page_shell, write_text, DOCS, crumbs_html, crumbs_jsonld)
+    build_juego(DOCS, write_text)  # ruta oculta con clave: sin canonical, fuera del sitemap
     build_sitemap()
     build_robots()
 

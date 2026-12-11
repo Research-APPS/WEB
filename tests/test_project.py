@@ -11,6 +11,7 @@ from urllib.parse import urlsplit, parse_qs, unquote
 from project_data import PROFILES, GROUPS, group_profiles, validate_url
 from project_pages import profile_node, map_panel, project_graph
 from entities import SITE_URL
+from juego_pages import RUTA
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -57,7 +58,8 @@ class ProjectTests(unittest.TestCase):
         for path in DOCS.rglob("*.html"):
             with self.subTest(page=str(path.relative_to(DOCS))):
                 parsed = PageParser(path.read_text(encoding="utf-8"))
-                self.assertTrue(parsed.jsonld, "Falta JSON-LD")
+                if path.parent != DOCS / RUTA:  # el juego es una página oculta (noindex): sin JSON-LD
+                    self.assertTrue(parsed.jsonld, "Falta JSON-LD")
                 for link in parsed.links:
                     url = urlsplit(link)
                     if url.scheme in ("data", "mailto", "tel") or (url.netloc and url.netloc != urlsplit(SITE_URL).netloc):

@@ -51,7 +51,7 @@ class RepositoryEditorTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         for path in ROOT.glob("*.py"):
             shutil.copy2(path, self.root / path.name)
-        for name in ("content", "assets_src", "airam_lab", "docs"):
+        for name in ("content", "assets_src", "airam_lab", "juego_src", "docs"):
             shutil.copytree(ROOT / name, self.root / name)
         self.repo = Repository(self.root)
         self.state = self.repo.state()

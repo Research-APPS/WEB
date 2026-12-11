@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14121a">
+<title>CAR(A)VAN · beta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%9A%90%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="caravan.css?v=4158422a81">
+</head>
+<body>
+<main id="puerta" class="puerta">
+  <h1>CAR(A)VAN</h1>
+  <p class="sub">Fase beta · Radio Micelio</p>
+  <form id="form-clave" autocomplete="off">
+    <label for="clave">Clave del cómic</label>
+    <input id="clave" name="clave" type="password" autocapitalize="off" spellcheck="false" required>
+    <button type="submit">Entrar</button>
+    <p id="clave-error" class="error" role="alert" hidden>Esa no es. Mira bien el cómic.</p>
+  </form>
+</main>
+
+<main id="juego" class="juego" hidden>
+  <div id="pantalla" class="pantalla">
+    <canvas id="lienzo" width="240" height="176" aria-label="Mapa del juego"></canvas>
+    <div id="rotulo" class="rotulo" aria-live="polite"></div>
+    <div id="dialogo" class="dialogo" hidden>
+      <p id="dialogo-texto" class="dialogo-texto"></p>
+      <div class="dialogo-retrato">
+        <canvas id="retrato" width="16" height="16"></canvas>
+        <span id="dialogo-nombre" class="dialogo-nombre"></span>
+      </div>
+    </div>
+  </div>
+  <p id="ayuda" class="ayuda">Flechas o WASD: mover · Z / Espacio: hablar · X: bajar de la furgo</p>
+  <div class="tactil" aria-hidden="true">
+    <div class="cruceta">
+      <button data-tecla="arriba" class="c-arriba">▲</button>
+      <button data-tecla="izquierda" class="c-izquierda">◀</button>
+      <button data-tecla="derecha" class="c-derecha">▶</button>
+      <button data-tecla="abajo" class="c-abajo">▼</button>
+    </div>
+    <div class="botones">
+      <button data-tecla="b" class="b-b">B</button>
+      <button data-tecla="a" class="b-a">A</button>
+    </div>
+  </div>
+</main>
+
+<script>window.CARAVAN_CLAVE = "986c07c1457ce9cc149a9163e12db4cf02adb822677cfeafd099c05ee0ea8f02";</script>
+<script src="datos.js?v=5fa0a3287b"></script>
+<script src="motor.js?v=667e1e1c6c"></script>
+</body>
+</html>

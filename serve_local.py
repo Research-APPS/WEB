@@ -57,7 +57,7 @@ class Repository:
                 stage = Path(directory)
                 for source in self.root.glob("*.py"):
                     shutil.copy2(source, stage / source.name)
-                for name in ("content", "assets_src", "airam_lab"):
+                for name in ("content", "assets_src", "airam_lab", "juego_src"):
                     shutil.copytree(self.root / name, stage / name)
                 for name, value in zip(SOURCE_FILES, (payload["profiles"], payload["ontology"])):
                     (stage / name).write_bytes(encoded(value))
