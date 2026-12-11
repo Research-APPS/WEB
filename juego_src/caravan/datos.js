@@ -20,6 +20,17 @@ window.CARAVAN = {
   opaco: "WC#LRDYQGTVPNlkt",
   // Huella de carbono: a partir de este valor viene la policía ambiental.
   limiteHuella: 100,
+  // Música (temas de Radio Micelio en musica/<id>.json, generados con juego_musica.py). Manda lo más concreto:
+  // pelea > escena > furgo/bici > mapa > interior.
+  musica: {
+    mapas: { barrio: "magnosfiera", centro: "magnosfiera", inventrolla: "magnosfiera", nave: "kale", carcel: "jhonny" },
+    interior: "kale",
+    furgo: "vaquero",
+    bici: "vaquero",
+    pelea: "mdma",
+    escenas: { guardia: "jhonny" },
+  },
+
   // En furgo: por dónde se puede ir y a qué fracción de la velocidad máxima.
   furgo: { ".": 0.45, "F": 0.45, "m": 0.45, "-": 0.6, "=": 1, "|": 1, "+": 1, "A": 0.7 },
   // Conducir por la hierba la mata (y sube la huella de carbono).

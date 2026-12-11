@@ -38,6 +38,29 @@ class JuegoPublicadoTests(unittest.TestCase):
             if nombre != "index.html":
                 self.assertRegex(html, rf'"{re.escape(nombre)}\?v=[0-9a-f]{{10}}"')
 
+    def test_partida_guardada(self):
+        html = (DOCS / RUTA / "index.html").read_text(encoding="utf-8")
+        js = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn('id="reiniciar"', html)
+        self.assertIn("const PARTIDA = 'caravan-partida-v1'", js)
+        self.assertIn("navigator.storage.persist()", js)
+
+    def test_musica(self):
+        """Cada tema que piden los datos existe, se publica y tiene notas en los cuatro canales."""
+        html = (DOCS / RUTA / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("__MUSICA_V__", html)
+        m = datos()["musica"]
+        temas = {m["interior"], m["furgo"], m["bici"], m["pelea"], *m["mapas"].values(), *m["escenas"].values()}
+        for tema in temas:
+            ruta = DOCS / RUTA / "musica" / f"{tema}.json"
+            self.assertTrue(ruta.exists(), tema)
+            j = json.loads(ruta.read_text(encoding="utf-8"))
+            self.assertGreater(j["dur"], 10000, tema)
+            for canal in ("p1", "p2", "w", "n"):
+                self.assertTrue(j[canal], f"{tema} {canal}")
+        for mid in m["mapas"]:
+            self.assertIn(mid, datos()["mapas"])
+
     def test_oculto(self):
         html = (DOCS / RUTA / "index.html").read_text(encoding="utf-8")
         self.assertIn('name="robots" content="noindex, nofollow"', html)

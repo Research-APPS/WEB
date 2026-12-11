@@ -18,7 +18,7 @@ SRC = ROOT / "juego_src" / "caravan"
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "motor.js")
 
 
 def huella(texto: str) -> str:
@@ -35,7 +35,14 @@ def build_juego(docs: Path, write_text) -> Path:
         texto = (SRC / nombre).read_text(encoding="utf-8")
         versiones[nombre] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
         write_text(dst / nombre, texto)
+    # Música: un JSON por tema (lo genera juego_musica.py); musica.js los pide con ?v=<huella de todos>.
+    musica = hashlib.sha256()
+    for tema in sorted((SRC / "musica").glob("*.json")):
+        texto = tema.read_text(encoding="utf-8")
+        musica.update(tema.name.encode() + texto.encode("utf-8"))
+        write_text(dst / "musica" / tema.name, texto)
     html = (SRC / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
+    html = html.replace("__MUSICA_V__", musica.hexdigest()[:10])
     for nombre, v in versiones.items():
         html = html.replace(f'"{nombre}"', f'"{nombre}?v={v}"')
     return write_text(dst / "index.html", html)

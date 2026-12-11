@@ -122,3 +122,11 @@ body.apaisado .escena-ui { z-index: 7; }
 .escena-ui.lado .e-botones { flex-direction: column; }
 .escena-ui.lado .e-botones button { font-size: clamp(10px, 1.6vw, 13px); padding: 3px 4px; }
 body.en-escena .rotulo { top: 6px; bottom: auto; z-index: 8; }
+
+/* Música y nueva partida: discretos, arriba a la izquierda */
+.esquina { position: fixed; left: max(6px, env(safe-area-inset-left)); top: max(6px, env(safe-area-inset-top)); z-index: 4;
+  display: flex; gap: 6px; }
+.mini { font: inherit; font-size: 11px; padding: 2px 8px; color: #f2ead8; background: #14121a99; border: 1px solid #f2ead855;
+  border-radius: 4px; opacity: .55; cursor: pointer; }
+.mini:hover { opacity: 1; }
+#musica-boton[aria-pressed="false"] { text-decoration: line-through; }

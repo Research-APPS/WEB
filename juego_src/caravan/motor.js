@@ -159,19 +159,40 @@
       escena.clic((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height);
     });
 
-    nombre = guardado.get('caravan-nombre', sessionStorage);
-    if (!nombre || !D.nombres.includes(nombre)) {
-      nombre = D.nombres[Math.floor(Math.random() * D.nombres.length)];
-      guardado.set('caravan-nombre', nombre, sessionStorage);
-    }
+    const partida = leerPartida();
+    nombre = partida ? partida.nombre : D.nombres[Math.floor(Math.random() * D.nombres.length)];
     corto = nombre.split(' ')[0];
 
     furgo = { ...D.furgoInicio, v: 0 };
     jugador = { x: 0, y: 0, px: 0, py: 0, dir: 'abajo', paso: null, pie: 0, quieto: true, espera: 0 };
-    cargar(D.inicio.mapa, { x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir });
-    rotulo(`Hoy eres: ${nombre}`, 2600);
+    if (partida) {
+      restaurar(partida);
+      rotulo(`Partida recuperada: ${nombre}`, 2600);
+    } else {
+      cargar(D.inicio.mapa, { x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir });
+      rotulo(`Hoy eres: ${nombre}`, 2600);
+    }
     setTimeout(() => rotulo(mapa.nombre), 2800);
     actualizarHud();
+    pedirPersistencia();
+    setInterval(guardarPartida, 2000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) guardarPartida(); });
+    window.addEventListener('pagehide', guardarPartida);
+    const botonMusica = $('musica-boton');
+    const pintarMusica = () => {
+      const on = !window.CaravanMusica || window.CaravanMusica.activa;
+      botonMusica.textContent = on ? '♪ Música' : '♪ Sin música';
+      botonMusica.setAttribute('aria-pressed', String(on));
+    };
+    pintarMusica();
+    botonMusica.addEventListener('click', () => { if (window.CaravanMusica) { window.CaravanMusica.alternar(); pintarMusica(); } botonMusica.blur(); });
+    ['keydown', 'pointerdown', 'touchend'].forEach((ev) => window.addEventListener(ev, () => window.CaravanMusica && window.CaravanMusica.desbloquear(), { passive: true }));
+    $('reiniciar').addEventListener('click', () => {
+      if (!confirm('¿Borrar la partida guardada y empezar de cero?')) return;
+      borrando = true;
+      try { localStorage.removeItem(PARTIDA); } catch (e) { /* nada */ }
+      location.reload();
+    });
 
     let previo = performance.now();
     const bucle = (ms) => {
@@ -293,6 +314,58 @@
     $('inventario').hidden = !inv.length;
   }
 
+  // ------------------------------------------------------------------ partida guardada
+  // Se guarda sola en localStorage cada pocos segundos (solo en momentos tranquilos: sin diálogos, escenas ni
+  // transiciones) y al cerrar o cambiar de pestaña. Dura hasta que se borren los datos del sitio; además se pide
+  // al navegador almacenamiento persistente para que no lo limpie él solo cuando le falte espacio.
+
+  const PARTIDA = 'caravan-partida-v1';
+  let ultimaGuardada = null, borrando = false;
+
+  function leerPartida() {
+    try {
+      const p = JSON.parse(guardado.get(PARTIDA) || 'null');
+      if (!p || p.v !== 1 || !D.mapas[p.mapa] || !D.mapas[p.furgo.mapa]) return null;
+      return p;
+    } catch (e) { return null; }
+  }
+
+  function guardarPartida() {
+    if (!mapa || borrando || escena || dialogo || transicion || jugador.paso || enTerminal()) return;
+    const p = {
+      v: 1, nombre, mapa: mapaId, modo, bici: enBici,
+      jugador: { x: jugador.x, y: jugador.y, dir: jugador.dir },
+      furgo: { mapa: furgo.mapa, x: Math.round(furgo.x), y: Math.round(furgo.y), ang: +furgo.ang.toFixed(3) },
+      flags: [...flags], huella: +huella.toFixed(2), contaminado: +contaminado.toFixed(2),
+      lanzables: inventario.lanzables, pisado, sueltos, conejos: conejosVivos,
+    };
+    const txt = JSON.stringify(p);
+    if (txt === ultimaGuardada) return;
+    guardado.set(PARTIDA, txt);
+    ultimaGuardada = txt;
+  }
+
+  function restaurar(p) {
+    p.flags.forEach((f) => flags.add(f));
+    huella = p.huella || 0; contaminado = p.contaminado || 0;
+    inventario.lanzables = p.lanzables || 0;
+    Object.assign(pisado, p.pisado); Object.assign(sueltos, p.sueltos); Object.assign(conejosVivos, p.conejos);
+    Object.assign(furgo, p.furgo, { v: 0 });
+    if (p.modo === 'furgo' && p.furgo.mapa === p.mapa) {
+      modo = 'furgo';
+      Object.assign(jugador, { x: p.jugador.x, y: p.jugador.y, px: p.jugador.x * T, py: p.jugador.y * T, dir: p.jugador.dir });
+      cargar(p.mapa, { furgo: { x: furgo.x, y: furgo.y, ang: furgo.ang, v: 0 } });
+    } else {
+      cargar(p.mapa, { x: p.jugador.x, y: p.jugador.y, dir: p.jugador.dir });
+      enBici = !!p.bici && !!mapa.exterior && flags.has('bici');
+    }
+  }
+
+  async function pedirPersistencia() {
+    try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); }
+    catch (e) { /* el navegador decide */ }
+  }
+
   // ------------------------------------------------------------------ escenas
 
   const API = {
@@ -320,7 +393,7 @@
       actualizarHud();
       if (alTerminar) alTerminar(res);
     });
-    escena.tipo = tipo;
+    escena.tipo = tipo; escena.id = op && op.id;
   }
 
   function abrirAventura(id) {
@@ -379,6 +452,7 @@
   function actualizar(dt) {
     reloj += dt;
     Entrada.actualizar();
+    if (window.CaravanMusica) window.CaravanMusica.tocar(temaActual());
 
     if (escena) { escena.actualizar(dt); return; }
 
@@ -414,6 +488,18 @@
     vigilar(dt);
     moverCamara(dt);
     comprobarHuella();
+  }
+
+  function temaActual() {
+    const M = D.musica;
+    if (!M || !mapa) return null;
+    if (escena) {
+      if (escena.tipo === 'pelea') return M.pelea;
+      if (escena.tipo === 'aventura' && M.escenas[escena.id]) return M.escenas[escena.id];
+    }
+    if (modo === 'furgo' && !transicion) return M.furgo;
+    if (enBici) return M.bici;
+    return M.mapas[mapaId] || M.interior;
   }
 
   // ------------------------------------------------------------------ a pie (y en bici)
@@ -1445,6 +1531,8 @@
       lanzables: (n) => { inventario.lanzables = n; actualizarHud(); },
       escena: (tipo, op) => abrirEscena(tipo, op, (res) => { window.__caravan.ultimo = res; }),
       conducir: () => { if (furgoAqui()) { modo = 'furgo'; } },
+      guardar: () => guardarPartida(),
+      musica: () => window.CaravanMusica && window.CaravanMusica.sonando,
       dirDe: (id) => (npcs.find((n) => n.id === id) || {}).dir,
     };
   }
@@ -1452,6 +1540,7 @@
   // ------------------------------------------------------------------ puerta: al final, cuando todo está declarado
 
   function abrir() {
+    if (window.CaravanMusica) window.CaravanMusica.desbloquear();
     $('puerta').hidden = true;
     $('juego').hidden = false;
     arrancar();

@@ -41,6 +41,10 @@
     </div>
   </div>
   <p id="ayuda" class="ayuda">Flechas o WASD: mover (en la furgo: ↑ acelera, ↓ frena, ← → gira) · Z / Espacio: hablar (mantén para lanzar) · X: bajar de la furgo / bici · Pelea: Z puño, X patada, ↓+Z gancho, atrás = cubrirse</p>
+  <div class="esquina">
+    <button id="musica-boton" class="mini" type="button" aria-pressed="true">♪ Música</button>
+    <button id="reiniciar" class="mini" type="button" title="Borrar la partida guardada">⟲ Nueva partida</button>
+  </div>
   <div class="tactil" aria-hidden="true">
     <div class="cruceta">
       <button data-tecla="arriba" class="c-arriba">▲</button>
@@ -55,12 +59,13 @@
   </div>
 </main>
 
-<script>window.CARAVAN_CLAVE = "__CLAVE_SHA256__";</script>
+<script>window.CARAVAN_CLAVE = "__CLAVE_SHA256__"; window.CARAVAN_MUSICA_V = "__MUSICA_V__";</script>
 <script src="datos.js"></script>
 <script src="terminal.js"></script>
 <script src="aventura.js"></script>
 <script src="pelea.js"></script>
 <script src="ajedrez.js"></script>
+<script src="musica.js"></script>
 <script src="motor.js"></script>
 </body>
 </html>
