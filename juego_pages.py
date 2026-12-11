@@ -18,7 +18,7 @@ SRC = ROOT / "juego_src" / "caravan"
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "motor.js")
 
 
 def huella(texto: str) -> str:

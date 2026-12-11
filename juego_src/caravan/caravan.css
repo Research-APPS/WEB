@@ -24,7 +24,8 @@ body {
 #lienzo { image-rendering: pixelated; image-rendering: crisp-edges; display: block; background: #000; }
 .ayuda { margin: 0; font-size: 13px; opacity: .6; text-align: center; }
 
-.rotulo { position: absolute; left: 8px; top: 8px; line-height: 1.2; padding: 4px 10px; background: #14121ad9;
+.rotulo { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: 92%; text-align: center;
+  line-height: 1.2; padding: 4px 10px; background: #14121ad9;
   border: 2px solid #f2ead8; border-radius: 4px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .rotulo.visible { opacity: 1; }
 
@@ -51,3 +52,44 @@ body {
 .botones { display: flex; gap: 14px; align-items: center; }
 .botones button { width: 64px; height: 64px; border-radius: 50%; font-size: 22px; font-weight: 700; }
 .b-a { background: #ff4d3d !important; color: #14121a !important; transform: translateY(-14px); }
+
+/* HUD: objetivo y huella de carbono, arriba a la derecha */
+.hud { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  line-height: 1.2; pointer-events: none; max-width: 60%; }
+.objetivo { background: #14121acc; border: 1px solid #f2ead888; border-radius: 4px; padding: 2px 8px;
+  font-size: clamp(10px, 1.8vw, 13px); text-align: right; }
+.objetivo::before { content: "▸ "; color: #ffd54a; }
+.huella { background: #14121acc; border-radius: 4px; padding: 2px 6px; font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.huella-caja { display: inline-block; width: 60px; height: 6px; background: #333; border: 1px solid #888; }
+#huella-barra { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #9ccc65, #ffb300, #e53935); }
+
+/* Móvil en horizontal: el juego a todo el alto y los controles encima, translúcidos */
+body.apaisado .juego { justify-content: center; padding: 4px; }
+body.apaisado .tactil { display: flex; position: fixed; inset: auto 0 0 0; width: 100%; justify-content: space-between;
+  align-items: flex-end; padding: 0 max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  pointer-events: none; z-index: 5; }
+body.apaisado .tactil button { pointer-events: auto; opacity: .38; background: #2c2836cc; }
+body.apaisado .tactil button.pulsado { opacity: .75; }
+body.apaisado .b-a { opacity: .45 !important; }
+body.apaisado .cruceta { grid-template: repeat(3, 46px) / repeat(3, 46px); }
+body.apaisado .botones button { width: 58px; height: 58px; }
+body.apaisado .dialogo { z-index: 6; }
+
+/* Terminal */
+.terminal { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #0c0b10f2;
+  color: #c8f7c5; font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select: text; user-select: text; }
+.t-barra { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #1c1a24; color: #f2ead8; }
+#t-titulo { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-airam { color: #14121a; background: #ffd54a; border-radius: 14px; padding: 3px 10px; text-decoration: none;
+  font-weight: 700; white-space: nowrap; }
+#t-cerrar { font: inherit; background: none; color: #f2ead8; border: 1px solid #f2ead888; border-radius: 4px; padding: 2px 9px; cursor: pointer; }
+.t-salida { flex: 1; margin: 0; padding: 10px 12px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; font: inherit; }
+.t-linea { display: flex; align-items: center; padding: 4px 12px 8px; }
+#t-prompt { color: #7fd8ff; white-space: pre; }
+#t-entrada { flex: 1; min-width: 4ch; font: inherit; font-size: max(16px, 1em); color: inherit; background: transparent;
+  border: none; outline: none; caret-color: #c8f7c5; padding: 0; }
+.t-atajos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+.t-atajos button { font: inherit; font-size: 13px; color: #c8f7c5; background: #1c1a24; border: 1px solid #3a3a4a;
+  border-radius: 4px; padding: 4px 10px; cursor: pointer; }

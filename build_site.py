@@ -40,6 +40,7 @@ from project_pages import EN_CONSTRUCCION, build_project, project_graph
 from comic_pages import COMIC_CSS, build_comics, comic_cards, load_comics
 from utilidades_pages import build_utilidades, utilidades_css
 from juego_pages import build_juego
+from informatica_pages import build_informatica
 
 ONTOLOGY_NS = f"{SITE_URL}/ontology#"
 ROOT = Path(__file__).parent
@@ -1563,6 +1564,11 @@ def build_tecnologia():
     <h3>Taxonomía como contexto</h3>
     <p>Un esquema de armonía de ejemplo, jazz21 como lenguaje y MCI como agente.</p>
   </a>
+  <a class="cat-card" href="/tecnologia/informatica/">
+    <div class="icon">&gt;_</div>
+    <h3>Informática de AIRAM</h3>
+    <p>Terminal, rutas, usuarios, SSH y comandos de Linux, como vocabulario enlazado.</p>
+  </a>
 </div>
 """
     jsonld = with_context({
@@ -1822,6 +1828,7 @@ def build():
     build_arcade_game_pages()
     build_upcoming_pages()
     build_tecnologia()
+    build_informatica(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, with_context)
     build_utilidades(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, with_context)
     build_404()
     build_graph_data()

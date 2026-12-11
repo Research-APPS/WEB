@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informática de AIRAM · Radio Micelio</title>
+<meta name="description" content="Terminal, shell, rutas, usuarios, SSH y los comandos básicos de Linux, explicados como vocabulario enlazado.">
+<link rel="canonical" href="https://www.radiomicelio.es/tecnologia/informatica/">
+<meta property="og:title" content="Informática de AIRAM · Radio Micelio">
+<meta property="og:description" content="Terminal, shell, rutas, usuarios, SSH y los comandos básicos de Linux, explicados como vocabulario enlazado.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.radiomicelio.es/tecnologia/informatica/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%8D%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="alternate" type="application/ld+json" href="/tecnologia/informatica/ontology.jsonld"><style>
+.inf-term{border-top:1px solid #8884;padding:.6rem 0 .8rem;scroll-margin-top:4rem}
+.inf-term:target{background:#ffd54a22;outline:2px solid #ffd54a88;outline-offset:4px;border-radius:4px}
+.inf-term h3{margin:.2rem 0}.inf-term .en{opacity:.7;font-weight:400;font-size:.9em}
+.inf-term code{background:#0002;padding:.05rem .35rem;border-radius:3px}
+.inf-rel{font-size:.92em;opacity:.85;margin:.3rem 0 0}
+.inf-index{columns:3 12rem;padding-left:1.1rem}
+</style>
+<script type="application/ld+json">
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "rm": "https://www.radiomicelio.es/vocab/"
+  },
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://www.radiomicelio.es/tecnologia/informatica/",
+      "name": "Informática de AIRAM · Radio Micelio",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/",
+      "inLanguage": "es",
+      "about": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Radio Micelio",
+            "item": "https://www.radiomicelio.es/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tecnología",
+            "item": "https://www.radiomicelio.es/tecnologia/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Informática de AIRAM"
+          }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Radio Micelio",
+          "item": "https://www.radiomicelio.es/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tecnología",
+          "item": "https://www.radiomicelio.es/tecnologia/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Informática de AIRAM"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar"><div class="sidebar-inner">
+      <a class="side-home" href="/">RADIO MICELIO <span>Inicio ↗</span></a>
+      <div class="side-section-label">El proyecto</div><a class="side-onto branch-nav" href="/banda/"><b>La banda</b></a><details class="side-group"><summary>Integrantes</summary><nav aria-label="Integrantes"><a class="side-person group-index" href="/banda/integrantes/">Ver todos →</a><a class="side-person" href="/personajes/sismico/">Sísmico</a><a class="side-person" href="/personajes/atomico/">Atómico Vaquero</a><a class="side-person" href="/personajes/amethystos/">Amethystos</a><a class="side-person" href="/personajes/tamen/">Tamen</a></nav></details><details class="side-group"><summary>Antiguos integrantes</summary><nav aria-label="Antiguos integrantes"><a class="side-person group-index" href="/banda/antiguos-integrantes/">Ver todos →</a><a class="side-person" href="/personajes/basscolgado/">Basscolgado</a><a class="side-person" href="/personajes/musitoxic/">Musitoxic</a><a class="side-person" href="/personajes/miguel-mafias-el-muso/">Miguel Mafias (el Muso)</a><a class="side-person" href="/personajes/will-el-puas/">Will el púas</a><a class="side-person" href="/personajes/tocarlos-el-nino-rave/">Tocarlos el niño Rave</a></nav></details><a class="side-onto branch-nav" href="/comic/"><b>Cómic</b></a><details class="side-group"><summary>Personajes</summary><nav aria-label="Personajes"><a class="side-person group-index" href="/comic/personajes/">Ver todos →</a><a class="side-person" href="/personajes/marza/">Marza</a><a class="side-person" href="/personajes/daphne-rockmore/">Daphne Rockmore</a><a class="side-person" href="/personajes/solfa/">Solfa</a><a class="side-person" href="/personajes/jhonny/">Jhonny</a><a class="side-person" href="/personajes/aro/">Aro</a><a class="side-person" href="/personajes/gab/">Gab</a><a class="side-person" href="/personajes/foca-1/">Foca 1</a><a class="side-person" href="/personajes/caballo-1/">Caballo 1</a><a class="side-person" href="/personajes/cobaya-1/">Cobaya 1</a><a class="side-person" href="/personajes/cobaya-2/">Cobaya 2</a><a class="side-person" href="/personajes/cobaya-n-1/">Cobaya n-1</a></nav></details>
+      <details class="side-resources" open><summary>Otros espacios</summary>
+        <nav aria-label="Otros espacios"><a class="side-person" href="/utilidades/">Utilidades</a><a class="side-person" href="/tecnologia/it/">Tecnología</a><a class="side-person" href="/atlas/">Wiki musical</a><a class="side-person" href="/lab/">Laboratorio</a><a class="side-person" href="/chess-lab/">Chess Lab</a><a class="side-person" href="/story-lab/">Story Lab</a><a class="side-person" href="/arcade/">Arcade</a><a class="side-person" href="/escena/">Escena</a><a class="side-person" href="/productora/">Productora</a></nav>
+      </details><a class="side-ontology" href="/ontologia/">Ontología del proyecto ↗</a>
+    </div></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="content-col">
+    <header class="site">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Mostrar/ocultar menú" aria-controls="sidebar" aria-expanded="true">☰</button>
+      <a class="brand" href="/">Radio Micelio</a>
+      <nav><a href="/banda/" class="">La banda</a><a href="/comic/" class="">Cómic</a></nav>
+    </header>
+    <main>
+<div class="crumbs"><a href="/">Radio Micelio</a> › <a href="/tecnologia/">Tecnología</a> › Informática de AIRAM</div>
+<p class="pill">Terminal · archivos · red</p>
+<h1>Informática de AIRAM</h1>
+<p class="lead">En los juegos de Radio Micelio hay ordenadores que abren un terminal de Linux. Cuando no sabes qué
+escribir, el informático de AIRAM te manda aquí: qué es cada cosa, de qué cuelga y con qué se relaciona.</p>
+<p>El terminal del juego es un simulacro: imita una shell de Linux con unos pocos comandos y no ejecuta nada en tu
+ordenador. Lo que se aprende sí vale para un Linux de verdad.</p>
+<ul class="inf-index"><li><a href="#sistema-operativo">Sistema operativo</a></li><li><a href="#linux">Linux</a></li><li><a href="#terminal">Terminal</a></li><li><a href="#shell">Intérprete de órdenes</a></li><li><a href="#prompt">Indicador</a></li><li><a href="#comando">Comando</a></li><li><a href="#sistema-de-archivos">Sistema de archivos</a></li><li><a href="#directorio">Directorio</a></li><li><a href="#ruta">Ruta</a></li><li><a href="#archivo-oculto">Archivo oculto</a></li><li><a href="#usuario">Usuario</a></li><li><a href="#root">Superusuario</a></li><li><a href="#contrasena">Contraseña</a></li><li><a href="#red">Red</a></li><li><a href="#host">Máquina</a></li><li><a href="#servidor">Servidor</a></li><li><a href="#ssh">SSH</a></li><li><a href="#ping">ping</a></li><li><a href="#ls">ls</a></li><li><a href="#cd">cd</a></li><li><a href="#pwd">pwd</a></li><li><a href="#cat">cat</a></li><li><a href="#whoami">whoami</a></li><li><a href="#history">history</a></li><li><a href="#who">who</a></li><li><a href="#write">write</a></li><li><a href="#man">man</a></li><li><a href="#clear">clear</a></li><li><a href="#exit">exit</a></li><li><a href="#sudo">sudo</a></li></ul>
+<h2>El sistema</h2><section class="inf-term" id="sistema-operativo"><h3>Sistema operativo <span class="en">Operating system</span></h3><p>Programa que gestiona el hardware del ordenador y reparte sus recursos (procesador, memoria, archivos, red) entre los demás programas.</p><p class="inf-rel">Más concretos: <a href="#linux">Linux</a>, <a href="#sistema-de-archivos">Sistema de archivos</a> · Relacionados: <a href="#linux">Linux</a>, <a href="#sistema-de-archivos">Sistema de archivos</a></p></section><section class="inf-term" id="linux"><h3>Linux <span class="en"></span></h3><p>Núcleo (kernel) de sistema operativo libre que Linus Torvalds publicó en 1991. Junto a las herramientas GNU forma las distribuciones que funcionan en servidores, móviles Android y ordenadores personales.</p><p class="inf-rel">Más general: <a href="#sistema-operativo">Sistema operativo</a> · Relacionados: <a href="#shell">Intérprete de órdenes</a></p></section><section class="inf-term" id="terminal"><h3>Terminal <span class="en">Consola</span></h3><p>Ventana de texto en la que escribes órdenes y lees sus respuestas. Hoy es un programa que imita a los terminales físicos (teclado y pantalla) que se conectaban a los ordenadores de antes.</p><p class="inf-rel">Relacionados: <a href="#shell">Intérprete de órdenes</a>, <a href="#prompt">Indicador</a></p></section><section class="inf-term" id="shell"><h3>Intérprete de órdenes <span class="en">Shell · Shell</span></h3><p>Programa que lee lo que escribes en el terminal, lo interpreta y lanza los programas que correspondan. En Linux el más habitual es Bash.</p><p class="inf-rel">Más concretos: <a href="#prompt">Indicador</a>, <a href="#comando">Comando</a> · Relacionados: <a href="#terminal">Terminal</a>, <a href="#comando">Comando</a></p></section><section class="inf-term" id="prompt"><h3>Indicador <span class="en">Prompt · Prompt</span></h3><p>Texto que la shell enseña cuando espera una orden. Suele decir el usuario, la máquina y el directorio actual: usuario@máquina:~$.</p><p class="inf-rel">Más general: <a href="#shell">Intérprete de órdenes</a> · Relacionados: <a href="#usuario">Usuario</a>, <a href="#host">Máquina</a></p></section><section class="inf-term" id="comando"><h3>Comando <span class="en">Command · Orden</span></h3><p>Orden que se escribe en la shell: el nombre de un programa seguido de opciones y argumentos, separados por espacios. Por ejemplo, ls -a /home.</p><p class="inf-rel">Más general: <a href="#shell">Intérprete de órdenes</a> · Más concretos: <a href="#ls">ls</a>, <a href="#cd">cd</a>, <a href="#pwd">pwd</a>, <a href="#cat">cat</a>, <a href="#whoami">whoami</a>, <a href="#history">history</a>, <a href="#who">who</a>, <a href="#write">write</a>, <a href="#man">man</a>, <a href="#clear">clear</a>, <a href="#exit">exit</a>, <a href="#sudo">sudo</a> · Relacionados: <a href="#man">man</a></p></section><h2>Archivos</h2><section class="inf-term" id="sistema-de-archivos"><h3>Sistema de archivos <span class="en">File system</span></h3><p>Forma en que el sistema operativo organiza los datos en archivos y directorios. En Linux todo cuelga de un único directorio raíz, que se escribe /.</p><p class="inf-rel">Más general: <a href="#sistema-operativo">Sistema operativo</a> · Más concretos: <a href="#directorio">Directorio</a>, <a href="#ruta">Ruta</a>, <a href="#archivo-oculto">Archivo oculto</a> · Relacionados: <a href="#ruta">Ruta</a></p></section><section class="inf-term" id="directorio"><h3>Directorio <span class="en">Directory · Carpeta</span></h3><p>Carpeta: un archivo especial que contiene otros archivos y directorios.</p><p class="inf-rel">Más general: <a href="#sistema-de-archivos">Sistema de archivos</a> · Relacionados: <a href="#ls">ls</a>, <a href="#cd">cd</a></p></section><section class="inf-term" id="ruta"><h3>Ruta <span class="en">Path</span></h3><p>Dirección de un archivo dentro del sistema de archivos. Es absoluta si empieza en la raíz (/etc/hosts) y relativa si parte del directorio actual (notas.txt). ~ es tu directorio personal y .. el directorio de arriba.</p><p class="inf-rel">Más general: <a href="#sistema-de-archivos">Sistema de archivos</a> · Relacionados: <a href="#cd">cd</a>, <a href="#pwd">pwd</a></p></section><section class="inf-term" id="archivo-oculto"><h3>Archivo oculto <span class="en">Hidden file · Dotfile</span></h3><p>En Linux, archivo cuyo nombre empieza por un punto, como .bash_history. ls no lo enseña salvo que se lo pidas con la opción -a.</p><p class="inf-rel">Más general: <a href="#sistema-de-archivos">Sistema de archivos</a> · Relacionados: <a href="#ls">ls</a>, <a href="#history">history</a></p></section><h2>Cuentas</h2><section class="inf-term" id="usuario"><h3>Usuario <span class="en">User account · Cuenta</span></h3><p>Cuenta con la que una persona o un programa usa el sistema. Cada usuario tiene su directorio personal y sus permisos.</p><p class="inf-rel">Más concretos: <a href="#root">Superusuario</a> · Relacionados: <a href="#contrasena">Contraseña</a>, <a href="#whoami">whoami</a></p></section><section class="inf-term" id="root"><h3>Superusuario <span class="en">Root · root</span></h3><p>Usuario con todos los permisos en un sistema Linux. Otros usuarios autorizados pueden ejecutar órdenes como root con sudo.</p><p class="inf-rel">Más general: <a href="#usuario">Usuario</a> · Relacionados: <a href="#sudo">sudo</a></p></section><section class="inf-term" id="contrasena"><h3>Contraseña <span class="en">Password</span></h3><p>Secreto que demuestra que una cuenta es tuya. Al escribirla en un terminal no aparece nada en pantalla, ni siquiera asteriscos: es normal.</p><p class="inf-rel">Relacionados: <a href="#usuario">Usuario</a>, <a href="#ssh">SSH</a></p></section><h2>Red</h2><section class="inf-term" id="red"><h3>Red <span class="en">Network</span></h3><p>Ordenadores conectados que intercambian datos. Cada máquina tiene una dirección IP y puede tener además un nombre.</p><p class="inf-rel">Más concretos: <a href="#host">Máquina</a>, <a href="#servidor">Servidor</a>, <a href="#ssh">SSH</a>, <a href="#ping">ping</a> · Relacionados: <a href="#host">Máquina</a>, <a href="#servidor">Servidor</a></p></section><section class="inf-term" id="host"><h3>Máquina <span class="en">Host · Host</span></h3><p>Cualquier ordenador conectado a una red, con su dirección IP y a veces un nombre, como imt-torre.musitoxic.net. El archivo /etc/hosts traduce nombres a direcciones a mano.</p><p class="inf-rel">Más general: <a href="#red">Red</a> · Relacionados: <a href="#ping">ping</a>, <a href="#ssh">SSH</a></p></section><section class="inf-term" id="servidor"><h3>Servidor <span class="en">Server</span></h3><p>Ordenador o programa que da un servicio a otros (páginas web, correo, archivos, acceso remoto) y espera sus peticiones.</p><p class="inf-rel">Más general: <a href="#red">Red</a> · Relacionados: <a href="#ssh">SSH</a></p></section><section class="inf-term" id="ssh"><h3>SSH <span class="en">Secure Shell · Shell segura</span></h3><p>Protocolo para abrir una shell en otra máquina a través de la red, con la conexión cifrada. Se escribe ssh usuario@máquina y después la contraseña de esa cuenta.</p><p>Prueba: <code>ssh usuario@máquina</code></p><p class="inf-rel">Más general: <a href="#red">Red</a> · Relacionados: <a href="#shell">Intérprete de órdenes</a>, <a href="#contrasena">Contraseña</a>, <a href="#exit">exit</a></p></section><section class="inf-term" id="ping"><h3>ping <span class="en"></span></h3><p>Envía paquetes pequeños a una máquina y mide si contesta y cuánto tarda. Sirve para saber si está viva en la red.</p><p>Prueba: <code>ping máquina</code></p><p class="inf-rel">Más general: <a href="#red">Red</a> · Relacionados: <a href="#host">Máquina</a></p></section><h2>Comandos</h2><section class="inf-term" id="ls"><h3>ls <span class="en">list</span></h3><p>Lista el contenido de un directorio. Con -a enseña también los archivos ocultos.</p><p>Prueba: <code>ls -a</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#directorio">Directorio</a>, <a href="#archivo-oculto">Archivo oculto</a></p></section><section class="inf-term" id="cd"><h3>cd <span class="en">change directory</span></h3><p>Cambia el directorio actual. cd .. sube un nivel y cd sin nada vuelve a tu directorio personal.</p><p>Prueba: <code>cd Documentos</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#ruta">Ruta</a></p></section><section class="inf-term" id="pwd"><h3>pwd <span class="en">print working directory</span></h3><p>Enseña la ruta del directorio en el que estás.</p><p>Prueba: <code>pwd</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#ruta">Ruta</a></p></section><section class="inf-term" id="cat"><h3>cat <span class="en">concatenate</span></h3><p>Enseña el contenido de un archivo de texto. Su nombre viene de concatenar: también une varios.</p><p>Prueba: <code>cat notas.txt</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a></p></section><section class="inf-term" id="whoami"><h3>whoami <span class="en">who am I</span></h3><p>Dice con qué usuario estás conectado.</p><p>Prueba: <code>whoami</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#usuario">Usuario</a></p></section><section class="inf-term" id="history"><h3>history <span class="en"></span></h3><p>Enseña las últimas órdenes escritas. Bash las guarda en el archivo oculto ~/.bash_history.</p><p>Prueba: <code>history</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#archivo-oculto">Archivo oculto</a></p></section><section class="inf-term" id="who"><h3>who <span class="en"></span></h3><p>Lista los usuarios conectados a la máquina y el terminal de cada uno.</p><p>Prueba: <code>who</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#write">write</a></p></section><section class="inf-term" id="write"><h3>write <span class="en">talk</span></h3><p>Manda un mensaje al terminal de otro usuario conectado a la misma máquina. talk hace lo mismo en forma de conversación.</p><p>Prueba: <code>write usuario</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#who">who</a></p></section><section class="inf-term" id="man"><h3>man <span class="en">manual</span></h3><p>Abre el manual de un comando.</p><p>Prueba: <code>man ls</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#comando">Comando</a></p></section><section class="inf-term" id="clear"><h3>clear <span class="en"></span></h3><p>Limpia la pantalla del terminal.</p><p>Prueba: <code>clear</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a></p></section><section class="inf-term" id="exit"><h3>exit <span class="en"></span></h3><p>Cierra la shell. Si estabas conectado por SSH, vuelves a tu máquina.</p><p>Prueba: <code>exit</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#ssh">SSH</a></p></section><section class="inf-term" id="sudo"><h3>sudo <span class="en">superuser do</span></h3><p>Ejecuta una orden como superusuario, si tu usuario tiene permiso para ello en /etc/sudoers.</p><p>Prueba: <code>sudo orden</code></p><p class="inf-rel">Más general: <a href="#comando">Comando</a> · Relacionados: <a href="#root">Superusuario</a></p></section>
+<p class="ontology-link"><a href="/tecnologia/informatica/ontology.jsonld">Datos enlazados · JSON-LD (SKOS)</a> · <a href="/ontologia/">Ontología del proyecto</a></p>
+
+    </main>
+    <footer class="site">
+      <a href="https://www.radiomicelio.es">Radio Micelio</a> ·
+      La banda y el cómic ·
+      Contenido bajo CC BY 4.0 ·
+      <a href="/ontologia/">Ontología del proyecto</a>
+      · <a href="/editor/">Editor</a>
+      <p id="persistence-note">Edición en esta web: los cambios no se guardan en el sitio publicado.</p>
+    </footer>
+  </div>
+</div>
+<script src="/assets/app.js" defer></script>
+<script src="/assets/persistence.js" defer></script>
+</body>
+</html>

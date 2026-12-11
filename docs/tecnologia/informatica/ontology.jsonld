@@ -1,0 +1,1455 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@id": "https://www.radiomicelio.es/tecnologia/informatica/ontology.jsonld",
+  "@graph": [
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica#esquema",
+      "@type": [
+        "DefinedTermSet",
+        "skos:ConceptScheme"
+      ],
+      "name": "Informática de AIRAM",
+      "description": "Vocabulario del terminal, los archivos, las cuentas y la red que explica el informático de AIRAM en los juegos de Radio Micelio.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/",
+      "skos:hasTopConcept": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/sistema-operativo"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/terminal"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/shell"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/usuario"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/contrasena"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/red"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/sistema-operativo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sistema operativo",
+      "alternateName": [
+        "Operating system"
+      ],
+      "description": "Programa que gestiona el hardware del ordenador y reparte sus recursos (procesador, memoria, archivos, red) entre los demás programas.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#sistema-operativo",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sistema operativo",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Operating system",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Programa que gestiona el hardware del ordenador y reparte sus recursos (procesador, memoria, archivos, red) entre los demás programas.",
+        "@language": "es"
+      },
+      "skos:notation": "sistema-operativo",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/linux"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/sistema-de-archivos"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/linux",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Linux",
+      "alternateName": [
+        "Linux"
+      ],
+      "description": "Núcleo (kernel) de sistema operativo libre que Linus Torvalds publicó en 1991. Junto a las herramientas GNU forma las distribuciones que funcionan en servidores, móviles Android y ordenadores personales.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#linux",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Linux",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Linux",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Núcleo (kernel) de sistema operativo libre que Linus Torvalds publicó en 1991. Junto a las herramientas GNU forma las distribuciones que funcionan en servidores, móviles Android y ordenadores personales.",
+        "@language": "es"
+      },
+      "skos:notation": "linux",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/sistema-operativo"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/shell"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/terminal",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Terminal",
+      "alternateName": [
+        "Terminal",
+        "Consola"
+      ],
+      "description": "Ventana de texto en la que escribes órdenes y lees sus respuestas. Hoy es un programa que imita a los terminales físicos (teclado y pantalla) que se conectaban a los ordenadores de antes.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#terminal",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Terminal",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Terminal",
+          "@language": "en"
+        },
+        {
+          "@value": "Consola",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Ventana de texto en la que escribes órdenes y lees sus respuestas. Hoy es un programa que imita a los terminales físicos (teclado y pantalla) que se conectaban a los ordenadores de antes.",
+        "@language": "es"
+      },
+      "skos:notation": "terminal",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/shell"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/prompt"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/shell",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Intérprete de órdenes",
+      "alternateName": [
+        "Shell",
+        "Shell"
+      ],
+      "description": "Programa que lee lo que escribes en el terminal, lo interpreta y lanza los programas que correspondan. En Linux el más habitual es Bash.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#shell",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Intérprete de órdenes",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Shell",
+          "@language": "en"
+        },
+        {
+          "@value": "Shell",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Programa que lee lo que escribes en el terminal, lo interpreta y lanza los programas que correspondan. En Linux el más habitual es Bash.",
+        "@language": "es"
+      },
+      "skos:notation": "shell",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/terminal"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/comando"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/prompt",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Indicador",
+      "alternateName": [
+        "Prompt",
+        "Prompt"
+      ],
+      "description": "Texto que la shell enseña cuando espera una orden. Suele decir el usuario, la máquina y el directorio actual: usuario@máquina:~$.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#prompt",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Indicador",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Prompt",
+          "@language": "en"
+        },
+        {
+          "@value": "Prompt",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Texto que la shell enseña cuando espera una orden. Suele decir el usuario, la máquina y el directorio actual: usuario@máquina:~$.",
+        "@language": "es"
+      },
+      "skos:notation": "prompt",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/shell"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/usuario"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/host"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/comando",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Comando",
+      "alternateName": [
+        "Command",
+        "Orden"
+      ],
+      "description": "Orden que se escribe en la shell: el nombre de un programa seguido de opciones y argumentos, separados por espacios. Por ejemplo, ls -a /home.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#comando",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Comando",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Command",
+          "@language": "en"
+        },
+        {
+          "@value": "Orden",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Orden que se escribe en la shell: el nombre de un programa seguido de opciones y argumentos, separados por espacios. Por ejemplo, ls -a /home.",
+        "@language": "es"
+      },
+      "skos:notation": "comando",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/shell"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/man"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/sistema-de-archivos",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sistema de archivos",
+      "alternateName": [
+        "File system"
+      ],
+      "description": "Forma en que el sistema operativo organiza los datos en archivos y directorios. En Linux todo cuelga de un único directorio raíz, que se escribe /.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#sistema-de-archivos",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sistema de archivos",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "File system",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Forma en que el sistema operativo organiza los datos en archivos y directorios. En Linux todo cuelga de un único directorio raíz, que se escribe /.",
+        "@language": "es"
+      },
+      "skos:notation": "sistema-de-archivos",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/sistema-operativo"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ruta"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/directorio",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Directorio",
+      "alternateName": [
+        "Directory",
+        "Carpeta"
+      ],
+      "description": "Carpeta: un archivo especial que contiene otros archivos y directorios.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#directorio",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Directorio",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Directory",
+          "@language": "en"
+        },
+        {
+          "@value": "Carpeta",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Carpeta: un archivo especial que contiene otros archivos y directorios.",
+        "@language": "es"
+      },
+      "skos:notation": "directorio",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/sistema-de-archivos"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ls"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/cd"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/ruta",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Ruta",
+      "alternateName": [
+        "Path"
+      ],
+      "description": "Dirección de un archivo dentro del sistema de archivos. Es absoluta si empieza en la raíz (/etc/hosts) y relativa si parte del directorio actual (notas.txt). ~ es tu directorio personal y .. el directorio de arriba.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#ruta",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Ruta",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Path",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Dirección de un archivo dentro del sistema de archivos. Es absoluta si empieza en la raíz (/etc/hosts) y relativa si parte del directorio actual (notas.txt). ~ es tu directorio personal y .. el directorio de arriba.",
+        "@language": "es"
+      },
+      "skos:notation": "ruta",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/sistema-de-archivos"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/cd"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/pwd"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/archivo-oculto",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Archivo oculto",
+      "alternateName": [
+        "Hidden file",
+        "Dotfile"
+      ],
+      "description": "En Linux, archivo cuyo nombre empieza por un punto, como .bash_history. ls no lo enseña salvo que se lo pidas con la opción -a.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#archivo-oculto",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Archivo oculto",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Hidden file",
+          "@language": "en"
+        },
+        {
+          "@value": "Dotfile",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "En Linux, archivo cuyo nombre empieza por un punto, como .bash_history. ls no lo enseña salvo que se lo pidas con la opción -a.",
+        "@language": "es"
+      },
+      "skos:notation": "archivo-oculto",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/sistema-de-archivos"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ls"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/history"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/usuario",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Usuario",
+      "alternateName": [
+        "User account",
+        "Cuenta"
+      ],
+      "description": "Cuenta con la que una persona o un programa usa el sistema. Cada usuario tiene su directorio personal y sus permisos.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#usuario",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Usuario",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "User account",
+          "@language": "en"
+        },
+        {
+          "@value": "Cuenta",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Cuenta con la que una persona o un programa usa el sistema. Cada usuario tiene su directorio personal y sus permisos.",
+        "@language": "es"
+      },
+      "skos:notation": "usuario",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/contrasena"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/whoami"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/root",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Superusuario",
+      "alternateName": [
+        "Root",
+        "root"
+      ],
+      "description": "Usuario con todos los permisos en un sistema Linux. Otros usuarios autorizados pueden ejecutar órdenes como root con sudo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#root",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Superusuario",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Root",
+          "@language": "en"
+        },
+        {
+          "@value": "root",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Usuario con todos los permisos en un sistema Linux. Otros usuarios autorizados pueden ejecutar órdenes como root con sudo.",
+        "@language": "es"
+      },
+      "skos:notation": "root",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/usuario"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/sudo"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/contrasena",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Contraseña",
+      "alternateName": [
+        "Password"
+      ],
+      "description": "Secreto que demuestra que una cuenta es tuya. Al escribirla en un terminal no aparece nada en pantalla, ni siquiera asteriscos: es normal.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#contrasena",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Contraseña",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Password",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Secreto que demuestra que una cuenta es tuya. Al escribirla en un terminal no aparece nada en pantalla, ni siquiera asteriscos: es normal.",
+        "@language": "es"
+      },
+      "skos:notation": "contrasena",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/usuario"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ssh"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/red",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Red",
+      "alternateName": [
+        "Network"
+      ],
+      "description": "Ordenadores conectados que intercambian datos. Cada máquina tiene una dirección IP y puede tener además un nombre.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#red",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Red",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Network",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Ordenadores conectados que intercambian datos. Cada máquina tiene una dirección IP y puede tener además un nombre.",
+        "@language": "es"
+      },
+      "skos:notation": "red",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/host"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/servidor"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/host",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Máquina",
+      "alternateName": [
+        "Host",
+        "Host"
+      ],
+      "description": "Cualquier ordenador conectado a una red, con su dirección IP y a veces un nombre, como imt-torre.musitoxic.net. El archivo /etc/hosts traduce nombres a direcciones a mano.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#host",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Máquina",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Host",
+          "@language": "en"
+        },
+        {
+          "@value": "Host",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Cualquier ordenador conectado a una red, con su dirección IP y a veces un nombre, como imt-torre.musitoxic.net. El archivo /etc/hosts traduce nombres a direcciones a mano.",
+        "@language": "es"
+      },
+      "skos:notation": "host",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/red"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ping"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ssh"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/servidor",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Servidor",
+      "alternateName": [
+        "Server"
+      ],
+      "description": "Ordenador o programa que da un servicio a otros (páginas web, correo, archivos, acceso remoto) y espera sus peticiones.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#servidor",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Servidor",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Server",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Ordenador o programa que da un servicio a otros (páginas web, correo, archivos, acceso remoto) y espera sus peticiones.",
+        "@language": "es"
+      },
+      "skos:notation": "servidor",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/red"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ssh"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/ssh",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "SSH",
+      "alternateName": [
+        "Secure Shell",
+        "Shell segura"
+      ],
+      "description": "Protocolo para abrir una shell en otra máquina a través de la red, con la conexión cifrada. Se escribe ssh usuario@máquina y después la contraseña de esa cuenta.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#ssh",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "SSH",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Secure Shell",
+          "@language": "en"
+        },
+        {
+          "@value": "Shell segura",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Protocolo para abrir una shell en otra máquina a través de la red, con la conexión cifrada. Se escribe ssh usuario@máquina y después la contraseña de esa cuenta.",
+        "@language": "es"
+      },
+      "skos:notation": "ssh",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/red"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/shell"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/contrasena"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/exit"
+        }
+      ],
+      "skos:example": {
+        "@value": "ssh usuario@máquina",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/ping",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "ping",
+      "alternateName": [
+        "ping"
+      ],
+      "description": "Envía paquetes pequeños a una máquina y mide si contesta y cuánto tarda. Sirve para saber si está viva en la red.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#ping",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "ping",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "ping",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Envía paquetes pequeños a una máquina y mide si contesta y cuánto tarda. Sirve para saber si está viva en la red.",
+        "@language": "es"
+      },
+      "skos:notation": "ping",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/red"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/host"
+        }
+      ],
+      "skos:example": {
+        "@value": "ping máquina",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/ls",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "ls",
+      "alternateName": [
+        "list"
+      ],
+      "description": "Lista el contenido de un directorio. Con -a enseña también los archivos ocultos.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#ls",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "ls",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "list",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Lista el contenido de un directorio. Con -a enseña también los archivos ocultos.",
+        "@language": "es"
+      },
+      "skos:notation": "ls",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/directorio"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/archivo-oculto"
+        }
+      ],
+      "skos:example": {
+        "@value": "ls -a",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/cd",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "cd",
+      "alternateName": [
+        "change directory"
+      ],
+      "description": "Cambia el directorio actual. cd .. sube un nivel y cd sin nada vuelve a tu directorio personal.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#cd",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "cd",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "change directory",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Cambia el directorio actual. cd .. sube un nivel y cd sin nada vuelve a tu directorio personal.",
+        "@language": "es"
+      },
+      "skos:notation": "cd",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ruta"
+        }
+      ],
+      "skos:example": {
+        "@value": "cd Documentos",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/pwd",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "pwd",
+      "alternateName": [
+        "print working directory"
+      ],
+      "description": "Enseña la ruta del directorio en el que estás.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#pwd",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "pwd",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "print working directory",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Enseña la ruta del directorio en el que estás.",
+        "@language": "es"
+      },
+      "skos:notation": "pwd",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ruta"
+        }
+      ],
+      "skos:example": {
+        "@value": "pwd",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/cat",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "cat",
+      "alternateName": [
+        "concatenate"
+      ],
+      "description": "Enseña el contenido de un archivo de texto. Su nombre viene de concatenar: también une varios.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#cat",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "cat",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "concatenate",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Enseña el contenido de un archivo de texto. Su nombre viene de concatenar: también une varios.",
+        "@language": "es"
+      },
+      "skos:notation": "cat",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:example": {
+        "@value": "cat notas.txt",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/whoami",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "whoami",
+      "alternateName": [
+        "who am I"
+      ],
+      "description": "Dice con qué usuario estás conectado.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#whoami",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "whoami",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "who am I",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Dice con qué usuario estás conectado.",
+        "@language": "es"
+      },
+      "skos:notation": "whoami",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/usuario"
+        }
+      ],
+      "skos:example": {
+        "@value": "whoami",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/history",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "history",
+      "alternateName": [
+        "history"
+      ],
+      "description": "Enseña las últimas órdenes escritas. Bash las guarda en el archivo oculto ~/.bash_history.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#history",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "history",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "history",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Enseña las últimas órdenes escritas. Bash las guarda en el archivo oculto ~/.bash_history.",
+        "@language": "es"
+      },
+      "skos:notation": "history",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/archivo-oculto"
+        }
+      ],
+      "skos:example": {
+        "@value": "history",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/who",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "who",
+      "alternateName": [
+        "who"
+      ],
+      "description": "Lista los usuarios conectados a la máquina y el terminal de cada uno.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#who",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "who",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "who",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Lista los usuarios conectados a la máquina y el terminal de cada uno.",
+        "@language": "es"
+      },
+      "skos:notation": "who",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/write"
+        }
+      ],
+      "skos:example": {
+        "@value": "who",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/write",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "write",
+      "alternateName": [
+        "write",
+        "talk"
+      ],
+      "description": "Manda un mensaje al terminal de otro usuario conectado a la misma máquina. talk hace lo mismo en forma de conversación.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#write",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "write",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "write",
+          "@language": "en"
+        },
+        {
+          "@value": "talk",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Manda un mensaje al terminal de otro usuario conectado a la misma máquina. talk hace lo mismo en forma de conversación.",
+        "@language": "es"
+      },
+      "skos:notation": "write",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/who"
+        }
+      ],
+      "skos:example": {
+        "@value": "write usuario",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/man",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "man",
+      "alternateName": [
+        "manual"
+      ],
+      "description": "Abre el manual de un comando.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#man",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "man",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "manual",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Abre el manual de un comando.",
+        "@language": "es"
+      },
+      "skos:notation": "man",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/comando"
+        }
+      ],
+      "skos:example": {
+        "@value": "man ls",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/clear",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "clear",
+      "alternateName": [
+        "clear"
+      ],
+      "description": "Limpia la pantalla del terminal.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#clear",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "clear",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "clear",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Limpia la pantalla del terminal.",
+        "@language": "es"
+      },
+      "skos:notation": "clear",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:example": {
+        "@value": "clear",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/exit",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "exit",
+      "alternateName": [
+        "exit"
+      ],
+      "description": "Cierra la shell. Si estabas conectado por SSH, vuelves a tu máquina.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#exit",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "exit",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "exit",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Cierra la shell. Si estabas conectado por SSH, vuelves a tu máquina.",
+        "@language": "es"
+      },
+      "skos:notation": "exit",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ssh"
+        }
+      ],
+      "skos:example": {
+        "@value": "exit",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/sudo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "sudo",
+      "alternateName": [
+        "superuser do"
+      ],
+      "description": "Ejecuta una orden como superusuario, si tu usuario tiene permiso para ello en /etc/sudoers.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#sudo",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "sudo",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "superuser do",
+          "@language": "en"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Ejecuta una orden como superusuario, si tu usuario tiene permiso para ello en /etc/sudoers.",
+        "@language": "es"
+      },
+      "skos:notation": "sudo",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/comando"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/root"
+        }
+      ],
+      "skos:example": {
+        "@value": "sudo orden",
+        "@language": "es"
+      }
+    }
+  ]
+}
