@@ -93,3 +93,32 @@ body.apaisado .dialogo { z-index: 6; }
 .t-atajos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
 .t-atajos button { font: inherit; font-size: 13px; color: #c8f7c5; background: #1c1a24; border: 1px solid #3a3a4a;
   border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+
+/* Inventario (tornillos, bici, conejos que quedan) y alerta de sigilo */
+.inventario { background: #14121acc; border-radius: 4px; padding: 1px 6px; font-size: 11px; white-space: pre; }
+.huella.peligro { outline: 2px solid #e53935; animation: parpadeo 0.8s steps(2) infinite; }
+.alerta { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: 26px; height: 26px; line-height: 26px;
+  text-align: center; font-weight: 700; font-size: 20px; color: #14121a; background: #e53935; border: 2px solid #f2ead8;
+  border-radius: 50%; animation: parpadeo .5s steps(2) infinite; pointer-events: none; }
+
+/* Escenas (aventura gráfica, despiece, ajedrez): texto y botones encima de la parte baja del lienzo */
+.escena-ui { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; flex-direction: column; gap: 4px;
+  line-height: 1.25; z-index: 7; }
+.e-texto { margin: 0; padding: 6px 10px; background: #fbf6e4f0; color: #2b2116; border: 3px solid #6b4a24; border-radius: 6px;
+  font-size: clamp(11px, 2.1vw, 16px); min-height: 2.8em; }
+.escena-ui.hablando .e-texto::after { content: " ▼"; animation: parpadeo 1s steps(2) infinite; }
+.e-quien { color: #6b4a24; }
+.e-botones { display: flex; flex-wrap: wrap; gap: 4px; }
+.e-botones button { font: inherit; font-size: clamp(11px, 1.9vw, 14px); padding: 4px 8px; color: #f2ead8; background: #2c2836ee;
+  border: 2px solid #f2ead888; border-radius: 4px; cursor: pointer; }
+.e-botones button.mirar { background: #24344aee; }
+.e-botones button.salir { background: #4a2a2aee; }
+.e-botones button.sel, .e-botones button:hover { border-color: #ffd54a; color: #ffd54a; }
+.e-botones .ganar-test { background: #6b5a14ee; }
+body.en-escena .hud { display: none; }
+body.apaisado .escena-ui { z-index: 7; }
+.escena-ui.lado { left: 70%; top: 30%; bottom: 4px; right: 4px; justify-content: flex-end; }
+.escena-ui.lado .e-texto { font-size: clamp(10px, 1.6vw, 13px); min-height: 0; padding: 4px 6px; }
+.escena-ui.lado .e-botones { flex-direction: column; }
+.escena-ui.lado .e-botones button { font-size: clamp(10px, 1.6vw, 13px); padding: 3px 4px; }
+body.en-escena .rotulo { top: 6px; bottom: auto; z-index: 8; }

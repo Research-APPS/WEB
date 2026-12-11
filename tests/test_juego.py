@@ -22,6 +22,11 @@ def datos():
     return json.loads(out.stdout)
 
 
+# Escenas que existen (cada una en su archivo) y flags que da el propio motor, no los datos.
+ESCENAS = {"aventura", "pelea", "ajedrez", "despiece"}
+MOTOR = {"multa", "detenido", "hidrogeno", "tirachinas", "conducido"}
+
+
 class JuegoPublicadoTests(unittest.TestCase):
     def test_copiado_con_clave(self):
         html = (DOCS / RUTA / "index.html").read_text(encoding="utf-8")
@@ -81,7 +86,58 @@ class JuegoDatosTests(unittest.TestCase):
                 self.assertIn(cambio["ch"], d["tiles"])
             for p in m.get("puertas", []):
                 self.assertNotIn(tile(mid, p["x"], p["y"]), d["pasable"])
-                self.assertIn(tile(p["a"], p["ax"], p["ay"]), d["pasable"], p)
+                if p.get("a"):
+                    self.assertIn(tile(p["a"], p["ax"], p["ay"]), d["pasable"], p)
+                elif p.get("escena"):
+                    self.assertIn(p["escena"], d["escenas"], p)
+                else:
+                    self.assertTrue(p.get("texto"), p)
+            for n in m.get("npcs", []):
+                if n.get("escena"):
+                    self.assertIn(n["escena"], d["escenas"], n["id"])
+                for dlg in n["dialogos"]:
+                    if dlg.get("escena"):
+                        self.assertIn(dlg["escena"], ESCENAS, n["id"])
+                for x, y in (n.get("vigila") or {}).get("ruta", []):
+                    self.assertIn(tile(mid, x, y), d["pasable"], f"{n['id']} ruta {x},{y}")
+            if m.get("charcos"):
+                self.assertTrue(any("r" in fila for fila in m["filas"]), mid)
+
+    def test_sitios_fijos_del_motor(self):
+        """Donde el motor deja al jugador al multarle, detenerle o escapar."""
+        d = self.d
+        for mid, x, y in [("inventrolla", 20, 15), ("carcel", 3, 3), ("centro", 30, 19)]:
+            self.assertIn(d["mapas"][mid]["filas"][y][x], d["pasable"], mid)
+        js = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("a: 'inventrolla', destino: { x: 20, y: 15", js)
+        self.assertIn("a: 'carcel', destino: { x: 3, y: 3", js)
+        self.assertIn("a: 'centro', destino: { x: 30, y: 19", js)
+
+    def test_escenas_bien_formadas(self):
+        for eid, e in self.d["escenas"].items():
+            for t in e["temas"].values():
+                self.assertTrue(t["respuestas"], eid)
+                for r in t["respuestas"]:
+                    self.assertTrue(r["lineas"], eid)
+                    if r.get("escena"):
+                        self.assertIn(r["escena"], ESCENAS)
+                    for tema in filter(None, (r.get("aprende") or "").split(",")):
+                        self.assertIn(tema, e["temas"], eid)
+            for tema in e["inicial"]:
+                self.assertIn(tema, e["temas"], eid)
+            for h in e["hotspots"]:
+                x, y, w, alto = h["rect"]
+                self.assertTrue(0 <= x and x + w <= 240 and 0 <= y and y + alto <= 176, h["id"])
+                self.assertTrue(h.get("salir") or h["acciones"], h["id"])
+
+    def test_despiece_tiene_solucion_y_pistas(self):
+        js = (SRC / "aventura.js").read_text(encoding="utf-8")
+        bloque = js.split("const HUECOS = {", 1)[1].split("};", 1)[0]
+        huecos = set(re.findall(r"^\s+([a-z]+): \{", bloque, re.M))
+        self.assertEqual(huecos, {"techo", "motor", "asientos", "maletero", "suelo"})
+        for pieza in self.d["despiece"]["piezas"]:
+            self.assertIn(pieza["correcta"], huecos)
+            self.assertEqual(set(pieza["mal"]) | {pieza["correcta"]}, huecos, pieza["id"])
 
     def test_salidas_casan_en_los_dos_mapas(self):
         opuesto = {"arriba": "abajo", "abajo": "arriba", "izquierda": "derecha", "derecha": "izquierda"}
@@ -101,21 +157,60 @@ class JuegoDatosTests(unittest.TestCase):
                 self.assertEqual(vuelta[0]["lado"], opuesto[s["lado"]])
                 self.assertEqual((vuelta[0]["desde"], vuelta[0]["hasta"]), (s["desde"], s["hasta"]))
 
-    def test_mision_del_contrato_se_puede_completar(self):
-        """Los flags que piden los diálogos se pueden ganar en algún sitio."""
-        ganables, pedidos = set(), set()
+    def test_todo_lo_que_se_pide_se_puede_conseguir(self):
+        """Cada flag que pide una condición se gana en algún sitio (datos o motor)."""
+        ganables, pedidos = set(MOTOR), set()
+
+        def gana(o):
+            for campo in ("hace", "gana"):
+                ganables.update(filter(None, (o.get(campo) or "").split(",")))
+            ganables.update(f"tema:{t}" for t in filter(None, (o.get("aprende") or "").split(",")))
+
+        def pide(cond):
+            pedidos.update(c.lstrip("!") for c in (cond or "").split(",") if c)
+
         for m in self.d["mapas"].values():
-            for fuente in [*(m.get("carteles") or []), *(m.get("objetos") or [])]:
-                ganables.update(filter(None, (fuente.get("hace") or "").split(",")))
+            for fuente in [*(m.get("carteles") or []), *(m.get("objetos") or []), *(m.get("puertas") or []), *(m.get("cambios") or [])]:
+                gana(fuente); pide(fuente.get("si"))
+            if m.get("charcos"):
+                gana(m["charcos"])
             for n in m.get("npcs", []):
                 for dlg in n["dialogos"]:
-                    ganables.update(filter(None, (dlg.get("hace") or "").split(",")))
-                    pedidos.update(c.lstrip("!") for c in (dlg.get("si") or "").split(",") if c)
+                    gana(dlg); pide(dlg.get("si"))
+        for e in self.d["escenas"].values():
+            pide((e.get("personaje") or {}).get("ausenteSi"))
+            for lista in (e.get("alEntrar") or [], e.get("alSalir") or [], *(h.get("acciones", []) for h in e["hotspots"])):
+                for o in lista:
+                    gana(o); pide(o.get("si"))
+            for t in e["temas"].values():
+                pide(t.get("si"))
+                for r in t["respuestas"]:
+                    gana(r); pide(r.get("si"))
+        for o in self.d["objetivos"]:
+            pide(o.get("si"))
         for host in self.d["red"].values():
             for chat in (host.get("chat") or {}).values():
-                ganables.update(filter(None, chat.get("hace", "").split(",")))
-        self.assertLessEqual(pedidos, ganables)
-        self.assertLessEqual({"oferta", "curso", "tarjeta", "recomendacion", "contrato", "sismico"}, ganables)
+                gana(chat)
+        self.assertLessEqual(pedidos, ganables, pedidos - ganables)
+        self.assertLessEqual({"oferta", "curso", "tarjeta", "recomendacion", "contrato", "sismico",
+                              "tarea1_hecha", "cafe", "llave_lab", "modulo_h2", "bici", "fuga"}, ganables)
+        self.assertNotIn("si", self.d["objetivos"][-1])
+
+    def test_ajedrez_movimientos_legales(self):
+        """perft: número exacto de partidas posibles desde posiciones de referencia."""
+        js = (SRC / "ajedrez.js").read_text(encoding="utf-8")
+        prueba = js + """
+        const M = window.CaravanEscenas.ajedrez.motor;
+        const perft = (s, d) => d ? M.legales(s).reduce((n, m) => n + perft(M.hacer(s, m), d - 1), 0) : 1;
+        const fen = (f) => { const [pos, t, c] = f.split(' '); const b = [];
+          for (const ch of pos.replaceAll('/', '')) /\\d/.test(ch) ? b.push(...'.'.repeat(+ch)) : b.push(ch);
+          return { b, turno: t, enroque: { K: c.includes('K'), Q: c.includes('Q'), k: c.includes('k'), q: c.includes('q') }, ep: -1 }; };
+        process.stdout.write(JSON.stringify([perft(M.nueva(), 3),
+          perft(fen('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq'), 2),
+          perft(fen('8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w -'), 3)]));
+        """
+        out = subprocess.run(["node", "-e", "global.window={};" + prueba], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(out.stdout), [8902, 2039, 2812])
 
     def test_clave_ssh_se_puede_encontrar(self):
         red = self.d["red"]
@@ -126,7 +221,6 @@ class JuegoDatosTests(unittest.TestCase):
 
     def test_nombre_por_defecto(self):
         self.assertIn("Tocarlos el Niño Rave", self.d["nombres"])
-
 
 
 class InformaticaTests(unittest.TestCase):
