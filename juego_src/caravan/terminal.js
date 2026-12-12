@@ -9,24 +9,43 @@ window.CaravanTerminal = (() => {
   const TERMINOS = {      // comando → id del término en la ontología
     ls: 'ls', cd: 'cd', pwd: 'pwd', cat: 'cat', whoami: 'whoami', history: 'history', who: 'who', write: 'write',
     talk: 'write', man: 'man', clear: 'clear', exit: 'exit', logout: 'exit', sudo: 'sudo', ssh: 'ssh', ping: 'ping',
+    sh: 'ejecutable', bash: 'ejecutable', './': 'ejecutable', tab: 'autocompletado',
   };
   const AYUDA_TEXTO = [
     'Órdenes que entiende esta máquina:',
-    '  ls [-a] [ruta]     lista archivos (-a: también los ocultos)',
+    '  ls [-a] [-l] [ruta]   lista archivos (-a: también los ocultos · -l: permisos)',
     '  cd [ruta]          cambia de directorio (cd .. sube uno)',
     '  pwd                dice dónde estás',
     '  cat archivo        enseña un archivo',
+    '  ./programa         ejecuta un programa (los que llevan x en ls -l)',
     '  history            últimas órdenes',
     '  whoami · hostname  quién eres · qué máquina es',
     '  ping máquina       ¿está viva en la red?',
     '  ssh usuario@máquina   entra en otra máquina',
     '  who · write usuario   quién está conectado · escribirle',
     '  man orden          manual (lo explica el informático de AIRAM)',
+    '  sol · luna         dónde están ahora mismo (no es de Linux: lo calcula esta máquina)',
     '  clear · exit',
+    '',
+    'Tab completa la orden o el archivo; si hay varios, pulsa Tab otra vez para pasar al siguiente.',
+    '↑ ↓ recuperan órdenes anteriores.',
   ].join('\n');
+
+  // Teclado de la pantalla, para jugar sin teclado físico. «inserta» deja la orden escrita para completarla.
+  const ORDENES_BOTON = [
+    ['ls', 'ejecuta'], ['ls -a', 'ejecuta'], ['ls -l', 'ejecuta'], ['cd ', 'inserta'], ['cd ..', 'ejecuta'],
+    ['cat ', 'inserta'], ['./', 'inserta'], ['sudo ', 'inserta'], ['ssh ', 'inserta'], ['ping ', 'inserta'],
+    ['who', 'ejecuta'], ['write ', 'inserta'], ['man ', 'inserta'], ['history', 'ejecuta'], ['help', 'ejecuta'],
+    ['clear', 'ejecuta'], ['exit', 'ejecuta'],
+  ];
+  const TECLAS_BOTON = [
+    ['tab', '⇥ Tab'], ['arriba', '↑'], ['abajo', '↓'], ['palabra', '⌫ palabra'], ['borrar', '✕ línea'],
+    ['teclado', '⌨ teclado'], ['enter', '⏎ Enter'],
+  ];
 
   let el, salida, entrada, promptEl, airam, juego;
   let abierto = false, ocupado = false, sesiones = [], historial = [], hIdx = 0, pidiendoClave = null, ontologia = null;
+  let tabulando = null, musica = null;
 
   const $ = (id) => document.getElementById(id);
   const sesion = () => sesiones[sesiones.length - 1];
@@ -47,23 +66,87 @@ window.CaravanTerminal = (() => {
       <pre id="t-salida" class="t-salida" aria-live="polite"></pre>
       <div class="t-linea"><span id="t-prompt"></span><input id="t-entrada" autocomplete="off" autocapitalize="off"
         autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Orden"></div>
-      <div class="t-atajos">${['ls -a', 'cd ..', 'cat ', 'history', 'help', 'exit']
-        .map((c) => `<button type="button" data-orden="${c}">${c.trim()}</button>`).join('')}</div>`;
+      <div class="t-teclas">${TECLAS_BOTON.map(([k, t]) => `<button type="button" data-tecla="${k}">${t}</button>`).join('')}</div>
+      <div class="t-atajos">${ORDENES_BOTON
+        .map(([c, modo]) => `<button type="button" data-orden="${c}" data-modo="${modo}">${c.trim()}</button>`).join('')}</div>`;
     document.body.appendChild(el);
     salida = $('t-salida'); entrada = $('t-entrada'); promptEl = $('t-prompt'); airam = $('t-airam');
     $('t-cerrar').addEventListener('click', cerrar);
     el.addEventListener('click', (e) => { if (e.target === el || e.target === salida) entrada.focus(); });
+    // Los botones no roban el foco: si el teclado del móvil está abierto, sigue abierto; si no, no se abre.
+    el.querySelectorAll('.t-atajos button, .t-teclas button').forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
     el.querySelectorAll('.t-atajos button').forEach((b) => b.addEventListener('click', () => {
       const o = b.dataset.orden;
-      if (o.endsWith(' ')) { entrada.value = o; entrada.focus(); } else ejecutarLinea(o);
+      if (pidiendoClave || ocupado) return;
+      if (b.dataset.modo === 'ejecuta') { entrada.value = ''; ejecutarLinea(o); return; }
+      const v = entrada.value.trim();
+      // Vacía: la orden. «./»: se añade a lo escrito. Otra orden con algo escrito: va delante (cat + notas.txt).
+      if (!v) entrada.value = o;
+      else if (o === './') entrada.value = `${v} ./`;
+      else entrada.value = `${o}${v} `;
+      tabulando = null;
     }));
+    el.querySelectorAll('.t-teclas button').forEach((b) => b.addEventListener('click', () => tecla(b.dataset.tecla)));
     entrada.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.key === 'Enter') { e.preventDefault(); const v = entrada.value; entrada.value = ''; ejecutarLinea(v); }
-      else if (e.key === 'ArrowUp' && !pidiendoClave) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); entrada.value = historial[hIdx] || ''; }
-      else if (e.key === 'ArrowDown' && !pidiendoClave) { e.preventDefault(); hIdx = Math.min(historial.length, hIdx + 1); entrada.value = historial[hIdx] || ''; }
+      if (e.key === 'Enter') { e.preventDefault(); tecla('enter'); }
+      else if (e.key === 'Tab') { e.preventDefault(); tecla('tab'); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); tecla('arriba'); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); tecla('abajo'); }
       else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); salida.textContent = ''; }
+      else if (e.key === 'c' && e.ctrlKey) { e.preventDefault(); escribir(`${promptEl.textContent}${entrada.value}^C`); entrada.value = ''; }
     });
+    entrada.addEventListener('input', () => { tabulando = null; });
+  }
+
+  function tecla(k) {
+    if (k === 'teclado') { entrada.focus(); return; }
+    if (ocupado) return;
+    if (k === 'enter') { const v = entrada.value; entrada.value = ''; tabulando = null; ejecutarLinea(v); return; }
+    if (pidiendoClave) { if (k === 'borrar' || k === 'palabra') entrada.value = ''; return; }
+    if (k === 'tab') { completar(); return; }
+    tabulando = null;
+    if (k === 'arriba') { hIdx = Math.max(0, hIdx - 1); entrada.value = historial[hIdx] || ''; }
+    else if (k === 'abajo') { hIdx = Math.min(historial.length, hIdx + 1); entrada.value = historial[hIdx] || ''; }
+    else if (k === 'borrar') entrada.value = '';
+    else if (k === 'palabra') entrada.value = entrada.value.replace(/\S*\s*$/, '');
+  }
+
+  // Tab: completa la orden (primera palabra) o la ruta. Con varias opciones las lista y, pulsando otra vez, va
+  // pasando de una a otra. Los ocultos solo salen si lo que escribes empieza por punto, como en bash.
+  function completar() {
+    const v = entrada.value;
+    if (tabulando && v === tabulando.ultimo) {
+      tabulando.i = (tabulando.i + 1) % tabulando.opciones.length;
+      entrada.value = tabulando.ultimo = tabulando.base + tabulando.opciones[tabulando.i];
+      return;
+    }
+    const [, antes, palabra] = v.match(/^(.*?)(\S*)$/);
+    const orden = antes.trim().split(/\s+/)[0];
+    let opciones;
+    const nombres = antes.trim() === orden ? nombresPara(orden, palabra) : null;
+    if (!antes.trim() && !palabra.includes('/')) {
+      opciones = Object.keys(ORDENES).filter((o) => o.startsWith(palabra)).sort().map((o) => `${o} `);
+    } else if (nombres) {
+      opciones = nombres.lista.filter((n) => n.startsWith(nombres.prefijo)).sort().map((n) => `${nombres.pone}${n} `);
+    } else {
+      const corte = palabra.lastIndexOf('/');
+      const dirTexto = corte >= 0 ? palabra.slice(0, corte + 1) : '';
+      const pref = palabra.slice(corte + 1);
+      const dir = dirTexto ? normalizar(dirTexto) : sesion().cwd;
+      if (!esDir(dir)) return;
+      const base = dir === '/' ? '' : dir;
+      let hs = hijos(dir).filter((h) => h.startsWith(pref) && (pref.startsWith('.') || !h.startsWith('.')));
+      if (orden === 'cd') hs = hs.filter((h) => h.endsWith('/'));
+      if (!antes.trim() || orden === 'sh' || orden === 'bash') hs = hs.filter((h) => h.endsWith('/') || esPrograma(`${base}/${h}`));
+      opciones = hs.map((h) => `${dirTexto}${h}${h.endsWith('/') ? '' : ' '}`);
+    }
+    if (!opciones.length) return;
+    if (opciones.length === 1) { entrada.value = antes + opciones[0]; tabulando = null; return; }
+    escribir(`${promptEl.textContent}${v}\n${opciones.map((o) => o.trim().split('/').filter(Boolean).pop() + (o.endsWith('/') ? '/' : '')).join('  ')}`);
+    tabulando = { base: antes, opciones, i: 0 };
+    entrada.value = tabulando.ultimo = antes + opciones[0];
+    enlazar('autocompletado');
   }
 
   function abrir(host, ctxJuego) {
@@ -78,7 +161,7 @@ window.CaravanTerminal = (() => {
   }
 
   function cerrar() {
-    abierto = false; pidiendoClave = null; ocupado = false;
+    abierto = false; pidiendoClave = null; ocupado = false; musica = null; tabulando = null;
     if (el) { el.hidden = true; entrada.type = 'text'; entrada.blur(); }
   }
 
@@ -115,6 +198,7 @@ window.CaravanTerminal = (() => {
   const fs = () => maquina().fs;
   const esArchivo = (p) => Object.prototype.hasOwnProperty.call(fs(), p);
   const esDir = (p) => p === '/' || Object.keys(fs()).some((k) => k.startsWith(`${p}/`));
+  const esPrograma = (p) => !!(maquina().programas && maquina().programas[p]);
 
   function hijos(dir) {
     const pref = dir === '/' ? '/' : `${dir}/`, out = new Set();
@@ -139,7 +223,9 @@ window.CaravanTerminal = (() => {
     const [orden, ...args] = texto.split(/\s+/);
     enlazar(TERMINOS[orden] || 'comando');
     const f = ORDENES[orden];
-    if (f) f(args, s); else escribir(`bash: ${orden}: orden no encontrada`);
+    if (f) f(args, s);
+    else if (orden.includes('/')) lanzar(orden);
+    else escribir(`bash: ${orden}: orden no encontrada${esPrograma(normalizar(orden)) ? `. ¿Querías decir ./${orden}?` : ''}`);
     if (abierto) pintarPrompt();
   }
 
@@ -151,17 +237,24 @@ window.CaravanTerminal = (() => {
     hostname: (a, s) => escribir(s.host),
     uname: (a, s) => escribir(a.includes('-a') ? `Linux ${s.host.split('.')[0]} 5.10.0 x86_64 GNU/Linux` : 'Linux'),
     date: () => escribir(new Date().toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'medium' })),
+    sol: () => escribir(window.CaravanPantallas ? window.CaravanPantallas.textoCielo('sol') : 'Sin datos del cielo.'),
+    luna: () => escribir(window.CaravanPantallas ? window.CaravanPantallas.textoCielo('luna') : 'Sin datos del cielo.'),
     echo: (a) => escribir(a.join(' ')),
     clear: () => { salida.textContent = ''; },
     history: () => escribir(historial.map((h, i) => `${String(i + 1).padStart(4)}  ${h}`).join('\n')),
     ls(args, s) {
       const ocultos = args.some((x) => /^-[a-z]*a/.test(x));
+      const largo = args.some((x) => /^-[a-z]*l/.test(x));
       const rutas = args.filter((x) => !x.startsWith('-'));
       const p = normalizar(rutas[0] || s.cwd);
-      if (esArchivo(p)) { escribir(p.split('/').pop()); return; }
+      if (largo) enlazar('permisos');
+      if (esArchivo(p)) { escribir(largo ? lineaLarga(p, p.split('/').pop(), s) : p.split('/').pop()); return; }
       if (!esDir(p)) { escribir(`ls: no se puede acceder a '${rutas[0]}': No existe el archivo o el directorio`); return; }
       const lista = hijos(p).filter((n) => ocultos || !n.startsWith('.'));
-      escribir((ocultos ? ['./', '../', ...lista] : lista).join('  ') || '');
+      const todos = ocultos ? ['./', '../', ...lista] : lista;
+      if (!largo) { escribir(todos.join('  ') || ''); return; }
+      const base = p === '/' ? '' : p;
+      escribir([`total ${todos.length * 4}`, ...todos.map((n) => lineaLarga(`${base}/${n.replace(/\/$/, '')}`, n, s))].join('\n'));
     },
     cd(args, s) {
       const p = normalizar(args[0]);
@@ -181,6 +274,13 @@ window.CaravanTerminal = (() => {
     ping(args) {
       const host = resolver(args[0]);
       if (!args[0]) { escribir('ping: falta la máquina. Prueba: ping localhost'); return; }
+      const silencio = (D.red[sesiones[0].host].silenciosas || {})[args[0]];
+      if (!host && silencio) {
+        escribir(`PING ${args[0]} (${ipDe(args[0]) || '0.0.0.0'}) 56(84) bytes de datos.`);
+        escribir(`--- ${args[0]} ---\n3 paquetes enviados, 0 recibidos, 100 % perdidos`);
+        escribir(silencio);
+        return;
+      }
       if (!host) { escribir(`ping: ${args[0]}: Nombre o servicio desconocido`); return; }
       const ip = host === 'localhost' ? '127.0.0.1' : (ipDe(host) || '10.0.0.1');
       escribir(`PING ${args[0]} (${ip}) 56(84) bytes de datos.`);
@@ -221,9 +321,64 @@ window.CaravanTerminal = (() => {
     },
     sudo: (a, s) => escribir(`[sudo] contraseña para ${s.usuario}:\n${s.usuario} no está en el archivo sudoers. Se informará de este incidente… a la Diputación.`),
     rm: () => escribir('rm: no tienes permiso. Y mejor así.'),
+    sh: (args) => (args[0] ? lanzar(args[0]) : escribir('Uso: sh programa')),
+    bash: (args) => (args[0] ? lanzar(args[0]) : escribir('Uso: bash programa')),
+    chmod: () => escribir('chmod: Operación no permitida. Aquí los permisos los pone la IMT.'),
     exit: salir,
     logout: salir,
   };
+
+  // Lo que Tab completa tras órdenes que no piden archivos: máquinas, usuarios conectados, manuales.
+  function nombresPara(orden, palabra) {
+    const maquinas = () => {
+      const hosts = D.red[sesiones[0].host].fs['/etc/hosts'] || '';
+      return hosts.split('\n').map((l) => l.split('#')[0].trim().split(/\s+/).slice(1)).flat().filter(Boolean);
+    };
+    if (orden === 'ping') return { lista: maquinas(), prefijo: palabra, pone: '' };
+    if (orden === 'ssh') {
+      const at = palabra.indexOf('@');
+      return at < 0 ? { lista: [], prefijo: palabra, pone: '' } : { lista: maquinas(), prefijo: palabra.slice(at + 1), pone: palabra.slice(0, at + 1) };
+    }
+    if (orden === 'write' || orden === 'talk') return { lista: (maquina().conectados || []).map(([u]) => u), prefijo: palabra, pone: '' };
+    if (orden === 'man') return { lista: Object.keys(TERMINOS).filter((t) => /^[a-z]+$/.test(t)), prefijo: palabra, pone: '' };
+    return null;
+  }
+
+  function lineaLarga(ruta, nombre, s) {
+    const dir = nombre.endsWith('/') || nombre === './' || nombre === '../' || esDir(ruta);
+    const prog = esPrograma(ruta);
+    const permisos = dir ? 'drwxr-xr-x' : prog ? '-rwxr-xr-x' : '-rw-r--r--';
+    const tam = dir ? 4096 : (fs()[ruta] || '').length;
+    const dueño = ruta.startsWith('/home/') ? s.usuario : 'root';
+    return `${permisos} 1 ${dueño.padEnd(8)} ${dueño.padEnd(8)} ${String(tam).padStart(5)} 27 dic  ${nombre}`;
+  }
+
+  // Ejecuta un programa de la máquina (./nombre, ruta absoluta o sh nombre): escribe línea a línea.
+  function lanzar(ruta) {
+    const p = normalizar(ruta);
+    enlazar('ejecutable');
+    if (esDir(p)) { escribir(`bash: ${ruta}: Es un directorio`); return; }
+    if (!esArchivo(p)) { escribir(`bash: ${ruta}: No existe el archivo o el directorio`); return; }
+    const prog = maquina().programas && maquina().programas[p];
+    if (!prog) { escribir(`bash: ${ruta}: Permiso denegado (no es un ejecutable: prueba cat)`); enlazar('permisos'); return; }
+    ocupado = true; entrada.disabled = true;
+    if (prog.musica) musica = prog.musica;
+    prog.lineas.forEach((l, i) => setTimeout(() => {
+      if (!abierto) return;
+      escribir(textoJuego(l));
+      if (i === prog.lineas.length - 1) {
+        ocupado = false; entrada.disabled = false;
+        if (juego && prog.hace) juego.ganar(prog.hace);
+        pintarPrompt();
+      }
+    }, 400 + i * 700));
+  }
+
+  const textoJuego = (l) => {
+    const nombre = (juego && juego.nombre) || '';
+    return l.replaceAll('{nombre}', nombre).replaceAll('{corto}', nombre.split(' ')[0]);
+  };
+  const cumple = (cond) => !cond || cond.split(',').every((c) => (c.startsWith('!') ? !(juego && juego.tiene(c.slice(1))) : !!(juego && juego.tiene(c))));
 
   function salir() {
     if (sesiones.length > 1) {
@@ -265,7 +420,7 @@ window.CaravanTerminal = (() => {
 
   function charlar(usuario) {
     const m = maquina();
-    const chat = m.chat && m.chat[usuario];
+    const chat = m.chat && m.chat[usuario] && [].concat(m.chat[usuario]).find((c) => cumple(c.si));
     if (!usuario) { escribir('Uso: write usuario'); return; }
     const conectado = (m.conectados || []).some(([u]) => u === usuario);
     if (!conectado || !chat) { escribir(`write: ${usuario} no está conectado`); return; }
@@ -273,7 +428,7 @@ window.CaravanTerminal = (() => {
     escribir(`Mensaje de ${usuario}@${sesion().host.split('.')[0]} en tty27…`);
     chat.lineas.forEach((l, i) => setTimeout(() => {
       if (!abierto) return;
-      escribir(l.startsWith('—') ? l : `${usuario}: ${l}`);
+      escribir(l.startsWith('—') ? l : `${usuario}: ${textoJuego(l)}`);
       if (i === chat.lineas.length - 1) {
         ocupado = false; entrada.disabled = false; entrada.focus();
         if (juego && chat.hace) juego.ganar(chat.hace);
@@ -291,5 +446,6 @@ window.CaravanTerminal = (() => {
     return ontologia;
   }
 
-  return { get abierto() { return abierto; }, abrir, cerrar };
+  // musica: el tema que pide el programa que se está ejecutando (el motor lo toca mientras el terminal siga abierto).
+  return { get abierto() { return abierto; }, get musica() { return musica; }, abrir, cerrar };
 })();

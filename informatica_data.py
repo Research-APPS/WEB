@@ -54,6 +54,13 @@ TERMS = [
         "related": ["terminal", "comando"],
     },
     {
+        "id": "autocompletado", "group": "sistema", "label": "Autocompletado", "en": "Tab completion",
+        "also": ["Tabulador"], "broader": "shell",
+        "definition": "Al pulsar la tecla Tab, la shell termina de escribir la orden o el nombre del archivo. Si hay "
+                      "varias opciones las enseña, y al volver a pulsar Tab se pasa de una a otra.",
+        "uso": "cat no⇥", "related": ["terminal", "ruta"],
+    },
+    {
         "id": "prompt", "group": "sistema", "label": "Indicador", "en": "Prompt", "also": ["Prompt"], "broader": "shell",
         "definition": "Texto que la shell enseña cuando espera una orden. Suele decir el usuario, la máquina y el "
                       "directorio actual: usuario@máquina:~$.",
@@ -92,6 +99,20 @@ TERMS = [
         "definition": "En Linux, archivo cuyo nombre empieza por un punto, como .bash_history. ls no lo enseña salvo "
                       "que se lo pidas con la opción -a.",
         "related": ["ls", "history"],
+    },
+    {
+        "id": "ejecutable", "group": "archivos", "label": "Ejecutable", "en": "Executable", "also": ["Programa", "Binario"],
+        "broader": "sistema-de-archivos",
+        "definition": "Archivo que el sistema puede ejecutar como un programa porque tiene permiso de ejecución. Si "
+                      "está en el directorio actual se lanza con ./ delante del nombre: el punto es «aquí».",
+        "uso": "./programa", "related": ["permisos", "ruta"],
+    },
+    {
+        "id": "permisos", "group": "archivos", "label": "Permisos", "en": "File permissions", "also": ["rwx"],
+        "broader": "sistema-de-archivos",
+        "definition": "Quién puede leer (r), escribir (w) o ejecutar (x) un archivo: su dueño, su grupo y el resto. "
+                      "ls -l los enseña al principio de cada línea, como -rwxr-xr-x.",
+        "uso": "ls -l", "related": ["ejecutable", "usuario", "ls"],
     },
     # ------------------------------------------------------------ cuentas
     {
@@ -149,7 +170,7 @@ TERMS = [
     {
         "id": "ls", "group": "comandos", "label": "ls", "en": "list", "broader": "comando",
         "definition": "Lista el contenido de un directorio. Con -a enseña también los archivos ocultos.",
-        "uso": "ls -a", "related": ["directorio", "archivo-oculto"],
+        "uso": "ls -a", "related": ["directorio", "archivo-oculto", "permisos"],
     },
     {
         "id": "cd", "group": "comandos", "label": "cd", "en": "change directory", "broader": "comando",

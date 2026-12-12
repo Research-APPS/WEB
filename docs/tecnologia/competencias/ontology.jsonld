@@ -1,0 +1,3075 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@id": "https://www.radiomicelio.es/tecnologia/competencias/ontology.jsonld",
+  "@graph": [
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia#esquema",
+      "@type": [
+        "DefinedTermSet",
+        "skos:ConceptScheme"
+      ],
+      "name": "Competencias de CAR(A)VAN",
+      "description": "Árbol de competencias científicas y técnicas del videojuego CAR(A)VAN de Radio Micelio, enlazado a los estándares de competencias profesionales del INCUAL.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/",
+      "version": "2026-12-12.ced2ab2b",
+      "skos:hasTopConcept": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Presencia y percepción espacial",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Presencia y percepción espacial",
+        "@language": "es"
+      },
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#rama-percepcion"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Acústica y vibraciones",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Acústica y vibraciones",
+        "@language": "es"
+      },
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#rama-acustica"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Electromagnetismo y comunicaciones",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Electromagnetismo y comunicaciones",
+        "@language": "es"
+      },
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#rama-electromagnetismo"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Química, biología y medioambiente",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Química, biología y medioambiente",
+        "@language": "es"
+      },
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#rama-quimica"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Radiación y partículas",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Radiación y partículas",
+        "@language": "es"
+      },
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#rama-radiacion"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Tecnologías cuánticas",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Tecnologías cuánticas",
+        "@language": "es"
+      },
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#rama-cuantica"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/barrera-fotoelectrica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Barrera fotoeléctrica",
+      "description": "Un emisor lanza un haz de luz (normalmente infrarroja) hacia un receptor; cuando algo corta el haz, el receptor lo detecta.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#barrera-fotoelectrica",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Barrera fotoeléctrica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Un emisor lanza un haz de luz (normalmente infrarroja) hacia un receptor; cuando algo corta el haz, el receptor lo detecta.",
+        "@language": "es"
+      },
+      "skos:notation": "barrera-fotoelectrica",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "Fotocélula"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "Fotocélula",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Gestionar el montaje de sistemas de automatización industrial",
+          "identifier": "ECP1575_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1575_3%20-%20ECP_Documento%20publicado.pdf/9e2b2546-e6c0-1c3c-bc8a-6ee751d23241?version=2.0&t=1793694129974&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar la puesta en marcha de sistemas de automatización industrial",
+          "identifier": "ECP1577_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1577_3%20-%20ECP_Documento%20publicado.pdf/47c476f9-b354-caf6-916c-4ec07458aff7?version=2.0&t=1793694130711&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Colaborar en la gestión de la seguridad y de la protección ambiental en los procesos de transformados de papel, cartón y otros soportes gráficos",
+          "identifier": "ECP1683_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1683_3%20-%20ECP_Documento%20publicado.pdf/46951ee2-b40e-a03b-b945-c7f8a2d70f23?version=3.0&t=1793266911477&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/pir",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Detector PIR",
+      "description": "Sensor de infrarrojo pasivo: no emite nada; detecta el cambio de radiación térmica cuando un cuerpo más caliente que el fondo se mueve delante de él.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#pir",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Detector PIR",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Sensor de infrarrojo pasivo: no emite nada; detecta el cambio de radiación térmica cuando un cuerpo más caliente que el fondo se mueve delante de él.",
+        "@language": "es"
+      },
+      "skos:notation": "pir",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "Infrarrojo pasivo"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "Infrarrojo pasivo",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Implantar y mantener equipos y dispositivos en sistemas de control de accesos y presencia, y de videovigilancia",
+          "identifier": "ECP1220_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1220_3%20-%20ECP_Documento%20publicado.pdf/ca46a537-c9cb-1452-ae33-584e13dcdc29?version=2.0&t=1793267413245&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/camara-termica"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/final-de-carrera",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Final de carrera",
+      "description": "Interruptor que una pieza en movimiento acciona mecánicamente al llegar a una posición: abre o cierra un circuito y avisa de que se ha llegado al tope.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#final-de-carrera",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Final de carrera",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Interruptor que una pieza en movimiento acciona mecánicamente al llegar a una posición: abre o cierra un circuito y avisa de que se ha llegado al tope.",
+        "@language": "es"
+      },
+      "skos:notation": "final-de-carrera",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Instalar ascensores y otros equipos fijos de elevación y transporte",
+          "identifier": "ECP1877_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1877_2%20-%20ECP_Documento%20publicado.pdf/58c4fc49-9ce2-8661-164b-e8408d3d8645?version=2.0&t=1793348745475&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Mantener ascensores y otros equipos fijos de elevación y transporte",
+          "identifier": "ECP1878_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1878_2%20-%20ECP_Documento%20publicado.pdf/b52628a2-8808-a18a-6e7d-cbbf215df080?version=2.0&t=1793348744628&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/sensor-capacitivo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sensor capacitivo",
+      "description": "Detecta un objeto cercano porque su presencia cambia la capacidad eléctrica entre los electrodos del sensor. Detecta también materiales no metálicos.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#sensor-capacitivo",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sensor capacitivo",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Detecta un objeto cercano porque su presencia cambia la capacidad eléctrica entre los electrodos del sensor. Detecta también materiales no metálicos.",
+        "@language": "es"
+      },
+      "skos:notation": "sensor-capacitivo",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/efecto-hall",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sensor de efecto Hall",
+      "description": "Un campo magnético perpendicular a una corriente desvía sus cargas y aparece una tensión transversal (tensión Hall) proporcional al campo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#efecto-hall",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sensor de efecto Hall",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Un campo magnético perpendicular a una corriente desvía sus cargas y aparece una tensión transversal (tensión Hall) proporcional al campo.",
+        "@language": "es"
+      },
+      "skos:notation": "efecto-hall",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/magnetometro"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/sensor-inductivo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sensor inductivo",
+      "description": "Crea un campo magnético alterno con una bobina; un objeto metálico cercano lo perturba (corrientes inducidas) y el sensor lo detecta sin tocarlo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#sensor-inductivo",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sensor inductivo",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Crea un campo magnético alterno con una bobina; un objeto metálico cercano lo perturba (corrientes inducidas) y el sensor lo detecta sin tocarlo.",
+        "@language": "es"
+      },
+      "skos:notation": "sensor-inductivo",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/detector-metales"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/infrarrojo-activo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Infrarrojo activo",
+      "description": "Emite luz infrarroja y mide la que vuelve reflejada (intensidad o ángulo) para saber si hay un objeto y a qué distancia aproximada.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#infrarrojo-activo",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Infrarrojo activo",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Emite luz infrarroja y mide la que vuelve reflejada (intensidad o ángulo) para saber si hay un objeto y a qué distancia aproximada.",
+        "@language": "es"
+      },
+      "skos:notation": "infrarrojo-activo",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/barrera-fotoelectrica"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/radar-doppler",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Radar Doppler",
+      "description": "Emite ondas de radio y mide el cambio de frecuencia del eco (efecto Doppler) para conocer la velocidad del objeto que se acerca o se aleja.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#radar-doppler",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Radar Doppler",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Emite ondas de radio y mide el cambio de frecuencia del eco (efecto Doppler) para conocer la velocidad del objeto que se acerca o se aleja.",
+        "@language": "es"
+      },
+      "skos:notation": "radar-doppler",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/georradar"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/radar-fmcw"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/radar-sar"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/tof-optico",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Tiempo de vuelo óptico (ToF)",
+      "description": "Mide la distancia con el tiempo que tarda la luz emitida en ir y volver (o con el desfase de una luz modulada). Es la base del LiDAR.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#tof-optico",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Tiempo de vuelo óptico (ToF)",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la distancia con el tiempo que tarda la luz emitida en ir y volver (o con el desfase de una luz modulada). Es la base del LiDAR.",
+        "@language": "es"
+      },
+      "skos:notation": "tof-optico",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "ToF"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "ToF",
+          "@language": "es"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/lidar"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/ultrasonidos",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Ultrasonidos",
+      "description": "Emite pulsos de sonido por encima de lo audible y mide el tiempo que tarda el eco en volver para calcular la distancia al obstáculo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#ultrasonidos",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Ultrasonidos",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Emite pulsos de sonido por encima de lo audible y mide el tiempo que tarda el eco en volver para calcular la distancia al obstáculo.",
+        "@language": "es"
+      },
+      "skos:notation": "ultrasonidos",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Supervisar ensayos no destructivos mediante el método de ultrasonidos",
+          "identifier": "ECP1547_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1547_3%20-%20ECP_Documento%20publicado.pdf/3da42286-53bc-fbfa-9359-8cb4950aa5d2?version=2.0&t=1793696683247&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar la toma de datos y mediciones de consumos energéticos en un edificio o grupo de edificios, instalaciones u operaciones industriales o comerciales, transporte y servicios privados o públicos",
+          "identifier": "ECP2470_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2470_3%20-%20ECP_Documento%20publicado.pdf/553cc2a3-6b73-b65e-a702-cf71ad82ed09?version=2.0&t=1793267352502&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/sonar"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/tomografia-ultrasonica"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/vision-estereo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Visión estereoscópica",
+      "description": "Dos cámaras separadas ven la escena desde puntos distintos; la diferencia de posición de cada punto entre las dos imágenes (disparidad) da su profundidad.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#vision-estereo",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Visión estereoscópica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Dos cámaras separadas ven la escena desde puntos distintos; la diferencia de posición de cada punto entre las dos imágenes (disparidad) da su profundidad.",
+        "@language": "es"
+      },
+      "skos:notation": "vision-estereo",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Desarrollar proyectos de robótica colaborativa",
+          "identifier": "ECP2715_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2715_3%20-%20ECP_Documento%20publicado.pdf/40d4edb3-5e14-6dbc-0c61-f1e21b4a1f4e?version=2.0&t=1793694152851&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/camara-multiespectral",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Cámara multiespectral",
+      "description": "Toma a la vez imágenes en varias bandas del espectro (visible, infrarrojo cercano…); combinándolas se distinguen materiales y el estado de la vegetación.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#camara-multiespectral",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Cámara multiespectral",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Toma a la vez imágenes en varias bandas del espectro (visible, infrarrojo cercano…); combinándolas se distinguen materiales y el estado de la vegetación.",
+        "@language": "es"
+      },
+      "skos:notation": "camara-multiespectral",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Instalar y mantener sistemas de Inteligencia Artificial basados en aprendizaje automático",
+          "identifier": "ECP2494_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2494_3%20-%20ECP_Documento%20publicado.pdf/d98e843c-a00f-2ded-475e-bd5d84e51007?version=2.0&t=1793268569274&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/fluorimetro"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/camara-termica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Cámara térmica",
+      "description": "Forma una imagen con la radiación infrarroja térmica que emite cada superficie según su temperatura, sin necesidad de luz visible.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#camara-termica",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Cámara térmica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Forma una imagen con la radiación infrarroja térmica que emite cada superficie según su temperatura, sin necesidad de luz visible.",
+        "@language": "es"
+      },
+      "skos:notation": "camara-termica",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "Termografía"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "Termografía",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Montar sistemas de automatización industrial",
+          "identifier": "ECP1978_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1978_2_RV_23%20-%20ECP_Documento%20publicado.pdf/f5ef8baa-c6bd-e404-c5e7-fa73cf9fda3c?version=1.0&t=1773659940360&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Mantener sistemas de automatización industrial",
+          "identifier": "ECP1979_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1979_2_RV_23%20-%20ECP_Documento%20publicado.pdf/56fd4e04-d6f5-5c64-ccc6-6085d65b06ca?version=1.0&t=1773660741657&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Establecer sistemas avanzados de ayuda a la gestión del mantenimiento industrial",
+          "identifier": "ECP2643_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2643_3%20-%20ECP_Documento%20publicado.pdf/ddcd2a81-1d12-7c48-4120-4a56a41436f0?version=2.0&t=1793348664541&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/lidar",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "LiDAR 2D/3D",
+      "description": "Escanea el entorno con pulsos láser y mide el tiempo de vuelo de cada uno: obtiene una nube de puntos con la distancia a todo lo que le rodea, en un plano (2D) o en el espacio (3D).",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#lidar",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "LiDAR 2D/3D",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Escanea el entorno con pulsos láser y mide el tiempo de vuelo de cada uno: obtiene una nube de puntos con la distancia a todo lo que le rodea, en un plano (2D) o en el espacio (3D).",
+        "@language": "es"
+      },
+      "skos:notation": "lidar",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Obtener la información de objetos y/o entidades tridimensionales",
+          "identifier": "ECP2609_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2609_3%20-%20ECP_Documento%20publicado.pdf/94bcb1aa-60e4-f9e3-6302-a9ad910b49b8?version=2.0&t=1793267197898&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar trabajos de inventario de especies animales y vegetales del hábitat natural",
+          "identifier": "ECP1472_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1472_2%20-%20ECP_Documento%20publicado.pdf/73285180-0797-6f94-b178-4d7da4ab46c2?version=3.0&t=1793266482521&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Gestionar la puesta en marcha y operación de los activos eólicos con el apoyo de los centros de control",
+          "identifier": "ECP0616_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0616_3%20-%20ECP_Documento%20publicado.pdf/a557aa0d-6666-1f5a-3e85-b951579a5740?version=2.0&t=1793267317011&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/radar-fmcw",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Radar FMCW",
+      "description": "Radar de onda continua cuya frecuencia sube y baja en rampa; la diferencia entre la frecuencia emitida y la del eco da la distancia, y su desplazamiento Doppler la velocidad.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#radar-fmcw",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Radar FMCW",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Radar de onda continua cuya frecuencia sube y baja en rampa; la diferencia entre la frecuencia emitida y la del eco da la distancia, y su desplazamiento Doppler la velocidad.",
+        "@language": "es"
+      },
+      "skos:notation": "radar-fmcw",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/radar-milimetrico"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/radar-milimetrico",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Radar milimétrico",
+      "description": "Radar que usa ondas de longitud milimétrica (decenas de gigahercios): antenas pequeñas y buena resolución, y atraviesa niebla y polvo mejor que la luz.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#radar-milimetrico",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Radar milimétrico",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Radar que usa ondas de longitud milimétrica (decenas de gigahercios): antenas pequeñas y buena resolución, y atraviesa niebla y polvo mejor que la luz.",
+        "@language": "es"
+      },
+      "skos:notation": "radar-milimetrico",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/georradar",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Georradar (GPR)",
+      "description": "Radar que emite pulsos hacia el suelo y registra los ecos en los cambios de material: dibuja lo que hay enterrado sin excavar.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#georradar",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Georradar (GPR)",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Radar que emite pulsos hacia el suelo y registra los ecos en los cambios de material: dibuja lo que hay enterrado sin excavar.",
+        "@language": "es"
+      },
+      "skos:notation": "georradar",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "GPR"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "GPR",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar el montaje, puesta en servicio y operación de redes de suministro y distribución de agua y saneamiento",
+          "identifier": "ECP2859_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2859_2%20-%20ECP_Documento%20publicado.pdf/20434111-0cc9-24fa-802b-04a07fff9779?version=1.0&t=1787677057541&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/terahercios",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Imagen de terahercios",
+      "description": "Usa radiación entre las microondas y el infrarrojo, que atraviesa ropa, papel o plástico y no es ionizante.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#terahercios",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Imagen de terahercios",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Usa radiación entre las microondas y el infrarrojo, que atraviesa ropa, papel o plástico y no es ionizante.",
+        "@language": "es"
+      },
+      "skos:notation": "terahercios",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/radar-milimetrico"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/radar-sar",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Radar de apertura sintética (SAR)",
+      "description": "Un radar en movimiento (avión o satélite) combina los ecos de muchas posiciones como si tuviera una antena enorme, y obtiene imágenes del terreno de día, de noche y con nubes.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#radar-sar",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Radar de apertura sintética (SAR)",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Un radar en movimiento (avión o satélite) combina los ecos de muchas posiciones como si tuviera una antena enorme, y obtiene imágenes del terreno de día, de noche y con nubes.",
+        "@language": "es"
+      },
+      "skos:notation": "radar-sar",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "SAR"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "SAR",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Obtener la información de objetos y/o entidades tridimensionales",
+          "identifier": "ECP2609_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2609_3%20-%20ECP_Documento%20publicado.pdf/94bcb1aa-60e4-f9e3-6302-a9ad910b49b8?version=2.0&t=1793267197898&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/tomografia-electrica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Tomografía eléctrica",
+      "description": "Inyecta corriente en el terreno con electrodos y mide tensiones en otros puntos; la resistividad calculada en muchas combinaciones dibuja un corte del subsuelo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#tomografia-electrica",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Tomografía eléctrica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Inyecta corriente en el terreno con electrodos y mide tensiones en otros puntos; la resistividad calculada en muchas combinaciones dibuja un corte del subsuelo.",
+        "@language": "es"
+      },
+      "skos:notation": "tomografia-electrica",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/tomografia-ultrasonica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Tomografía ultrasónica",
+      "description": "Reconstruye el interior de un objeto midiendo cómo atraviesan los ultrasonidos muchos caminos distintos entre emisores y receptores.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#tomografia-ultrasonica",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Tomografía ultrasónica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Reconstruye el interior de un objeto midiendo cómo atraviesan los ultrasonidos muchos caminos distintos entre emisores y receptores.",
+        "@language": "es"
+      },
+      "skos:notation": "tomografia-ultrasonica",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Supervisar ensayos no destructivos mediante el método de ultrasonidos",
+          "identifier": "ECP1547_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1547_3%20-%20ECP_Documento%20publicado.pdf/3da42286-53bc-fbfa-9359-8cb4950aa5d2?version=2.0&t=1793696683247&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/gravimetria",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Gravimetría",
+      "description": "Mide variaciones muy pequeñas de la gravedad, que delatan diferencias de densidad bajo el suelo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#gravimetria",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Gravimetría",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide variaciones muy pequeñas de la gravedad, que delatan diferencias de densidad bajo el suelo.",
+        "@language": "es"
+      },
+      "skos:notation": "gravimetria",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/gravimetria-cuantica"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/gravimetria-cuantica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Gravimetría cuántica",
+      "description": "Mide la gravedad con nubes de átomos ultrafríos en caída libre, cuya interferencia depende de la aceleración que sienten.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#gravimetria-cuantica",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Gravimetría cuántica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la gravedad con nubes de átomos ultrafríos en caída libre, cuya interferencia depende de la aceleración que sienten.",
+        "@language": "es"
+      },
+      "skos:notation": "gravimetria-cuantica",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/muografia",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Muografía",
+      "description": "Cuenta los muones de los rayos cósmicos que atraviesan una montaña, un volcán o un edificio: donde llegan más, hay menos materia. Requiere acumular observaciones durante mucho tiempo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#muografia",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Muografía",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Cuenta los muones de los rayos cósmicos que atraviesan una montaña, un volcán o un edificio: donde llegan más, hay menos materia. Requiere acumular observaciones durante mucho tiempo.",
+        "@language": "es"
+      },
+      "skos:notation": "muografia",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/tomografia-neutrones",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Tomografía de neutrones",
+      "description": "Atraviesa el objeto con neutrones, que los elementos ligeros como el hidrógeno frenan mucho y los metales poco: muestra agua o plásticos dentro de piezas metálicas.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#tomografia-neutrones",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Tomografía de neutrones",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Atraviesa el objeto con neutrones, que los elementos ligeros como el hidrógeno frenan mucho y los metales poco: muestra agua o plásticos dentro de piezas metálicas.",
+        "@language": "es"
+      },
+      "skos:notation": "tomografia-neutrones",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/tomografia-rayos-x",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Tomografía de rayos X",
+      "description": "Toma radiografías desde muchos ángulos y reconstruye por ordenador cortes y volúmenes del interior del objeto.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#tomografia-rayos-x",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Tomografía de rayos X",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Toma radiografías desde muchos ángulos y reconstruye por ordenador cortes y volúmenes del interior del objeto.",
+        "@language": "es"
+      },
+      "skos:notation": "tomografia-rayos-x",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-percepcion"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "TAC"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "TAC",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Obtener imágenes médicas utilizando equipos de tomografía computarizada (TAC) y colaborar en exploraciones ecográficas (ECO)",
+          "identifier": "ECP2081_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2081_3%20-%20ECP_Documento%20publicado.pdf/67509778-2787-d872-b96e-4f221bafe3d9?version=2.0&t=1793361401952&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/tomografia-neutrones"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/microfono",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Micrófono",
+      "description": "Convierte las variaciones de presión del sonido en una señal eléctrica, con una membrana que mueve una bobina, cambia una capacidad o deforma un piezoeléctrico.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#microfono",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Micrófono",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Convierte las variaciones de presión del sonido en una señal eléctrica, con una membrana que mueve una bobina, cambia una capacidad o deforma un piezoeléctrico.",
+        "@language": "es"
+      },
+      "skos:notation": "microfono",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Supervisar el ajuste de los equipos y la captación del sonido, según la calidad requerida en el proyecto, para su grabación o emisión",
+          "identifier": "ECP1410_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1410_3%20-%20ECP_Documento%20publicado.pdf/87a03af1-b52c-45e3-441e-3a2ba411bf7b?version=2.0&t=1793359167261&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/matriz-microfonos"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/piezoelectricidad",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Piezoelectricidad",
+      "description": "Algunos cristales y cerámicas generan una tensión eléctrica al deformarse y se deforman al aplicarles tensión: sirven para emitir y captar vibraciones.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#piezoelectricidad",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Piezoelectricidad",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Algunos cristales y cerámicas generan una tensión eléctrica al deformarse y se deforman al aplicarles tensión: sirven para emitir y captar vibraciones.",
+        "@language": "es"
+      },
+      "skos:notation": "piezoelectricidad",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Supervisar ensayos no destructivos mediante el método de ultrasonidos",
+          "identifier": "ECP1547_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1547_3%20-%20ECP_Documento%20publicado.pdf/3da42286-53bc-fbfa-9359-8cb4950aa5d2?version=2.0&t=1793696683247&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/acelerometro"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/hidrofono"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/ultrasonidos"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/acelerometro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Acelerómetro",
+      "description": "Mide la aceleración que sufre; muy usado para medir vibraciones e inclinación. En los móviles es un microsistema de silicio (MEMS).",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#acelerometro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Acelerómetro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la aceleración que sufre; muy usado para medir vibraciones e inclinación. En los móviles es un microsistema de silicio (MEMS).",
+        "@language": "es"
+      },
+      "skos:notation": "acelerometro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Operar en centrales hidroeléctricas",
+          "identifier": "ECP1529_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1529_2%20-%20ECP_Documento%20publicado.pdf/2923eab9-79f1-44a2-f3c6-859e4f1c6061?version=2.0&t=1793267327488&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Mantener los sistemas eléctricos, de aviónica y a bordo de las aeronaves",
+          "identifier": "ECP2540_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2540_3%20-%20ECP_Documento%20publicado.pdf/ee9dc141-47c7-173f-a465-3ef8eb4da669?version=2.0&t=1793692932194&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/geofono",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Geófono",
+      "description": "Sensor que se apoya en el suelo y convierte su vibración en señal eléctrica (una bobina que se mueve respecto a un imán).",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#geofono",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Geófono",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Sensor que se apoya en el suelo y convierte su vibración en señal eléctrica (una bobina que se mueve respecto a un imán).",
+        "@language": "es"
+      },
+      "skos:notation": "geofono",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Mantener redes de distribución de agua y saneamiento",
+          "identifier": "ECP0609_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0609_2%20-%20ECP_Documento%20publicado.pdf/b2f320d8-3d7f-2163-17be-960696e23631?version=2.0&t=1793267203481&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/sismometro"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/hidrofono",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Hidrófono",
+      "description": "Micrófono para escuchar bajo el agua, normalmente con un elemento piezoeléctrico.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#hidrofono",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Hidrófono",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Micrófono para escuchar bajo el agua, normalmente con un elemento piezoeléctrico.",
+        "@language": "es"
+      },
+      "skos:notation": "hidrofono",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/sonar"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/matriz-microfonos",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Matriz de micrófonos",
+      "description": "Varios micrófonos colocados en posiciones conocidas; comparando cuándo llega el sonido a cada uno se localiza la fuente o se escucha solo una dirección (conformación de haz).",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#matriz-microfonos",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Matriz de micrófonos",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Varios micrófonos colocados en posiciones conocidas; comparando cuándo llega el sonido a cada uno se localiza la fuente o se escucha solo una dirección (conformación de haz).",
+        "@language": "es"
+      },
+      "skos:notation": "matriz-microfonos",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/sismometro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sismómetro",
+      "description": "Instrumento que registra el movimiento del suelo, desde terremotos lejanos hasta vibraciones muy débiles.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#sismometro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sismómetro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Instrumento que registra el movimiento del suelo, desde terremotos lejanos hasta vibraciones muy débiles.",
+        "@language": "es"
+      },
+      "skos:notation": "sismometro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/sonar",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sónar",
+      "description": "Usa el sonido bajo el agua para detectar y situar objetos: activo (emite y escucha el eco) o pasivo (solo escucha).",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#sonar",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sónar",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Usa el sonido bajo el agua para detectar y situar objetos: activo (emite y escucha el eco) o pasivo (solo escucha).",
+        "@language": "es"
+      },
+      "skos:notation": "sonar",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "Ecosonda"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "Ecosonda",
+          "@language": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/vibrometria-laser",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Vibrometría láser",
+      "description": "Mide la vibración de una superficie a distancia y sin tocarla, con el desplazamiento Doppler de un láser reflejado en ella.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#vibrometria-laser",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Vibrometría láser",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la vibración de una superficie a distancia y sin tocarla, con el desplazamiento Doppler de un láser reflejado en ella.",
+        "@language": "es"
+      },
+      "skos:notation": "vibrometria-laser",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Montar y mantener instalaciones de servicios generales en excavaciones y plantas",
+          "identifier": "ECP1387_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1387_2%20-%20ECP_Documento%20publicado.pdf/b133effb-8291-2ed3-2e8b-eb38eb83f640?version=2.0&t=1793268572930&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/fibra-das",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Fibra óptica DAS",
+      "description": "Convierte una fibra óptica en miles de sensores de vibración: los pulsos de luz que retrodispersa la fibra cambian donde algo la hace vibrar.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#fibra-das",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Fibra óptica DAS",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Convierte una fibra óptica en miles de sensores de vibración: los pulsos de luz que retrodispersa la fibra cambian donde algo la hace vibrar.",
+        "@language": "es"
+      },
+      "skos:notation": "fibra-das",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-acustica"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "Detección acústica distribuida"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "Detección acústica distribuida",
+          "@language": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/antena-rf",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Antena de radiofrecuencia",
+      "description": "Conductor que convierte las corrientes eléctricas en ondas de radio y al revés; su forma y tamaño dependen de la frecuencia.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#antena-rf",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Antena de radiofrecuencia",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Conductor que convierte las corrientes eléctricas en ondas de radio y al revés; su forma y tamaño dependen de la frecuencia.",
+        "@language": "es"
+      },
+      "skos:notation": "antena-rf",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Montar y mantener instalaciones destinadas a la captación, adaptación y distribución de señales de radiodifusión sonora y televisión en edificios",
+          "identifier": "ECP0120_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0120_2_RV_24%20-%20ECP_Documento%20publicado.pdf/d0b31479-cb95-93f6-4d81-a9e7442ed21b?version=1.0&t=1777734920362&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Montar y mantener sistemas de transmisión para radio y televisión en instalaciones fijas y unidades móviles",
+          "identifier": "ECP1567_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1567_2%20-%20ECP_Documento%20publicado.pdf/059057f4-5694-4473-8fa1-445c32809025?version=2.0&t=1793694126903&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/atomos-rydberg"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/radiogoniometria"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/sdr"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/detector-metales",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Detector de metales",
+      "description": "Una bobina crea un campo magnético variable; el metal cercano genera corrientes inducidas cuyo campo detecta el aparato.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#detector-metales",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Detector de metales",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Una bobina crea un campo magnético variable; el metal cercano genera corrientes inducidas cuyo campo detecta el aparato.",
+        "@language": "es"
+      },
+      "skos:notation": "detector-metales",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Efectuar la vigilancia y protección de fábricas, depósitos y transporte de explosivos, armas, cartuchería y sustancias peligrosas",
+          "identifier": "ECP0082_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0082_2%20-%20ECP_Documento%20publicado.pdf/1b9237a9-8c6b-007b-8069-e95d065c0c4e?version=2.0&t=1793361940579&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Triturar, moler y micronizar los minerales, rocas y otros materiales",
+          "identifier": "ECP0422_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0422_2%20-%20ECP_Documento%20publicado.pdf/e3d0a7cf-b517-2b55-3fe0-21aecf562ca0?version=2.0&t=1793269969863&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/analizador-espectro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Analizador de espectro",
+      "description": "Muestra cuánta potencia tiene una señal en cada frecuencia: qué emisoras, interferencias o armónicos hay.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#analizador-espectro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Analizador de espectro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Muestra cuánta potencia tiene una señal en cada frecuencia: qué emisoras, interferencias o armónicos hay.",
+        "@language": "es"
+      },
+      "skos:notation": "analizador-espectro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Instalar y mantener equipos electrónicos de audio",
+          "identifier": "ECP0118_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0118_2%20-%20ECP_Documento%20publicado.pdf/fc6a924f-ec4f-d5b3-2885-f6cbd34bdedc?version=2.0&t=1793267362076&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Instalar sistemas de telecomunicaciones y servicios auxiliares en infraestructuras ferroviarias",
+          "identifier": "ECP2337_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2337_2%20-%20ECP_Documento%20publicado.pdf/a4e39e20-2b2c-2848-2bde-6860bb3caa9f?version=2.0&t=1793694141858&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/sdr"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/magnetometro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Magnetómetro",
+      "description": "Mide la intensidad y la dirección del campo magnético, incluido el terrestre.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#magnetometro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Magnetómetro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la intensidad y la dirección del campo magnético, incluido el terrestre.",
+        "@language": "es"
+      },
+      "skos:notation": "magnetometro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/fluxgate"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/squid"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/campo-electrico",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Medidor de campo eléctrico",
+      "description": "Mide la intensidad del campo eléctrico en un punto, de origen atmosférico, de una línea eléctrica o de un emisor de radio.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#campo-electrico",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Medidor de campo eléctrico",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la intensidad del campo eléctrico en un punto, de origen atmosférico, de una línea eléctrica o de un emisor de radio.",
+        "@language": "es"
+      },
+      "skos:notation": "campo-electrico",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/fluxgate",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Magnetómetro fluxgate",
+      "description": "Magnetómetro con un núcleo magnético que se satura de forma alterna; un campo externo desequilibra esa saturación y se mide en una bobina.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#fluxgate",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Magnetómetro fluxgate",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Magnetómetro con un núcleo magnético que se satura de forma alterna; un campo externo desequilibra esa saturación y se mide en una bobina.",
+        "@language": "es"
+      },
+      "skos:notation": "fluxgate",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/sdr",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Radio definida por software (SDR)",
+      "description": "Receptor o transmisor que digitaliza la señal de radio pronto y hace por programa el filtrado y la demodulación que antes hacían circuitos.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#sdr",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Radio definida por software (SDR)",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Receptor o transmisor que digitaliza la señal de radio pronto y hace por programa el filtrado y la demodulación que antes hacían circuitos.",
+        "@language": "es"
+      },
+      "skos:notation": "sdr",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "SDR"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "SDR",
+          "@language": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/radiogoniometria",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Radiogoniometría",
+      "description": "Determina la dirección de la que llega una señal de radio; con varias direcciones se sitúa el emisor.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#radiogoniometria",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Radiogoniometría",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Determina la dirección de la que llega una señal de radio; con varias direcciones se sitúa el emisor.",
+        "@language": "es"
+      },
+      "skos:notation": "radiogoniometria",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/squid",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "SQUID",
+      "description": "Anillo superconductor con uniones Josephson que detecta campos magnéticos extremadamente débiles; funciona a muy baja temperatura.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#squid",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "SQUID",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Anillo superconductor con uniones Josephson que detecta campos magnéticos extremadamente débiles; funciona a muy baja temperatura.",
+        "@language": "es"
+      },
+      "skos:notation": "squid",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/magnetometro-atomico",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Magnetómetro atómico",
+      "description": "Mide el campo magnético por cómo cambia la respuesta de un vapor de átomos iluminado con láser.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#magnetometro-atomico",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Magnetómetro atómico",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide el campo magnético por cómo cambia la respuesta de un vapor de átomos iluminado con láser.",
+        "@language": "es"
+      },
+      "skos:notation": "magnetometro-atomico",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-electromagnetismo"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "Magnetómetro de bombeo óptico"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "Magnetómetro de bombeo óptico",
+          "@language": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/barometro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Barómetro",
+      "description": "Mide la presión atmosférica, que baja con la altitud y cambia con el tiempo meteorológico.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#barometro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Barómetro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la presión atmosférica, que baja con la altitud y cambia con el tiempo meteorológico.",
+        "@language": "es"
+      },
+      "skos:notation": "barometro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Ejecutar las técnicas de gobierno de embarcaciones a vela con aparejo libre con eficacia y seguridad",
+          "identifier": "ECP1651_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1651_2%20-%20ECP_Documento%20publicado.pdf/04c90d52-4a5e-c726-23e4-8ef28613d9da?version=3.0&t=1793264141122&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Mantener redes de conductos de climatización y ventilación-extracción",
+          "identifier": "ECP2505_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2505_2%20-%20ECP_Documento%20publicado.pdf/a03c753f-e10b-a48c-58eb-e9f063abe429?version=2.0&t=1793348726530&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/higrometro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Higrómetro",
+      "description": "Mide la humedad del aire; los electrónicos suelen usar un material que cambia su capacidad eléctrica al absorber agua.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#higrometro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Higrómetro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la humedad del aire; los electrónicos suelen usar un material que cambia su capacidad eléctrica al absorber agua.",
+        "@language": "es"
+      },
+      "skos:notation": "higrometro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar operaciones de propagación de plantas en vivero",
+          "identifier": "ECP1479_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1479_2%20-%20ECP_Documento%20publicado.pdf/9f3e3658-6adf-02ee-1501-cc15250d66d7?version=3.0&t=1793266514058&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Producir plantas micorrizadas",
+          "identifier": "ECP1811_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1811_2%20-%20ECP_Documento%20publicado.pdf/765a9567-0d61-249d-f83c-f79d3061403a?version=3.0&t=1793266570765&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/termistor",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Termistor",
+      "description": "Resistencia cuyo valor cambia mucho con la temperatura; midiéndola se conoce la temperatura.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#termistor",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Termistor",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Resistencia cuyo valor cambia mucho con la temperatura; midiéndola se conoce la temperatura.",
+        "@language": "es"
+      },
+      "skos:notation": "termistor",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Gestionar la puesta en marcha y operación de los sistemas de intercambio geotérmico en circuito cerrado",
+          "identifier": "ECP2392_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2392_3%20-%20ECP_Documento%20publicado.pdf/6f3e36d0-ec3e-011a-2f98-59055e9b7a61?version=2.0&t=1793267330658&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/ph",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Medidor de pH",
+      "description": "Mide la acidez de una disolución con un electrodo cuya tensión depende de la concentración de iones de hidrógeno.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#ph",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Medidor de pH",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la acidez de una disolución con un electrodo cuya tensión depende de la concentración de iones de hidrógeno.",
+        "@language": "es"
+      },
+      "skos:notation": "ph",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "pH-metro"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "pH-metro",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar operaciones de propagación de plantas en vivero",
+          "identifier": "ECP1479_2",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1479_2%20-%20ECP_Documento%20publicado.pdf/9f3e3658-6adf-02ee-1501-cc15250d66d7?version=3.0&t=1793266514058&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar los procedimientos de las fases preanalítica y postanalítica en el laboratorio clínico",
+          "identifier": "ECP0370_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0370_3%20-%20ECP_Documento%20publicado.pdf/a2d2c502-bd70-3abe-f56c-0d7ea2dd7eda?version=2.0&t=1793361485997&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/ndir",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sensor NDIR",
+      "description": "Mide la concentración de un gas, como el CO₂, por cuánta luz infrarroja absorbe en la longitud de onda característica de ese gas.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#ndir",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sensor NDIR",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la concentración de un gas, como el CO₂, por cuánta luz infrarroja absorbe en la longitud de onda característica de ese gas.",
+        "@language": "es"
+      },
+      "skos:notation": "ndir",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "Infrarrojo no dispersivo"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "Infrarrojo no dispersivo",
+          "@language": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Evaluar la eficiencia energética de las instalaciones de edificios",
+          "identifier": "ECP1194_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1194_3%20-%20ECP_Documento%20publicado.pdf/456b1f92-969d-3e3a-3d92-face3a8f4ca9?version=2.0&t=1793267321782&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/camara-termica"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/particulas",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sensor de partículas",
+      "description": "Cuenta y mide las partículas del aire por la luz que dispersan al cruzar un haz (PM10, PM2,5).",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#particulas",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sensor de partículas",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Cuenta y mide las partículas del aire por la luz que dispersan al cruzar un haz (PM10, PM2,5).",
+        "@language": "es"
+      },
+      "skos:notation": "particulas",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Desarrollar los procesos y determinar los procedimientos operativos para la producción de derivados de cereales y de dulces",
+          "identifier": "ECP0562_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0562_3%20-%20ECP_Documento%20publicado.pdf/c35e9287-a630-6d32-1916-8da6860164c5?version=2.0&t=1793359251722&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/sensor-electroquimico",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sensor electroquímico de gases",
+      "description": "El gas reacciona en un electrodo y produce una corriente proporcional a su concentración.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#sensor-electroquimico",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sensor electroquímico de gases",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "El gas reacciona en un electrodo y produce una corriente proporcional a su concentración.",
+        "@language": "es"
+      },
+      "skos:notation": "sensor-electroquimico",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Aplicar técnicas instrumentales para el análisis químico, evaluando e informando de los resultados",
+          "identifier": "ECP0342_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0342_3%20-%20ECP_Documento%20publicado.pdf/1c1b69ae-f7a9-7702-485b-67079d2f5e65?version=2.0&t=1793361380975&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/ph"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/fotoionizacion",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Detector de fotoionización (PID)",
+      "description": "Una lámpara ultravioleta ioniza los compuestos orgánicos volátiles del aire y la corriente de iones indica su concentración.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#fotoionizacion",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Detector de fotoionización (PID)",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Una lámpara ultravioleta ioniza los compuestos orgánicos volátiles del aire y la corriente de iones indica su concentración.",
+        "@language": "es"
+      },
+      "skos:notation": "fotoionizacion",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "alternateName": [
+        "PID"
+      ],
+      "skos:altLabel": [
+        {
+          "@value": "PID",
+          "@language": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/fluorimetro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Fluorímetro",
+      "description": "Ilumina la muestra con una longitud de onda y mide la luz que reemite (fluorescencia); sirve para medir clorofila, contaminantes o marcadores.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#fluorimetro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Fluorímetro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Ilumina la muestra con una longitud de onda y mide la luz que reemite (fluorescencia); sirve para medir clorofila, contaminantes o marcadores.",
+        "@language": "es"
+      },
+      "skos:notation": "fluorimetro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar procedimientos biotecnológicos a nivel celular en microorganismos, células animales, vegetales y humanas",
+          "identifier": "ECP1539_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1539_3%20-%20ECP_Documento%20publicado.pdf/0a37510f-d4f6-ca22-154d-c56576188e56?version=2.0&t=1793361368578&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/raman",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Espectrometría Raman",
+      "description": "Ilumina con un láser y analiza la pequeña parte de luz dispersada con otra energía, que es una huella de las vibraciones de las moléculas.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#raman",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Espectrometría Raman",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Ilumina con un láser y analiza la pequeña parte de luz dispersada con otra energía, que es una huella de las vibraciones de las moléculas.",
+        "@language": "es"
+      },
+      "skos:notation": "raman",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Aplicar técnicas instrumentales de análisis de alhajas y gemas",
+          "identifier": "ECP2702_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2702_3%20-%20ECP_Documento%20publicado.pdf/377769f0-e0f0-1294-8cdf-bd5f76ddc022?version=3.0&t=1793266935710&download=true",
+          "publisher": "INCUAL"
+        }
+      ],
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/fluorimetro"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/biosensor",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Biosensor",
+      "description": "Combina un elemento biológico (enzima, anticuerpo, ADN, célula) que reconoce una sustancia con un transductor que convierte ese reconocimiento en señal.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#biosensor",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Biosensor",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Combina un elemento biológico (enzima, anticuerpo, ADN, célula) que reconoce una sustancia con un transductor que convierte ese reconocimiento en señal.",
+        "@language": "es"
+      },
+      "skos:notation": "biosensor",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/espectrometria-masas",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Espectrometría de masas",
+      "description": "Ioniza la muestra y separa los iones según su relación masa/carga: identifica y cuantifica moléculas y elementos.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#espectrometria-masas",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Espectrometría de masas",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Ioniza la muestra y separa los iones según su relación masa/carga: identifica y cuantifica moléculas y elementos.",
+        "@language": "es"
+      },
+      "skos:notation": "espectrometria-masas",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-quimica"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Realizar análisis de biología molecular en muestras biológicas",
+          "identifier": "ECP1740_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1740_3%20-%20ECP_Documento%20publicado.pdf/2f37f360-7f05-a340-b8c5-2a27db06fb0f?version=3.0&t=1793266528752&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/fotodiodo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Fotodiodo",
+      "description": "Diodo semiconductor que genera una corriente proporcional a la luz que recibe.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#fotodiodo",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Fotodiodo",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Diodo semiconductor que genera una corriente proporcional a la luz que recibe.",
+        "@language": "es"
+      },
+      "skos:notation": "fotodiodo",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/barrera-fotoelectrica"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/centelleador"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/fotones-individuales"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/geiger",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Contador Geiger-Müller",
+      "description": "Tubo con gas a alta tensión: cada partícula ionizante que lo atraviesa provoca una descarga que se cuenta como un «clic».",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#geiger",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Contador Geiger-Müller",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Tubo con gas a alta tensión: cada partícula ionizante que lo atraviesa provoca una descarga que se cuenta como un «clic».",
+        "@language": "es"
+      },
+      "skos:notation": "geiger",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/dosimetro"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/dosimetro",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Dosímetro",
+      "description": "Mide la dosis de radiación ionizante acumulada por una persona o un lugar.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#dosimetro",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Dosímetro",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide la dosis de radiación ionizante acumulada por una persona o un lugar.",
+        "@language": "es"
+      },
+      "skos:notation": "dosimetro",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato",
+      "subjectOf": [
+        {
+          "@type": "CreativeWork",
+          "name": "Supervisar el mantenimiento de equipos de electromedicina y sus instalaciones asociadas",
+          "identifier": "ECP1274_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1274_3_RV_23%20-%20ECP_Documento%20publicado.pdf/939a1e8c-108f-96fa-5c96-7c886e20a28f?version=1.0&t=1777879201612&download=true",
+          "publisher": "INCUAL"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Operar con la dosimetría en radioterapia, aplicando los fundamentos fisicomatemáticos en el uso de las radiaciones ionizantes",
+          "identifier": "ECP0389_3",
+          "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0389_3%20-%20ECP_Documento%20publicado.pdf/1ef40d26-dff1-3ac5-ca22-c6508db2cab8?version=2.0&t=1793361428635&download=true",
+          "publisher": "INCUAL"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/centelleador",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Centelleador",
+      "description": "Material que emite un destello de luz al absorber radiación; un fotomultiplicador o un fotodiodo lo convierte en señal medible.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#centelleador",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Centelleador",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Material que emite un destello de luz al absorber radiación; un fotomultiplicador o un fotodiodo lo convierte en señal medible.",
+        "@language": "es"
+      },
+      "skos:notation": "centelleador",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/camara-niebla",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Cámara de niebla",
+      "description": "Recipiente con vapor sobresaturado en el que las partículas cargadas dejan rastros visibles de gotitas al ionizar el aire.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#camara-niebla",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Cámara de niebla",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Recipiente con vapor sobresaturado en el que las partículas cargadas dejan rastros visibles de gotitas al ionizar el aire.",
+        "@language": "es"
+      },
+      "skos:notation": "camara-niebla",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/detector-semiconductor",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Detector semiconductor",
+      "description": "La radiación crea pares de cargas en un cristal semiconductor (silicio, germanio) y la carga recogida da la energía depositada.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#detector-semiconductor",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Detector semiconductor",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "La radiación crea pares de cargas en un cristal semiconductor (silicio, germanio) y la carga recogida da la energía depositada.",
+        "@language": "es"
+      },
+      "skos:notation": "detector-semiconductor",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/telescopio-muones"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/cherenkov",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Detector Cherenkov",
+      "description": "Detecta la luz que emite una partícula cargada cuando viaja por un medio más rápido que la luz en ese medio.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#cherenkov",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Detector Cherenkov",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Detecta la luz que emite una partícula cargada cuando viaja por un medio más rápido que la luz en ese medio.",
+        "@language": "es"
+      },
+      "skos:notation": "cherenkov",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/telescopio-muones",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Telescopio de muones",
+      "description": "Varias capas de detectores alineadas que registran la trayectoria de cada muón cósmico que las cruza. Es el instrumento de la muografía.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#telescopio-muones",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Telescopio de muones",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Varias capas de detectores alineadas que registran la trayectoria de cada muón cósmico que las cruza. Es el instrumento de la muografía.",
+        "@language": "es"
+      },
+      "skos:notation": "telescopio-muones",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/muografia"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/detector-criogenico",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Detector criogénico",
+      "description": "Detector enfriado cerca del cero absoluto que mide el minúsculo calentamiento que produce una partícula al chocar.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#detector-criogenico",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Detector criogénico",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Detector enfriado cerca del cero absoluto que mide el minúsculo calentamiento que produce una partícula al chocar.",
+        "@language": "es"
+      },
+      "skos:notation": "detector-criogenico",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-radiacion"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/fotones-individuales",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Detección de fotones individuales",
+      "description": "Detectores (fotodiodos de avalancha, nanohilos superconductores) capaces de registrar un solo fotón.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#fotones-individuales",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Detección de fotones individuales",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Detectores (fotodiodos de avalancha, nanohilos superconductores) capaces de registrar un solo fotón.",
+        "@language": "es"
+      },
+      "skos:notation": "fotones-individuales",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/lidar"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/interferometria-laser",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Interferometría láser",
+      "description": "Divide un haz láser en dos caminos y los vuelve a juntar: su interferencia revela cambios de longitud mucho menores que la longitud de onda.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#interferometria-laser",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Interferometría láser",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Divide un haz láser en dos caminos y los vuelve a juntar: su interferencia revela cambios de longitud mucho menores que la longitud de onda.",
+        "@language": "es"
+      },
+      "skos:notation": "interferometria-laser",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/fibra-das"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/vibrometria-laser"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/reloj-atomico",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Reloj atómico",
+      "description": "Mide el tiempo con la frecuencia de una transición entre niveles de energía de un átomo, que es la misma para todos los átomos de ese tipo.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#reloj-atomico",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Reloj atómico",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Mide el tiempo con la frecuencia de una transición entre niveles de energía de un átomo, que es la misma para todos los átomos de ese tipo.",
+        "@language": "es"
+      },
+      "skos:notation": "reloj-atomico",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/magnetometro-atomico"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/centros-nv",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Centros NV en diamante",
+      "description": "Defectos del diamante (un nitrógeno junto a un hueco) cuyo espín se lee con luz y responde a campos magnéticos, temperatura y presión a escala nanométrica.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#centros-nv",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Centros NV en diamante",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Defectos del diamante (un nitrógeno junto a un hueco) cuyo espín se lee con luz y responde a campos magnéticos, temperatura y presión a escala nanométrica.",
+        "@language": "es"
+      },
+      "skos:notation": "centros-nv",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/interferometria-atomica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Interferometría atómica",
+      "description": "Usa el carácter ondulatorio de átomos muy fríos: se separan y recombinan con láseres y su interferencia mide aceleraciones y rotaciones.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#interferometria-atomica",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Interferometría atómica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Usa el carácter ondulatorio de átomos muy fríos: se separan y recombinan con láseres y su interferencia mide aceleraciones y rotaciones.",
+        "@language": "es"
+      },
+      "skos:notation": "interferometria-atomica",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+      },
+      "creativeWorkStatus": "candidato",
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/competencia/gravimetria-cuantica"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/magnetometria-cuantica",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Magnetometría cuántica",
+      "description": "Familia de técnicas que miden campos magnéticos con estados cuánticos (espines de átomos o de defectos en cristales).",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#magnetometria-cuantica",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Magnetometría cuántica",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Familia de técnicas que miden campos magnéticos con estados cuánticos (espines de átomos o de defectos en cristales).",
+        "@language": "es"
+      },
+      "skos:notation": "magnetometria-cuantica",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+      },
+      "creativeWorkStatus": "candidato"
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/competencia/atomos-rydberg",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Sensores de átomos de Rydberg",
+      "description": "Átomos excitados a estados muy altos, enormes y muy sensibles a campos eléctricos: sirven como antenas que miden campos de radio.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/competencias/#atomos-rydberg",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/competencia#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Sensores de átomos de Rydberg",
+        "@language": "es"
+      },
+      "skos:definition": {
+        "@value": "Átomos excitados a estados muy altos, enormes y muy sensibles a campos eléctricos: sirven como antenas que miden campos de radio.",
+        "@language": "es"
+      },
+      "skos:notation": "atomos-rydberg",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/competencia/rama-cuantica"
+      },
+      "creativeWorkStatus": "candidato"
+    }
+  ]
+}

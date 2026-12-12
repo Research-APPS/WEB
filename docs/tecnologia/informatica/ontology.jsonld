@@ -219,6 +219,61 @@
       ]
     },
     {
+      "@id": "https://www.radiomicelio.es/id/informatica/autocompletado",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Autocompletado",
+      "alternateName": [
+        "Tab completion",
+        "Tabulador"
+      ],
+      "description": "Al pulsar la tecla Tab, la shell termina de escribir la orden o el nombre del archivo. Si hay varias opciones las enseña, y al volver a pulsar Tab se pasa de una a otra.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#autocompletado",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Autocompletado",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Tab completion",
+          "@language": "en"
+        },
+        {
+          "@value": "Tabulador",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Al pulsar la tecla Tab, la shell termina de escribir la orden o el nombre del archivo. Si hay varias opciones las enseña, y al volver a pulsar Tab se pasa de una a otra.",
+        "@language": "es"
+      },
+      "skos:notation": "autocompletado",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/shell"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/terminal"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ruta"
+        }
+      ],
+      "skos:example": {
+        "@value": "cat no⇥",
+        "@language": "es"
+      }
+    },
+    {
       "@id": "https://www.radiomicelio.es/id/informatica/prompt",
       "@type": [
         "DefinedTerm",
@@ -507,6 +562,124 @@
           "@id": "https://www.radiomicelio.es/id/informatica/history"
         }
       ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/ejecutable",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Ejecutable",
+      "alternateName": [
+        "Executable",
+        "Programa",
+        "Binario"
+      ],
+      "description": "Archivo que el sistema puede ejecutar como un programa porque tiene permiso de ejecución. Si está en el directorio actual se lanza con ./ delante del nombre: el punto es «aquí».",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#ejecutable",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Ejecutable",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Executable",
+          "@language": "en"
+        },
+        {
+          "@value": "Programa",
+          "@language": "es"
+        },
+        {
+          "@value": "Binario",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Archivo que el sistema puede ejecutar como un programa porque tiene permiso de ejecución. Si está en el directorio actual se lanza con ./ delante del nombre: el punto es «aquí».",
+        "@language": "es"
+      },
+      "skos:notation": "ejecutable",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/sistema-de-archivos"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/permisos"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ruta"
+        }
+      ],
+      "skos:example": {
+        "@value": "./programa",
+        "@language": "es"
+      }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/informatica/permisos",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Permisos",
+      "alternateName": [
+        "File permissions",
+        "rwx"
+      ],
+      "description": "Quién puede leer (r), escribir (w) o ejecutar (x) un archivo: su dueño, su grupo y el resto. ls -l los enseña al principio de cada línea, como -rwxr-xr-x.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/tecnologia/informatica/#permisos",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:inScheme": {
+        "@id": "https://www.radiomicelio.es/id/informatica#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Permisos",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "File permissions",
+          "@language": "en"
+        },
+        {
+          "@value": "rwx",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Quién puede leer (r), escribir (w) o ejecutar (x) un archivo: su dueño, su grupo y el resto. ls -l los enseña al principio de cada línea, como -rwxr-xr-x.",
+        "@language": "es"
+      },
+      "skos:notation": "permisos",
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/informatica/sistema-de-archivos"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ejecutable"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/usuario"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/ls"
+        }
+      ],
+      "skos:example": {
+        "@value": "ls -l",
+        "@language": "es"
+      }
     },
     {
       "@id": "https://www.radiomicelio.es/id/informatica/usuario",
@@ -932,6 +1105,9 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/informatica/archivo-oculto"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/informatica/permisos"
         }
       ],
       "skos:example": {

@@ -1,0 +1,112 @@
+# CAR(A)VAN · H0: auditoría del juego y de AIRAM-Django
+
+Estado a 2026-12-12. Para decidir qué se reutiliza antes de construir competencias, sensores, WTF, cultivo y carbono.
+Todo lo que se cita de AIRAM está comprobado en su base de datos local (`airam-app/db.sqlite3`).
+Lo que aún no está comprobado está marcado como **pendiente**.
+
+## 1. El juego (rm_web, `juego_src/caravan/`)
+
+| Pieza | Dónde | Sirve para |
+|---|---|---|
+| Motor: mapas por casillas, diálogos, puertas, objetos, flags con condiciones `si` | `motor.js`, `datos.js` | Misiones, desbloqueos y NPC. Las reglas «Y» y «NO» ya existen; falta «O» (`si: "a,!b"`). |
+| Escenas: aventura gráfica, despiece, pelea, ajedrez | `aventura.js`, `pelea.js`, `ajedrez.js` | El despiece ya monta **kits** (hidrógeno y LiDAR). Sirve para todo lo instalable. |
+| Partida en localStorage (`caravan-partida-v1`), autoguardado | `motor.js` | Persistencia. Falta guardar experiencia, competencias, reputación y carbono. Hay que versionarla (v2). |
+| Huella de carbono (`huella`, `contaminado`) | `motor.js` | Hoy es **un solo número que baja** (bici, fuga). Habrá que separarlo en emisiones, absorciones e historial (H7). |
+| Mapa abierto de España con datos reales | `viaje.js` y `mundo/a5.json` (AIRAM: `mapas_carreteras`) | Base para Red Natura y para los sitios de WTF (H5). |
+| Reloj, Sol y Luna; menú, mapa pixelado y móvil | `cielo.js`, `pantallas.js` | Hora del juego (1 s real = 1 min) con hora peninsular real; efemérides comparadas con PyEphem en `CieloTests`. |
+| Percepción: motores, avisos de choque (CPA) y LiDAR | `sensores.js` | Primer sensor jugable (H1). El radar y la fusión de sensores seguirán el mismo patrón. |
+| Terminal y ontología de informática (SKOS) | `terminal.js`, `informatica_data.py` | Antecedente: así se publica en la web un grafo de términos que AIRAM puede importar. |
+| Hitos de prueba y registro | `pruebas/`, `probar_juego.py` | Probar cada fase sin jugar desde el principio. |
+
+## 2. AIRAM-Django (repositorio AIRAM, `airam-app`)
+
+### Formaciones: `terminologia_app` (ya existe, no hay que duplicarla)
+- `Familia`: 28 familias profesionales de INCUAL, 4 dominios (títulos o cursos) y 5 etapas educativas.
+- `Documento`: 2.493 estándares de competencias de INCUAL (ECP), más títulos del BOE y currículos del BOCM.
+  - Cada uno guarda su código, nivel, URL oficial del PDF y secciones (competencia, medios…).
+- `Termino`: los términos de cada familia con su jerarquía «es un» (`padre`), su evidencia y su estado.
+  - Por ejemplo, de «sensor» cuelgan 84 términos («sensor de presión», «sensores de humedad»…).
+
+Estándares comprobados para las primeras competencias del juego:
+
+| Competencia del juego | Estándar (INCUAL) | Por qué |
+|---|---|---|
+| LiDAR / percepción espacial | ECP2609_3 «Obtener la información de objetos y/o entidades tridimensionales» (Edificación) | Cita el LiDAR |
+| LiDAR / vegetación | ECP1472_2 «Realizar trabajos de inventario de especies animales y vegetales del hábitat natural» (Agraria) | Cita el LiDAR |
+| Automatización y escáner láser | ECP1577_3 «Realizar la puesta en marcha de sistemas de automatización industrial» (Electricidad) | Cita el escáner láser |
+| Instrumentación | ECP2639_3 «Integrar metrología e instrumentación inteligente en procesos productivos» (Mantenimiento) | Por el título |
+| Micorrizas (rama Micelio) | ECP1811_2, ECP1812_2, ECP1815_3, ECP1816_3 (Agraria) | Por el título |
+| Viveros | ECP0520_1 y otros 18 que citan los viveros (Agraria) | Por el texto |
+
+No hay ningún estándar que cite «lince», «fototrampeo» ni «cámara trampa».
+Esas competencias se enlazarán a estándares más generales (inventario de fauna) o quedarán sin formación, marcadas como tales.
+
+### Grafo de conocimiento: `conocimiento_app` (aquí va el árbol de competencias)
+- `Prisma`: una «lente» del conocimiento. Hay 11. `micelio` es el universo de Radio Micelio: 74 nodos (personajes, lugares, objetos, fenómenos…).
+- `Nodo`: lleva una clave estable, jerarquía (`padre`, equivale a `skos:broader`), alias, propiedades JSON, IRI y estado (canon, candidato o rechazado).
+- `Relacion`: une sujeto y objeto con un predicado. Lleva familia, evidencia, confianza, si es inferida y su estado.
+- `Ingesta`: la procedencia de cada carga (equivale a `prov:Activity`).
+- `Aparicion`: la evidencia de cada nodo en un documento.
+
+Esto cubre lo que pide el plan sin modelos nuevos:
+- **Tres capas:**
+  - ciencia: un prisma `competencias`;
+  - historia documentada: un prisma `historia` (personas, sucesos y fuentes como nodos, con su evidencia);
+  - ficción: el prisma `micelio`, que ya existe.
+- **Validación:** `estado` candidato o canon, en nodos y en relaciones.
+- **Relaciones científicas frente a dependencias jugables:** se distinguen por el predicado y la `familia` de la relación. Por ejemplo, `usa_principio` o `es_un` (ciencia) frente a `requiere` o `desbloquea` (juego).
+
+### Otros modelos que se pueden reutilizar
+- `mapas_app.Lugar`: municipios, provincias, comunidades y lugares de OSM e IGN, con su forma.
+  - Ya lo usa `mapas_carreteras`. Servirá para los sitios de WTF (H5).
+- `radar_app.CompetenciaPerfil` y `FormacionPerfil` son competencias de **personas reales** (currículos): no se mezclan con las del juego.
+
+### Lo que falta
+- Un comando que exporte del prisma `competencias` un JSON versionado para el juego (H2).
+- Fichas científicas e históricas de sensores (H4). Su estructura cabe en `Nodo.propiedades` más las relaciones.
+- La cartografía de Red Natura 2000 (H5).
+  - **Pendiente:** confirmar el servicio de descarga del MITECO, su licencia y su formato.
+
+## 3. Contrato JSON propuesto para H2 (`competencias.json`)
+
+AIRAM lo exporta y el juego lo lee igual que `mundo/a5.json`.
+
+```json
+{
+  "esquema": 1, "version": "2026-12-12.1",
+  "fuentes": "INCUAL (estándares de competencias) · AIRAM conocimiento_app",
+  "ramas": [{ "id": "percepcion", "nombre": "Presencia y percepción espacial", "grupo": "inventrolla" }],
+  "nodos": [{
+    "id": "lidar", "etiqueta": "LiDAR", "rama": "percepcion", "nivel": 3, "tipo": "tecnologia",
+    "definicion": "…", "estado": "candidato",
+    "formaciones": [{ "codigo": "ECP2609_3", "titulo": "…", "url": "https://incual…pdf", "familia": "edificacion" }],
+    "aplicacion": { "real": "…", "juego": "Avisos de choque en la furgo" },
+    "xp": 120
+  }],
+  "relaciones": [{ "de": "lidar", "a": "tiempo-de-vuelo", "tipo": "usa_principio", "capa": "ciencia", "estado": "candidato" }],
+  "reglas": [{ "nodo": "lidar", "capa": "juego",
+               "si": { "y": [{ "flag": "lidar" }, { "o": [{ "nodo": "ultrasonidos" }, { "xp": { "percepcion": 50 } }] }] } }]
+}
+```
+
+- Los identificadores (`id`) son las claves de `Nodo` en el prisma y no se renombran.
+- Las reglas son explícitas y combinan Y, O, flags, nodos, experiencia y reputación. Se pueden consultar en AIRAM y el juego las evalúa sin necesidad de un LLM.
+- `nivel` (I a V) es una categoría de juego, no científica.
+
+## 4. Orden propuesto
+
+| Fase | Qué | Estado |
+|---|---|---|
+| H0 | Esta auditoría | Hecha |
+| H1 | Sonido de motores, avisos de choque (CPA, solo con LiDAR) y LiDAR en InventRolla montable por despiece | Hecha (probada en el navegador; falta probarla en un móvil real) |
+| H2 | Prisma `competencias` en AIRAM (`manage.py competencias cargar/exportar`, semilla `conocimiento_app/data/competencias/sensores.json`): 74 sensores de las familias A–F, 31 con estándar de INCUAL comprobado por texto | Hecha (sensores). Falta el árbol medioambiental (≥ 150) |
+| H3 | Menú de constelaciones (`competencias.js`), experiencia por acciones, partida v2, aviso con enlace a `/tecnologia/competencias/#id` | Hecha |
+| H5 (parte) | 7 espacios Red Natura 2000 (Wikidata P3425) con aparcamiento y minería de OSM; campamento WTF por espacio; logo pixelado | Hecha (prueba). Falta el contorno oficial (MITECO) y Andalucía (fuera del tramo) |
+| Viaje (extra) | Carriles reales de OSM (`lanes`), tráfico por carril con adelantamientos, roces y derrapes con combo; INABA (drones y patrullas en carretera, coche en ciudad); bici para cruzar ríos; gasolineras de OSM con cabina y grúa de Bill el Púas; lugares descubribles y mapa pixelado; reloj, Sol y Luna (`cielo.js`); móvil con SMS, contactos, reloj y Snake (`pantallas.js`) | Hecha (probada en el navegador, hitos V1–V11). Falta probarla en un móvil real |
+| Viaje (extra 2) | Bici con B; pausa (P) con comandos; atropellos (dron del seguro privado con dinero o ambulancia chunga con pinchazo psicodélico); basura en las cunetas que baja la huella y espanta drones; drones que avisan con letreros y SMS; sucursales de InventRolla con nave y grupo electrógeno; análisis de árboles, aves y agua con registros de GBIF y libreta a mano; mapa grande tapado hasta que lo ves; palanca (Q) para apartar coches con una vuelta polvorienta y rebotes | Hecha (probada en el navegador, hitos X1–X9). Estado oficial del agua (DMA): pendiente, la API de la EEA no respondía. Ganar dinero: pendiente |
+| Mundo vivo | INABA de arlequines con paleta fija por agente (`datos.agentesINABA`), detención en carretera con paliza y fundido al calabozo; Badajoz con 4 accesos (N, S, E, O) por glorieta, ramales y señal de salida (azul autovía / blanca convencional, Norma 8.1-IC); Red Natura en desvío con glorieta y señal marrón; basura de 6 tipos recogida desde la furgo (24 plazas) y clasificada en el reciclaje de WTF; fauna en la cuneta (8 especies con nombre científico, crías, mutantes; no se atropella; se desmaya con el humo, ficción) y rescate al hospital de WTF con SMS de rehabilitación; simulación ambiental por regiones de 30 km y ciclos de 2 h de juego (`ecosim.js`): riqueza, abundancia, natalidad, mortalidad, éxito reproductor, hábitat, conservación, contaminación, residuos; reputación con WTF e InventRolla y eje emprendedor–ecologista por separado; Observatorio en la pausa | Hecha (probada en el navegador, hitos Y1–Y9; tests `EcoSimTests`, `INABATests`, `CentroWTFTests`). Los valores de la simulación son del juego, no datos reales. Pendiente: vivero, invernadero, laboratorio, aclimatación y observatorio de fauna como instalaciones; accesos de otras ciudades (solo Badajoz tiene mapa) |
+| H4, H6 a H12 | Según el plan | — |
+
+Primero hay que decidir con el usuario:
+1. **La dirección pública de AIRAM** para los enlaces «ver formación». Hoy AIRAM corre en local. Mientras tanto, se enlaza el PDF oficial de INCUAL.
+2. ~~El logo de WTF~~: decidido (2026-12-12). Versión pixelada simple, propia del juego: `diseno/wtf_pixel.py`.

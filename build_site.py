@@ -41,6 +41,7 @@ from comic_pages import COMIC_CSS, build_comics, comic_cards, load_comics
 from utilidades_pages import build_utilidades, utilidades_css
 from juego_pages import build_juego
 from informatica_pages import build_informatica
+from competencias_pages import build_competencias
 
 ONTOLOGY_NS = f"{SITE_URL}/ontology#"
 ROOT = Path(__file__).parent
@@ -1569,6 +1570,11 @@ def build_tecnologia():
     <h3>Informática de AIRAM</h3>
     <p>Terminal, rutas, usuarios, SSH y comandos de Linux, como vocabulario enlazado.</p>
   </a>
+  <a class="cat-card" href="/tecnologia/competencias/">
+    <div class="icon">✦</div>
+    <h3>Competencias de CAR(A)VAN</h3>
+    <p>Sensores y técnicas del videojuego, con su principio físico y la formación oficial (INCUAL) que los enseña.</p>
+  </a>
 </div>
 """
     jsonld = with_context({
@@ -1829,6 +1835,7 @@ def build():
     build_upcoming_pages()
     build_tecnologia()
     build_informatica(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, with_context)
+    build_competencias(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, with_context)
     build_utilidades(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, with_context)
     build_404()
     build_graph_data()

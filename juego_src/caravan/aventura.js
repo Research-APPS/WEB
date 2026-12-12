@@ -65,8 +65,8 @@
   // Personaje grande: se pinta a 16 px y se escala sin suavizar.
   function retratoGrande(api, aspecto) {
     const cv = document.createElement('canvas');
-    cv.width = 16; cv.height = 18;
-    api.persona(cv.getContext('2d'), aspecto, 0, 1, 'abajo', 0);
+    cv.width = 16; cv.height = 21;                 // 3 px de más arriba: el gorro de bufón de los arlequines
+    api.persona(cv.getContext('2d'), aspecto, 0, 4, 'abajo', 0);
     return cv;
   }
 
@@ -183,7 +183,7 @@
         if (presente()) {
           const respira = Math.floor(reloj * 1.5) % 2;
           c.imageSmoothingEnabled = false;
-          c.drawImage(sprite, pj.x - 24, pj.y + respira, 48, 54);
+          c.drawImage(sprite, pj.x - 24, pj.y - 9 + respira, 48, 63);
         }
         if (FONDOS[def.fondo === 'oficina' ? 'mesa' : 'barrotes']) FONDOS[def.fondo === 'oficina' ? 'mesa' : 'barrotes'](c, api);
         const sel = p.seleccion;
@@ -208,7 +208,8 @@
   };
 
   E.despiece = (api, op, fin) => {
-    const def = api.D.despiece;
+    // op.kit: otro módulo (p. ej. el LiDAR) con sus piezas; sin kit, el de hidrógeno de siempre
+    const def = (op && op.kit && api.D.despiece.kits && api.D.despiece.kits[op.kit]) || api.D.despiece;
     const p = panel(api);
     const puestas = {};
     let pieza = null, reloj = 0, aviso = null, acabado = false;
@@ -287,7 +288,7 @@
           if (lleno) { r(x + 4, y + 4, w - 8, hh - 8, '#e8e8ef'); r(x + 6, y + 6, 6, Math.max(2, hh - 12), '#5fd0f0'); }
         }
         c.fillStyle = '#f2ead8'; c.font = '8px monospace';
-        c.fillText('DESPIECE · FURGO H₂', 6, 12);
+        c.fillText(def.titulo || 'DESPIECE · FURGO', 6, 12);
         if (pieza) c.fillText(`Pieza: ${pieza.nombre}`, 6, 24);
       },
     };

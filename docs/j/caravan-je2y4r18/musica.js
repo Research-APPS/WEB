@@ -228,6 +228,16 @@
       return activa;
     },
     get sonando() { return actual ? actual.id : null; },
+    // Efectos cortos sintetizados con el mismo chip (no son música): recoger, rescate, entrega, golpe.
+    efecto(id) {
+      if (!ctx || !activa || ctx.state !== 'running') return;
+      const t = ctx.currentTime + 0.01;
+      const notas = { recoger: [[76, 0, 0.06], [83, 0.06, 0.09]], lleno: [[60, 0, 0.12], [55, 0.12, 0.16]],
+        rescate: [[72, 0, 0.08], [76, 0.08, 0.08], [79, 0.16, 0.14]], entrega: [[67, 0, 0.08], [72, 0.08, 0.08], [76, 0.16, 0.08], [84, 0.24, 0.2]],
+        golpe: [[40, 0, 0.05]] }[id];
+      if (!notas) return;
+      for (const [n, dt, d] of notas) nota('p1', n, t + dt, d, maestro);
+    },
   };
 
   // Solo en local: renderiza un trozo de un tema sin tiempo real (para las pruebas). Devuelve las muestras.

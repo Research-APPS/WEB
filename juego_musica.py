@@ -6,7 +6,9 @@ de aquellas consolas, que `juego_src/caravan/musica.js` toca con Web Audio:
 - p1: onda cuadrada, la melodía (voz, o la línea de arriba de la guitarra, subida una octava).
 - p2: onda cuadrada más fina, los acordes en arpegio rápido (el truco de la época para tocar acordes con un canal).
 - w: canal de onda, el bajo.
-- n: ruido, la batería (bombo, caja, charles, platillo).
+- n: ruido, la batería (bombo, caja, charles, platillo), solo si la partitura la trae.
+
+Solo suena lo que está en las partituras: no se inventa nada (ni batería para los temas de solo guitarra).
 
 Escribe un JSON pequeño por tema en `juego_src/caravan/musica/`. No se ejecuta en `build_site.py`: se lanza a mano
 cuando cambian las partituras (`python3 juego_musica.py`). Los .gp5 necesitan PyGuitarPro (`pip install pyguitarpro`).
@@ -227,12 +229,6 @@ def arreglar(compases, banda):
             for ini, _dur, notas, _lig in golpes:
                 for g in sorted(set(notas)):
                     n.append([ms(ini), g])
-        elif not banda and c.eventos.get("guitarra"):
-            # Los temas de solo guitarra no traen batería: se le pone un ritmo básico (bombo, caja y charles).
-            pulsos = int(round(c.largo))
-            for b in range(pulsos):
-                n.append([ms(b), 0 if b % 2 == 0 else 1])
-                n.append([ms(b + 0.5), 2])
     return {"p1": p1, "p2": p2, "w": w, "n": n}, total
 
 

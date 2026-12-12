@@ -14,11 +14,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "juego_src" / "caravan"
+COMPETENCIAS = ROOT / "content" / "competencias" / "competencias.json"
 
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "motor.js")
 
 
 def huella(texto: str) -> str:
@@ -41,8 +42,19 @@ def build_juego(docs: Path, write_text) -> Path:
         texto = tema.read_text(encoding="utf-8")
         musica.update(tema.name.encode() + texto.encode("utf-8"))
         write_text(dst / "musica" / tema.name, texto)
+    # Mapa de España para el viaje (lo genera AIRAM: manage.py mapas_carreteras).
+    mundo = hashlib.sha256()
+    for tramo in sorted((SRC / "mundo").glob("*.json")):
+        texto = tramo.read_text(encoding="utf-8")
+        mundo.update(tramo.name.encode() + texto.encode("utf-8"))
+        write_text(dst / "mundo" / tramo.name, texto)
+    # Competencias (las exporta AIRAM: manage.py competencias exportar): el mismo JSON que publica
+    # /tecnologia/competencias/, para que el juego no dependa de otra ruta del sitio.
+    competencias = (COMPETENCIAS).read_text(encoding="utf-8")
+    write_text(dst / "competencias" / "competencias.json", competencias)
     html = (SRC / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
-    html = html.replace("__MUSICA_V__", musica.hexdigest()[:10])
+    html = html.replace("__MUSICA_V__", musica.hexdigest()[:10]).replace("__MUNDO_V__", mundo.hexdigest()[:10])
+    html = html.replace("__COMPETENCIAS_V__", hashlib.sha256(competencias.encode("utf-8")).hexdigest()[:10])
     for nombre, v in versiones.items():
         html = html.replace(f'"{nombre}"', f'"{nombre}?v={v}"')
     return write_text(dst / "index.html", html)

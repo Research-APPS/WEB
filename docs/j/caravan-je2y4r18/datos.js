@@ -13,12 +13,21 @@ window.CARAVAN = {
     "O": "fuente", "W": "pared", "_": "suelo", "P": "escritorio", "E": "salida", "K": "mostrador", "M": "mesa",
     "N": "tablón", "z": "zona roja", "C": "cajas", "r": "charco de residuos", "V": "máquina de café",
     "Y": "puerta del laboratorio", "B": "barrotes", "J": "puerta de la celda", "c": "catre", "t": "taburete",
-    "l": "ladrillo suelto", "Q": "chimenea", "G": "depósito", "k": "valla",
+    "l": "ladrillo suelto", "Q": "chimenea", "G": "depósito", "k": "valla", "v": "tele", "h": "sofá",
+    // mapa abierto de España (viaje.js): una casilla = mundo.metrosPorCasilla
+    "o": "campo", "a": "autovía", "n": "nacional", "u": "calle", "H": "manzana de casas", "w": "río grande",
+    "y": "río que se vadea", "I": "recinto de la IMT", "Z": "sucursal de InventRolla",
+    // campamentos de WTF en la Red Natura 2000 (viaje.js → mapaWTF)
+    "e": "sendero", "f": "hojarasca", "j": "tienda de campaña", "q": "cantera", "p": "panel de WTF",
+    "i": "árbol con cinta de inventario", "s": "observatorio de aves", "d": "pasarela del arroyo",
+    "U": "hospital de fauna de WTF", "x": "contenedores de reciclaje", "b": "recepción de WTF", "1": "taller de WTF",
+    // naves de InventRolla en el mapa abierto
+    "g": "grupo electrógeno",
   },
-  pasable: ".Fm-=|+A_z",         // a pie
+  pasable: ".Fm-=|+A_zef",       // a pie
   // Lo que tapa la vista de los vigilantes (los barrotes, los charcos y las mesas bajas no).
-  opaco: "WC#LRDYQGTVPNlkt",
-  // Huella de carbono: a partir de este valor viene la policía ambiental.
+  opaco: "WC#LRDYQGTVPNlktvgsUb1",
+  // Huella de carbono: a partir de este valor viene el INABA (en carretera, drones y patrullas; en ciudad, un coche).
   limiteHuella: 100,
   // Música (temas de Radio Micelio en musica/<id>.json, generados con juego_musica.py). Manda lo más concreto:
   // pelea > escena > furgo/bici > mapa > interior.
@@ -26,13 +35,53 @@ window.CARAVAN = {
     mapas: { barrio: "magnosfiera", centro: "magnosfiera", inventrolla: "magnosfiera", nave: "kale", carcel: "jhonny" },
     interior: "kale",
     furgo: "vaquero",
+    // La radio de la furgo (botón 📻, tecla R o L1/R1 del mando): solo temas de Radio Micelio.
+    radio: [
+      { id: "vaquero", nombre: "El Vaquero Atómico" },
+      { id: "magnosfiera", nombre: "Magnosfiera Local" },
+      { id: "mdma", nombre: "MDMA" },
+      { id: "jhonny", nombre: "Jhonny Eres un Mierdas" },
+      { id: "kale", nombre: "Kale Barroko" },
+    ],
     bici: "vaquero",
     pelea: "mdma",
     escenas: { guardia: "jhonny" },
   },
 
   // En furgo: por dónde se puede ir y a qué fracción de la velocidad máxima.
-  furgo: { ".": 0.45, "F": 0.45, "m": 0.45, "-": 0.6, "=": 1, "|": 1, "+": 1, "A": 0.7 },
+  furgo: { ".": 0.45, "F": 0.45, "m": 0.45, "-": 0.6, "=": 1, "|": 1, "+": 1, "A": 0.7,
+    "a": 1.15, "n": 1, "u": 0.75, "o": 0.42, "y": 0.28 },
+
+  // Viaje por España: mapa abierto hecho con datos reales (AIRAM: manage.py mapas_carreteras → mundo/a5.json).
+  // Abierto como un GTA, con recintos donde no se entra. Ciudad Cúpula está en Japón: no sale en este mapa y solo se
+  // llegará con el teletransporte, que aún no se ha descubierto.
+  mundo: {
+    id: "espana", archivo: "mundo/a5.json", nombre: "Carretera · Badajoz – Madrid",
+    metrosPorCasilla: 500,          // ~1 minuto y medio de Badajoz a Madrid a toda velocidad
+    rioGrande: 150000,              // ríos de más de 150 km en el mapa (Tajo, Guadiana): solo se cruzan por los puentes
+    huella: 0.5,                    // la huella por píxel recorrido, a la mitad que en ciudad (si no, no llegas)
+    casa: "Badajoz",
+    borde: "Hasta aquí llega el mapa de prueba. España entera, en la siguiente fase.",
+    aPie: "¿A pie hasta Madrid? Vuelve a por la furgo.",
+    pasable: "oanuy",               // a pie por el mapa abierto: campo, autovía, nacional, calles y vados (en bici, también ríos)
+    // Ciudades con mapa propio: cuatro accesos (norte, sur, este, oeste), cada uno con su glorieta y su desvío en el
+    // mapa grande. Entrar por un lado te deja en esa entrada del mapa de la ciudad (furgo: dónde y hacia dónde).
+    entradas: [{ pueblo: "Badajoz", hacia: "Mérida", accesos: {
+      norte: { a: "barrio", furgo: { x: 264, y: 20, ang: 1.5708 } },
+      sur: { a: "centro", furgo: { x: 352, y: 588, ang: -1.5708 } },
+      este: { a: "centro", furgo: { x: 620, y: 248, ang: 3.1416 } },
+      oeste: { a: "centro", furgo: { x: 20, y: 248, ang: 0 } },
+    } }],
+    restringidos: [
+      { id: "imt", tipo: "imt", sitio: "torres-kio", radio: 900,
+        texto: "IMT · Plaza de Castilla, frente a las Torres KIO. Acceso restringido: aquí no se entra… todavía." },
+      // Sucursales de InventRolla: provisionales, a la espera de dónde las quiera el guion.
+      { id: "ir-merida", pueblo: "Mérida", radio: 650, texto: "InventRolla · Sucursal de Mérida." },
+      { id: "ir-navalmoral", pueblo: "Navalmoral de la Mata", radio: 650, texto: "InventRolla · Sucursal de Navalmoral." },
+      { id: "ir-talavera", pueblo: "Talavera de la Reina", radio: 650, texto: "InventRolla · Sucursal de Talavera." },
+      { id: "ir-getafe", pueblo: "Getafe", radio: 650, texto: "InventRolla · Sucursal de Getafe." },
+    ],
+  },
   // Conducir por la hierba la mata (y sube la huella de carbono).
   hierbaViva: ".F",
 
@@ -57,6 +106,54 @@ window.CARAVAN = {
     "V": "Una máquina de café.",
     "Y": "La puerta del laboratorio.",
     "z": "Suelo rojo. Zona restringida.",
+    "v": "La tele. En esta casa no se apaga nunca.",
+    "h": "Un sofá con la forma exacta de alguien.",
+    "j": "Una tienda de campaña de WTF. Cerrada con una pinza de tender.",
+    "q": "La cantera. Polvo, piedra y silencio de domingo.",
+    "p": "El panel de WTF.",
+  },
+
+  // Logos en pixel art (una letra por píxel, «.» = transparente). WTF: diseño propio para el juego
+  // (diseno/wtf_pixel.py genera estas filas y el PNG de RESOURCES/wtf_pixel.png).
+  logos: {
+    wtf: {
+      paleta: { K: "#16121c", W: "#f4efe2", w: "#cfc6b4", B: "#2a2530", b: "#4a4352", G: "#4caf3a", g: "#2e7d32",
+        P: "#ff7aa2", p: "#c94f78", Y: "#9ccc4a", R: "#9a6431", r: "#5d3a1a", C: "#f6ead0" },
+      filas: [
+        "...........KK.KYYK...KKK........",
+        "....KKKKK.KYYKYYK...KBBBK.......",
+        "...KBBBBBK.KgYYK...KBBBBBK......",
+        "..KBBBBBBBKKKYKKKKKBBBBBBBK.....",
+        "..KBBBBBBBKWWgWWWWKBBBBBBBK.....",
+        "..KBBBBBBWWWWWWWWWWWBBBBBBK.....",
+        "..KBBBBWWWWWWWWWWWWWWWBBBK......",
+        "...KBBBWWWWWWWWWWWWWWWBBK.......",
+        "....KKWWWWWWWWWWWWWWWWWK.KKKK...",
+        "....KWWWWWWWWWWWWWWWWWWWKKBBK...",
+        "....KWWWBBBBWWWWWBBBBWWWKKBBK...",
+        "....KWWBBWWBBWWWBBWBBBWWKKBBK...",
+        "....KWWBBBBBBWWWBBWWWBWWKKBBK...",
+        "....KWWWWBBWWWWWWWBBWWWWKKBBK...",
+        "....KWWWWWWWWWKKWWWWWWWKKKBBKKK.",
+        "....KWWWWWWKWWKKWWKWWWWKKBBBBKK.",
+        ".....KWWWWWWKKWWKKWWWWWKbbBBbbK.",
+        "......KWWWWWWPpPPWWWWWKKBBBBBBK.",
+        "......KWWWWWWWpPWWWWWWKKBBBBBBK.",
+        "......KKKwwwwwwwwwwwKKKKBBBBBBK.",
+        ".....KgggggggggggggggggKBBBBBBK.",
+        "......KKGGGGGGGGGGGGGGGKBBBBBBK.",
+        ".....KBBBGGGGGGWWGGGGGGKKKKKKKK.",
+        "....KBBBBBBGGGGYWGGGGBBBBBBK....",
+        ".KKKBBBBBBBBGGGGGGGGBBBBBBBBKKK.",
+        "KrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrK",
+        "KrRRRRRRCRRRCRCCCCCRCCCCRRRRRRrK",
+        "KrRRRRRRCRRRCRRRCRRRCRRRRRRRRRrK",
+        "KrRRRRRRCRCRCRRRCRRRCCCRRRRRRRrK",
+        "KrRRRRRRCCRCCRRRCRRRCRRRRRRRRRrK",
+        "KrRRRRRRCRRRCRRRCRRRCRRRRRRRRRrK",
+        "KrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrK",
+      ],
+    },
   },
 
   // Objetivo en pantalla: el primero que se cumple.
@@ -81,7 +178,17 @@ window.CARAVAN = {
     { texto: "Próxima fase: la Industria Musitóxica" },
   ],
 
-  policia: { nombre: "Policía ambiental", aspecto: { pelo: "#222", piel: "#e9b58c", camisa: "#2a5b3c", pantalon: "#1f3a28", gorra: "#2a5b3c" } },
+  // Los agentes del INABA: arlequines locos con un chip de la IMT en el cuello.
+  // Cada agente tiene su paleta fija (rombos y gorro) y es siempre el mismo en toda la partida: las patrullas los
+  // asignan por turno (motor.js → agenteINABA) y el número se guarda.
+  agentesINABA: [
+    { nombre: "Arlequín Pepín", rombos: ["#7b3fbf", "#ffcc00"] },
+    { nombre: "Arlequina Colombina", rombos: ["#d8312a", "#1d1b24"] },
+    { nombre: "Arlequín Tartaglia", rombos: ["#2f8fd8", "#f4efe6"] },
+    { nombre: "Arlequín Brighella", rombos: ["#2a9d5c", "#ffcc00"] },
+    { nombre: "Arlequina Zanni", rombos: ["#f08a24", "#7b3fbf"] },
+  ],
+  policia: { nombre: "Arlequín del INABA", aspecto: { pelo: "#1d1b24", piel: "#f4efe6", camisa: "#7b3fbf", arlequin: ["#7b3fbf", "#ffcc00"], pantalon: "#1d1b24", chip: true, bufon: ["#7b3fbf", "#ffcc00"] } },
   prota: { pelo: "#4fd04a", punta: true, piel: "#f1c79a", camisa: "arcoiris", pantalon: "#2f3f8a" },
 
   inicio: { mapa: "barrio", x: 26, y: 7, dir: "abajo" },
@@ -96,15 +203,15 @@ window.CARAVAN = {
       conejos: 16,
       tinte: "rgba(190,150,60,0.13)",   // el aire contaminado del pitch
       filas: [
-        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-        "T..................................T",
-        "T.RRRRRR....F.......#############..T",
-        "T.RRRRRR............#############..T",
-        "T.RRRRRR............#############..T",
-        "T.RRDRRR............#############..T",
-        "T...-...............######D######..T",
-        "T...-...................S.-........T",
-        "T----------------------------------T",
+        "TTTTTTTTTTTTTTT|||TTTTTTTTTTTTTTTTTT",
+        "T.............-|||-S...............T",
+        "T.RRRRRR....F.-|||-.#############..T",
+        "T.RRRRRR......-|||-.#############..T",
+        "T.RRRRRR......-|||-.#############..T",
+        "T.RRDRRR......-|||-.#############..T",
+        "T...-.........-|||-.######D######..T",
+        "T...-.........-|||-.....S.-........T",
+        "T--------------|||-----------------T",
         "X==============+++=================X",
         "X==============+++=================X",
         "X==============+++=================X",
@@ -133,6 +240,7 @@ window.CARAVAN = {
       salidas: [
         { lado: "abajo", desde: 15, hasta: 17, a: "centro" },
         { lado: "derecha", desde: 9, hasta: 11, a: "inventrolla" },
+        { lado: "arriba", desde: 15, hasta: 17, a: "espana", lugar: "acceso:Badajoz:norte" },   // acceso norte
       ],
       cambios: [   // con el contrato se levanta la barrera de InventRolla
         { si: "contrato", x: 35, y: 9, ch: "=" }, { si: "contrato", x: 35, y: 10, ch: "=" }, { si: "contrato", x: 35, y: 11, ch: "=" },
@@ -141,6 +249,7 @@ window.CARAVAN = {
         { x: 24, y: 7, texto: "DIPUTACIÓN DE BADAJOZ\nServicio de Informática.\nHorario: hasta que se cuelgue el servidor." },
         { x: 29, y: 19, texto: "Kiosco. Una radio vieja suena muy bajito.\nLa aguja marca el 27… un dial que no existe." },
         { x: 13, y: 13, texto: "↓ Badajoz · Centro\nCruza el puente." },
+        { x: 19, y: 1, texto: "↑ SALIDA NORTE\nA la glorieta de Badajoz Norte y a la carretera." },
         { x: 1, y: 13, texto: "← Ciudad Cúpula\nCERRADO: aire no apto sin protección." },
         { x: 34, y: 13, texto: "InventRolla →\nSolo personal con contrato." },
         { x: 4, y: 5, texto: "Casa del tío Pedro.\nEstá cerrada: él está ahí fuera." },
@@ -198,40 +307,60 @@ window.CARAVAN = {
         "T......-.S....-|||-.....-.S.....S.-....T",
         "T......-......-|||-.....-.........-....T",
         "T......-......-|||-.....-.........-....T",
-        "T......-......-|||-.....-.........-....T",
+        "TS.....-......-|||-.....-.........-...ST",
         "T--------------|||---------------------T",
-        "T==============+++=====================T",
-        "T==============+++=====================T",
-        "T==============+++=====================T",
-        "T--------------|||---------------------T",
-        "T.............-|||-...........-........T",
-        "T..T..T..T..S.-|||-...........-........T",
-        "T.............-|||-.....######D######..T",
-        "T...F.........-|||-.....#############..T",
-        "T.....T..F.AAAAAAAAAAA..#############..T",
-        "T.T........AAAAAAAAAAA..#############..T",
-        "T......F...AAAAAAAAAAA..#############..T",
-        "T.........FAAAAAAAAAAA..#############..T",
-        "T...T...................#############..T",
-        "T.......T...............#############..T",
-        "T..F.......T...........................T",
-        "T.T..F.................................T",
-        "T......................................T",
-        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "===============+++======================",
+        "===============+++======================",
+        "===============+++======================",
+        "T--------------|||---||----------------T",
+        "T.............-|||-..||.......-........T",
+        "T..T..T..T..S.-|||-..||.......-........T",
+        "T.............-|||-..||.######D######..T",
+        "T...F.........-|||-..||.#############..T",
+        "T.....T..F.AAAAAAAAAA||.#############..T",
+        "T.T........AAAAAAAAAA||.#############..T",
+        "T......F...AAAAAAAAAA||.#############..T",
+        "T.........FAAAAAAAAAA||.#############..T",
+        "T...T................||.#############..T",
+        "T.......T............||.#############..T",
+        "T..F.......T.........||................T",
+        "T.T..F...............||................T",
+        "T....................||................T",
+        "T....................||................T",
+        "T.LLLLL..#####..LLLLL||#####..LLLLL..S.T",
+        "T.LLLLL..#####..LLLLL||#####..LLLLL....T",
+        "T.LLDLL..##D##..LLDLL||##D##..LLDLL....T",
+        "T--------------------||----------------T",
+        "T....................||S...............T",
+        "TTTTTTTTTTTTTTTTTTTTT||TTTTTTTTTTTTTTTTT",
       ],
       puertas: [
         { x: 7, y: 8, a: "oficina", ax: 5, ay: 7, dir: "arriba" },
         { x: 24, y: 8, a: "bar", ax: 5, ay: 7, dir: "arriba" },
+        // Calle de las casas: tele de la IMT a todas horas y gente que no llega a fin de mes.
+        { x: 4, y: 34, a: "casa_maite", ax: 5, ay: 5, dir: "arriba" },
+        { x: 11, y: 34, a: "casa_ruben", ax: 5, ay: 5, dir: "arriba" },
+        { x: 18, y: 34, a: "casa_quique", ax: 5, ay: 5, dir: "arriba" },
+        { x: 25, y: 34, a: "casa_tomas", ax: 5, ay: 5, dir: "arriba" },
+        { x: 32, y: 34, texto: "SE ALQUILA · 30 m² · 1.400 €/mes · Sin ventanas.\n«Ideal para jóvenes con ganas de emprender.»" },
       ],
       salidas: [
         { lado: "arriba", desde: 15, hasta: 17, a: "barrio" },
+        // los accesos de Badajoz al mapa grande (viaje.js: glorieta y desvío en cada punto cardinal)
+        { lado: "derecha", desde: 14, hasta: 16, a: "espana", lugar: "acceso:Badajoz:este" },
+        { lado: "izquierda", desde: 14, hasta: 16, a: "espana", lugar: "acceso:Badajoz:oeste" },
+        { lado: "abajo", desde: 21, hasta: 22, a: "espana", lugar: "acceso:Badajoz:sur" },
       ],
       carteles: [
         { x: 9, y: 9, texto: "OFICINA DE EMPLEO\nHoy: InventRolla busca operario/a de mantenimiento." },
+        { x: 1, y: 12, texto: "← SALIDA OESTE\nA la glorieta de Badajoz Oeste y a la carretera." },
+        { x: 38, y: 12, texto: "SALIDA ESTE →\nA la glorieta de Badajoz Este: A-5 hacia Mérida y Madrid." },
+        { x: 23, y: 36, texto: "↓ SALIDA SUR\nA la glorieta de Badajoz Sur y a la carretera." },
         { x: 26, y: 9, texto: "BAR EL ENCHUFE\nDesayunos desde las 5:30. Café con leche y tostada: lo de siempre." },
         { x: 32, y: 9, texto: "ACADEMIA DE OFICIOS\nCursos de prevención de riesgos laborales." },
+        { x: 37, y: 32, texto: "CONCESIONARIO VOLTIO · ¡Pásate al eléctrico!\nUtilitario: 42.000 €. Financiación a 27 años.\n(Letra pequeña: la batería se paga aparte.)" },
         { x: 34, y: 8, texto: "La puerta está cerrada. Una nota: «La profe está fuera»." },
-        { x: 30, y: 20, texto: "COMISARÍA DE LA POLICÍA AMBIENTAL\n«Su huella, nuestra preocupación.»" },
+        { x: 30, y: 20, texto: "COMISARÍA DEL INABA\n«Su huella, nuestra preocupación.»\n\nEn la puerta, un arlequín pintado en la pared te guiña un ojo." },
         { x: 12, y: 19, texto: "PARQUE\nProhibido aparcar en el césped. (Alguien lo ha hecho igual.)" },
       ],
       objetos: [
@@ -275,6 +404,24 @@ window.CARAVAN = {
           id: "skater", nombre: "Chaval", x: 13, y: 26, dir: "derecha", vaga: 3,
           aspecto: { pelo: "#c0392b", piel: "#c98e62", camisa: "#f3c53b", pantalon: "#2e2e36", gorra: "#2d5bd3" },
           dialogos: [{ lineas: ["¿Esa furgo arcoíris es tuya? Qué antigua. Me encanta."] }],
+        },
+        {
+          id: "vecina-coche", nombre: "Vecina", x: 36, y: 33, dir: "arriba",
+          aspecto: { pelo: "#5a3a1c", largo: true, piel: "#e9b58c", camisa: "#3fa9a0", pantalon: "#2e2e36" },
+          dialogos: [{ lineas: [
+            "En la tele dicen que la contaminación es culpa nuestra, por ir en coche viejo.",
+            "Ya me gustaría un eléctrico. Cuarenta y dos mil euros. Gano mil cien.",
+            "Y la ayuda del Gobierno llega… cuando ya te has comprado el coche. Si te lo puedes comprar.",
+          ] }],
+        },
+        {
+          id: "chaval-piso", nombre: "Chaval", x: 21, y: 31, dir: "abajo", vaga: 2,
+          aspecto: { pelo: "#222", piel: "#c98e62", camisa: "#e05a7a", pantalon: "#2f3f8a", gorra: "#2fb6e6" },
+          dialogos: [{ lineas: [
+            "He visto un piso de 30 metros sin ventanas por 1.400 al mes. Ahí al lado.",
+            "Mi sueldo entero. Y piden seis meses de fianza y un aval de mis padres. Que viven de alquiler.",
+            "Mientras, la IMT anuncia en la tele sus «Viviendas Premium» con altavoz en cada cuarto.",
+          ] }],
         },
       ],
     },
@@ -378,6 +525,8 @@ window.CARAVAN = {
         { id: "tornillo-2", x: 12, y: 18, sprite: "tornillo", lanzable: 1, texto: "Otro tornillo. A la mochila." },
         { id: "tornillo-3", x: 30, y: 19, sprite: "tornillo", lanzable: 1, texto: "Una tuerca. Hace un ruido estupendo al caer." },
         { id: "tornillo-4", x: 20, y: 2, sprite: "tornillo", lanzable: 1, texto: "Un tornillo olvidado. A la mochila." },
+        { id: "lidar", x: 22, y: 1, sprite: "lidar", hace: "modulo_lidar",
+          texto: "Un AGV desguazado: el robot que llevaba palés solo por el almacén.\nSu LiDAR aún gira. Mide distancias con pulsos láser: ve lo que se acerca antes de que llegue.\nTe lo llevas para la furgo." },
         { id: "modulo", x: 28, y: 3, sprite: "modulo", hace: "modulo_h2",
           texto: "El módulo de hidrógeno: una pila de combustible y un depósito.\nPesa, pero cabe en la mochila. Ahora todos sospecharán de ti." },
       ],
@@ -416,6 +565,130 @@ window.CARAVAN = {
       ],
     },
 
+    casa_maite: {
+      nombre: "Badajoz · Casa de Maite",
+      filas: [
+        "WWWWWWWWWWWW",
+        "W_v______c_W",
+        "W__________W",
+        "W_hh____MM_W",
+        "W__________W",
+        "W__________W",
+        "WWWWWEWWWWWW",
+      ],
+      puertas: [{ x: 5, y: 6, a: "centro", ax: 4, ay: 35, dir: "abajo" }],
+      carteles: [
+        { x: 2, y: 1, texto: "CANAL IMT · NOTICIAS 27 HORAS\n«Musitoxic bate su récord: 27.000 millones de escuchas este mes. La Torre de la IMT, orgullo de Badajoz, ya suena en 140 países.»\n«En otro orden de cosas: el aire de la ciudad empeora. Los expertos lo tienen claro: es culpa de los ciudadanos que no cambian de coche.»" },
+      ],
+      npcs: [{
+        id: "maite", nombre: "Maite", x: 4, y: 4, dir: "arriba",
+        aspecto: { pelo: "#8a4a2a", largo: true, piel: "#f1c79a", camisa: "#4cb84a", pantalon: "#2e2e36" },
+        dialogos: [{ lineas: [
+          "Shhh, que están dando lo de la IMT. Otro récord mundial. Qué orgullo, ¿no?",
+          "Luego dicen que la contaminación es culpa nuestra. ¡Pero si yo voy andando a todas partes!",
+          "Bueno, a todas no. Al trabajo voy en el coche de 2004. Es el que hay.",
+        ] }],
+      }],
+    },
+
+    casa_ruben: {
+      nombre: "Badajoz · Casa de los padres de Rubén",
+      filas: [
+        "WWWWWWWWWWWW",
+        "W_v____c_c_W",
+        "W__________W",
+        "W_hh_______W",
+        "W______MM__W",
+        "W__________W",
+        "WWWWWEWWWWWW",
+      ],
+      puertas: [{ x: 5, y: 6, a: "centro", ax: 11, ay: 35, dir: "abajo" }],
+      carteles: [
+        { x: 2, y: 1, texto: "ANUNCIO · VIVIENDAS IMT PREMIUM\n«Desde solo 900.000 €. Altavoz en cada habitación. Música de la IMT las 24 horas, gratis para siempre (no se puede apagar).»\n«Viviendas IMT: porque tu casa también es nuestra.»" },
+      ],
+      npcs: [{
+        id: "ruben", nombre: "Rubén", x: 8, y: 2, dir: "abajo",
+        aspecto: { pelo: "#2a1a10", piel: "#e9b58c", camisa: "#a43cc0", pantalon: "#2f3f8a", punta: true },
+        dialogos: [{ lineas: [
+          "Treinta y cuatro años y en mi cuarto de cuando era crío. Con los pósters y todo.",
+          "Trabajo, ¿eh? A jornada completa. Pero el alquiler más barato del barrio es mi sueldo entero.",
+          "Mi novia vive con sus padres en Mérida. Nos vemos los domingos, en la estación de autobuses. Muy romántico.",
+        ] }],
+      }],
+    },
+
+    casa_quique: {
+      nombre: "Badajoz · Casa de Quique",
+      tinte: "rgba(40,80,140,0.18)",
+      filas: [
+        "WWWWWWWWWWWW",
+        "WPP_P__P_c_W",
+        "W__________W",
+        "W_P_____CP_W",
+        "W__________W",
+        "W__________W",
+        "WWWWWEWWWWWW",
+      ],
+      puertas: [{ x: 5, y: 6, a: "centro", ax: 18, ay: 35, dir: "abajo" }],
+      carteles: [
+        { x: 1, y: 1, texto: "En la pantalla, ecuaciones y ondas: |ψ⟩ = α|0⟩ + β|1⟩.\nAlguien ha escrito encima con rotulador: «ELLOS ESCUCHAN»." },
+        { x: 2, y: 1, texto: "Un mapa de Extremadura lleno de chinchetas. Todas las líneas rojas acaban en la sierra.\nUna chincheta dorada: «SierraLAB»." },
+        { x: 4, y: 1, texto: "Un osciloscopio. La onda verde dibuja algo que parece una oreja." },
+        { x: 7, y: 1, texto: "Un portátil abierto con una lista: «Sensores IMT detectados: farolas (412), altavoces (2.027), tostadoras (3)»." },
+        { x: 2, y: 3, texto: "Un ordenador envuelto en papel de aluminio. «Jaula de Faraday casera», dice una pegatina." },
+        { x: 9, y: 3, texto: "Un rúter con las antenas dobladas hacia la pared. «Para que no me oigan pensar.»" },
+      ],
+      npcs: [{
+        id: "quique", nombre: "Quique, exinformático", x: 5, y: 2, dir: "abajo",
+        aspecto: { pelo: "#c8c8d0", piel: "#f1c79a", camisa: "#6c6f78", pantalon: "#2e2e36", gorra: "#c8c8d0" },
+        dialogos: [
+          { si: "vaquero_atomico", lineas: [
+            "¿El Vaquero Atómico? ¿Has oído su transmisión? ¡Te lo dije! ¡Te dije que la sierra!",
+            "SierraLAB existe. Allí no llega ni un sensor. Allí se puede pensar en voz alta.",
+            "Si vas, no lleves el móvil. Ni tostadora. Sobre todo tostadora.",
+          ] },
+          { si: "visto-quique", lineas: [
+            "¿Otra vez tú? Habla bajo. Los sensores tienen un retardo de 27 milisegundos: si susurras, no les da tiempo.",
+            "SierraLAB. Apúntatelo. Pero en papel.",
+          ] },
+          { hace: "visto-quique", lineas: [
+            "¡Cierra la puerta! Rápido. ¿Te ha seguido alguna farola?",
+            "Fui informático de la Diputación veinte años. Hasta que miré dentro de un altavoz de la IMT.",
+            "No es un altavoz. Es un micrófono que canta. Hay sensores por toda la ciudad: farolas, papeleras, el parque… Nos escuchan a todos.",
+            "Y lo cuántico, chaval. Un cúbit está a la vez en 0 y en 1 hasta que alguien lo mira. Pues nosotros igual: libres hasta que nos escuchan.",
+            "Hay un sitio donde no llegan. En la sierra. Lo llaman SierraLAB.",
+            "No te digo más, que la tostadora está encendida.",
+          ] },
+        ],
+      }],
+    },
+
+    casa_tomas: {
+      nombre: "Badajoz · Casa del abuelo Tomás",
+      filas: [
+        "WWWWWWWWWWWW",
+        "W__v_____c_W",
+        "W__________W",
+        "W__hh___MM_W",
+        "W__________W",
+        "W__________W",
+        "WWWWWEWWWWWW",
+      ],
+      puertas: [{ x: 5, y: 6, a: "centro", ax: 25, ay: 35, dir: "abajo" }],
+      carteles: [
+        { x: 3, y: 1, texto: "CANAL IMT · EL TIEMPO\n«Mañana, calima con partículas de InventRolla. Recuerden: si el aire está sucio, revisen su huella de carbono. Los agentes del INABA les ayudarán.»\n«Los conciertos de la IMT quedan exentos de medir su huella, por su interés cultural.»" },
+      ],
+      npcs: [{
+        id: "tomas", nombre: "Abuelo Tomás", x: 3, y: 4, dir: "arriba",
+        aspecto: { pelo: "#e8e8e8", piel: "#e9b58c", camisa: "#8a6a3a", pantalon: "#4a3a3a", gorra: "#2e2e36" },
+        dialogos: [{ lineas: [
+          "Cincuenta años de minero y ahora resulta que el que contamina soy yo, por la estufa de butano.",
+          "Me mandan cartas: «cambie su caldera por una bomba de calor». ¿Con qué? ¿Con la pensión?",
+          "Y en la tele, la IMT con sus fuegos artificiales. Eso no cuenta, dicen. Es cultura.",
+        ] }],
+      }],
+    },
+
     carcel: {
       nombre: "Comisaría · Celda",
       filas: [
@@ -441,8 +714,9 @@ window.CARAVAN = {
       ],
       npcs: [
         {
-          id: "rufo", nombre: "Guardia Rufo", x: 6, y: 3, dir: "izquierda", escena: "guardia",
-          aspecto: { pelo: "#222", piel: "#e9b58c", camisa: "#2a5b3c", pantalon: "#1f3a28", gorra: "#2a5b3c" },
+          id: "rufo", nombre: "Rufo, arlequín del INABA", x: 6, y: 3, dir: "izquierda", escena: "guardia",
+          // también es del INABA: arlequín con el chip de la IMT en el cuello
+          aspecto: { pelo: "#222", piel: "#f4efe6", camisa: "#7b3fbf", arlequin: ["#7b3fbf", "#ffcc00"], pantalon: "#1d1b24", chip: true, bufon: ["#7b3fbf", "#ffcc00"] },
           dialogos: [{ lineas: ["…"] }],
         },
       ],
@@ -669,8 +943,9 @@ window.CARAVAN = {
 
     guardia: {
       fondo: "celda",
-      personaje: { nombre: "Guardia Rufo", x: 168, y: 52,
-        aspecto: { pelo: "#222", piel: "#e9b58c", camisa: "#2a5b3c", pantalon: "#1f3a28", gorra: "#2a5b3c" } },
+      personaje: { nombre: "Rufo, arlequín del INABA", x: 168, y: 52,
+        // del INABA, como el de la celda: arlequín con el chip de la IMT (los mismos colores que su sprite)
+        aspecto: { pelo: "#222", piel: "#f4efe6", camisa: "#7b3fbf", arlequin: ["#7b3fbf", "#ffcc00"], pantalon: "#1d1b24", chip: true, bufon: ["#7b3fbf", "#ffcc00"] } },
       alEntrar: [{ si: "!visto-rufo", hace: "visto-rufo", lineas: ["—¿Qué quieres? Aquí se viene a reflexionar sobre la huella de carbono."] }],
       inicial: ["hola", "ajedrez", "foto", "pagos", "tirachinas"],
       temas: {
@@ -711,6 +986,30 @@ window.CARAVAN = {
                asientos: "¿Viajar sentado encima de un depósito a 700 bar? Mejor no." } },
     ],
     final: "Furgo con hidrógeno: menos humo y casi nada de huella. ¡A la carretera!",
+    titulo: "DESPIECE · FURGO H₂", modulo: "modulo_h2", da: "hidrogeno",
+    aviso: "Tienes el módulo de hidrógeno. Hora de abrir la furgo y montarlo en su sitio.",
+    // Otros kits que se montan con el mismo despiece (en orden: si llevas dos, primero el primero).
+    kits: {
+      lidar: {
+        titulo: "DESPIECE · LiDAR", modulo: "modulo_lidar", da: "lidar",
+        aviso: "Llevas el LiDAR del AGV. Vamos a montarlo en la furgo.",
+        piezas: [
+          { id: "cabezal", nombre: "Cabezal LiDAR (láser y receptor)", correcta: "techo",
+            bien: "Arriba, con la vista despejada alrededor. El cabezal lanza pulsos de luz láser y mide cuánto tardan en volver: así sabe a qué distancia está cada cosa.",
+            mal: { motor: "Bajo el capó no ve nada: el láser necesita ver lo que tiene alrededor.",
+                   asientos: "Dentro de la furgo solo vería los asientos. Tiene que estar fuera y alto.",
+                   maletero: "Desde ahí solo vería lo que viene por detrás.",
+                   suelo: "Pegado al suelo, el barro y el asfalto le taparían la vista." } },
+          { id: "procesador", nombre: "Unidad de proceso (nube de puntos)", correcta: "asientos",
+            bien: "Bien: dentro, protegida y cerca de ti. Junta miles de distancias por segundo en una nube de puntos y calcula qué se mueve y hacia dónde.",
+            mal: { techo: "La electrónica, a la intemperie no. Arriba va el cabezal; esto va dentro.",
+                   motor: "Demasiado calor y vibración para un ordenador.",
+                   maletero: "Podría ir, pero mejor cerca del conductor, que es quien recibe los avisos.",
+                   suelo: "Bajo el suelo le llegarían el agua y los golpes." } },
+        ],
+        final: "LiDAR montado. Los vehículos que vengan hacia ti se marcarán en rojo y sonará un aviso, más rápido cuanto más cerca.",
+      },
+    },
   },
 
   // ------------------------------------------------------------------ red simulada (terminal)
@@ -718,12 +1017,14 @@ window.CARAVAN = {
   red: {
     "dip-pc07": {
       usuario: "tocarlos",
+      // Máquinas de /etc/hosts que no contestan al ping, y lo que se oye a cambio.
+      silenciosas: { sierralab: "…pero, muy lejos, algo ha devuelto un eco: «te oímos»." },
       fs: {
         "/home/tocarlos/notas.txt": "Cosas pendientes:\n- Reiniciar el servidor viejo (huele a humo).\n- Preguntar qué es eso de imt-torre que sale en /etc/hosts.\n- No decirle nada al jefe.",
         "/home/tocarlos/.bash_history": "ls\ncat notas.txt\nping imt-torre.musitoxic.net\nssh becario@imt-torre.musitoxic.net\nexit\nrm Descargas/foto_postit.txt\nls Descargas",
         "/home/tocarlos/Descargas/foto_postit.txt": "[Foto de un post-it amarillo]\nimt-torre · usuario: becario · clave: molonidad27",
         "/home/tocarlos/Documentos/convenio.txt": "Convenio colectivo del personal de la Diputación.\nArtículo 27: derecho a la desconexión digital.\n(Nadie ha leído el artículo 27.)",
-        "/etc/hosts": "127.0.0.1   localhost\n10.0.0.7    dip-pc07\n10.27.0.1   imt-torre.musitoxic.net   # ¿quién ha puesto esto aquí?",
+        "/etc/hosts": "127.0.0.1   localhost\n10.0.0.7    dip-pc07\n10.27.0.1   imt-torre.musitoxic.net   # ¿quién ha puesto esto aquí?\n0.0.0.0     sierralab   # Quique: NO HACER PING",
         "/var/log/servidor.log": "[03:12] conexión saliente a 10.27.0.1 (imt-torre)\n[03:13] transferidos 27 MB de «molonidad»\n[03:14] el ventilador hace un ruido raro",
       },
     },
@@ -734,20 +1035,56 @@ window.CARAVAN = {
         "/home/becario/tareas.txt": "1. Subir el volumen.\n2. Bajar la calidad.\n3. No hablar con el preso de la celda (tty27).",
         "/home/becario/proveedores.txt": "Energía: InventRolla (hidrógeno, contrato secreto).\nAltavoces: InventRolla.\nSonrisas: InventRolla.",
         "/srv/celda/LEEME": "Acceso restringido. El usuario sismico está conectado desde la celda.\nPara hablarle: write sismico",
+        "/srv/radio/emisiones.txt": "Parrilla de la Torre:\n00:00-24:00 · Éxitos de Musitoxic\n(Frecuencia 27 MHz: SILENCIADA por orden de la dirección.)",
+        "/srv/radio/LEEME": "Aquí no hay nada. Y menos aún escondido.",
+        "/srv/radio/.vaquero_atomico": "\u007fELF\u0002\u0001\u0001 ··· binario ··· ¤§¶ 27MHz ¶§¤ ··· (esto no se lee: se ejecuta)",
       },
       conectados: [["becario", "pts/0", "desde dip-pc07"], ["sismico", "tty27", "celda"]],
-      // write sismico
+      // write sismico: la primera conversación que cumpla `si`
       chat: {
-        sismico: {
-          hace: "sismico,tema:hidrogeno,tema:imt",
-          lineas: [
+        sismico: [
+          { si: "vaquero_atomico", hace: "sismico_vaquero", lineas: [
+            "¿Has ejecutado el programa? ¿Has oído al Vaquero?",
+            "…Está vivo. Llevaba años sin saber de él.",
+            "Si dice SierraLAB, es que es verdad. Él nunca hablaba de más.",
+            "Gracias, {corto}. Ahora sí: sintoniza el 27.",
+            "— sismico ha cerrado la conexión —",
+          ] },
+          { si: "sismico", lineas: [
+            "Sigo aquí. No tengo otro sitio.",
+            "¿Has encontrado el programa del Vaquero Atómico? Está en /srv/radio, en esta misma torre.",
+            "Lo que se esconde empieza por punto: ls -a. Y para ejecutarlo, ./nombre. El tabulador te ayuda.",
+            "— sismico ha cerrado la conexión —",
+          ] },
+          { hace: "sismico,tema:hidrogeno,tema:imt", lineas: [
             "¿Hola? Esta línea no la usa nadie desde que me encerraron aquí.",
             "¿Desde la Diputación de Badajoz? Vale. Escucha rápido, que me vigilan.",
             "La IMT y InventRolla son uña y carne. La Torre funciona con su hidrógeno.",
             "Si entras en InventRolla y te llevas esa tecnología, la Torre se queda sin voz.",
             "Buscan operarios. Consigue un contrato: en el Centro, la Oficina de Empleo.",
+            "Otra cosa. Busco al Vaquero Atómico. Antes de desaparecer escondió un programa en esta torre.",
+            "Está en /srv/radio. Lo que se esconde empieza por punto. Si lo encuentras, ejecútalo con ./",
             "Y sintoniza el 27. Ahí nos oímos.",
             "— sismico ha cerrado la conexión —",
+          ] },
+        ],
+      },
+      // Programas: se ejecutan con ./nombre (o sh nombre). Escriben poco a poco, y pueden sonar y dar flags.
+      programas: {
+        "/srv/radio/.vaquero_atomico": {
+          musica: "vaquero", hace: "vaquero_atomico",
+          lineas: [
+            "        ___",
+            "      _|___|_       TRANSMISIÓN · 27 MHz",
+            "       (o o)        EL VAQUERO ATÓMICO",
+            "   ~~~~~\\_/~~~~~",
+            "",
+            "Sísmico: si lees esto, alguien ha encontrado mi rastro.",
+            "La Torre no solo emite: escucha. Cada altavoz de la IMT es también un micrófono.",
+            "Me he ido donde no llegan sus sensores. A la sierra.",
+            "Busca SierraLAB. Allí guardamos lo que la IMT no puede comprar.",
+            "Cabalgo en frecuencia baja. Cambio y corto.",
+            "— fin de la transmisión —",
           ],
         },
       },

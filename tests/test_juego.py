@@ -24,7 +24,7 @@ def datos():
 
 # Escenas que existen (cada una en su archivo) y flags que da el propio motor, no los datos.
 ESCENAS = {"aventura", "pelea", "ajedrez", "despiece"}
-MOTOR = {"multa", "detenido", "hidrogeno", "tirachinas", "conducido"}
+MOTOR = {"multa", "detenido", "hidrogeno", "tirachinas", "conducido", "lidar"}
 
 
 class JuegoPublicadoTests(unittest.TestCase):
@@ -50,14 +50,16 @@ class JuegoPublicadoTests(unittest.TestCase):
         html = (DOCS / RUTA / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("__MUSICA_V__", html)
         m = datos()["musica"]
-        temas = {m["interior"], m["furgo"], m["bici"], m["pelea"], *m["mapas"].values(), *m["escenas"].values()}
+        temas = {m["interior"], m["furgo"], m["bici"], m["pelea"], *m["mapas"].values(), *m["escenas"].values(),
+                 *(e["id"] for e in m["radio"])}
         for tema in temas:
             ruta = DOCS / RUTA / "musica" / f"{tema}.json"
             self.assertTrue(ruta.exists(), tema)
             j = json.loads(ruta.read_text(encoding="utf-8"))
             self.assertGreater(j["dur"], 10000, tema)
-            for canal in ("p1", "p2", "w", "n"):
+            for canal in ("p1", "p2", "w"):
                 self.assertTrue(j[canal], f"{tema} {canal}")
+            self.assertIn("n", j)       # batería solo si la partitura la trae: no se inventa
         for mid in m["mapas"]:
             self.assertIn(mid, datos()["mapas"])
 
@@ -158,9 +160,17 @@ class JuegoDatosTests(unittest.TestCase):
         bloque = js.split("const HUECOS = {", 1)[1].split("};", 1)[0]
         huecos = set(re.findall(r"^\s+([a-z]+): \{", bloque, re.M))
         self.assertEqual(huecos, {"techo", "motor", "asientos", "maletero", "suelo"})
-        for pieza in self.d["despiece"]["piezas"]:
-            self.assertIn(pieza["correcta"], huecos)
-            self.assertEqual(set(pieza["mal"]) | {pieza["correcta"]}, huecos, pieza["id"])
+        kits = [self.d["despiece"], *self.d["despiece"].get("kits", {}).values()]
+        for kit in kits:
+            for campo in ("modulo", "da", "aviso", "titulo", "final"):
+                self.assertTrue(kit.get(campo), campo)
+            for pieza in kit["piezas"]:
+                self.assertIn(pieza["correcta"], huecos)
+                self.assertEqual(set(pieza["mal"]) | {pieza["correcta"]}, huecos, pieza["id"])
+        # cada módulo se puede conseguir: algún objeto de los mapas lo da
+        dan = {o.get("hace") for m in self.d["mapas"].values() for o in m.get("objetos", [])}
+        for kit in kits:
+            self.assertIn(kit["modulo"], dan)
 
     def test_salidas_casan_en_los_dos_mapas(self):
         opuesto = {"arriba": "abajo", "abajo": "arriba", "izquierda": "derecha", "derecha": "izquierda"}
@@ -174,6 +184,12 @@ class JuegoDatosTests(unittest.TestCase):
                     self.assertIn(cambios.get((x, y), m["filas"][y][x]), self.d["furgo"], f"{mid} {s}")
                 if not s.get("a"):
                     self.assertTrue(s.get("texto"))
+                    continue
+                if s["a"] == self.d["mundo"]["id"]:            # al mapa abierto de España: por un acceso de la ciudad
+                    _, pueblo, lado = s.get("lugar", "").split(":")
+                    ent = [e for e in self.d["mundo"]["entradas"] if e["pueblo"] == pueblo]
+                    self.assertTrue(ent, s)
+                    self.assertEqual(ent[0]["accesos"][lado]["a"], mid, s)   # se vuelve a entrar por el mismo lado
                     continue
                 vuelta = [v for v in self.d["mapas"][s["a"]].get("salidas", []) if v.get("a") == mid]
                 self.assertTrue(vuelta, f"{s['a']} no tiene salida de vuelta a {mid}")
@@ -212,8 +228,11 @@ class JuegoDatosTests(unittest.TestCase):
         for o in self.d["objetivos"]:
             pide(o.get("si"))
         for host in self.d["red"].values():
-            for chat in (host.get("chat") or {}).values():
-                gana(chat)
+            for chats in (host.get("chat") or {}).values():
+                for chat in chats if isinstance(chats, list) else [chats]:
+                    gana(chat); pide(chat.get("si"))
+            for prog in (host.get("programas") or {}).values():
+                gana(prog)
         self.assertLessEqual(pedidos, ganables, pedidos - ganables)
         self.assertLessEqual({"oferta", "curso", "tarjeta", "recomendacion", "contrato", "sismico",
                               "tarea1_hecha", "cafe", "llave_lab", "modulo_h2", "bici", "fuga"}, ganables)
@@ -235,6 +254,23 @@ class JuegoDatosTests(unittest.TestCase):
         out = subprocess.run(["node", "-e", "global.window={};" + prueba], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(out.stdout), [8902, 2039, 2812])
 
+    def test_programas_y_maquinas_silenciosas(self):
+        """Cada programa está en el disco de su máquina, oculto o no, y su música existe."""
+        musica = set((SRC / "musica").glob("*.json"))
+        for host, m in self.d["red"].items():
+            for ruta, prog in (m.get("programas") or {}).items():
+                self.assertIn(ruta, m["fs"], f"{host} {ruta}")
+                self.assertTrue(prog["lineas"])
+                if prog.get("musica"):
+                    self.assertIn(SRC / "musica" / f"{prog['musica']}.json", musica)
+            for nombre in m.get("silenciosas") or {}:
+                self.assertIn(nombre, m["fs"]["/etc/hosts"])
+                self.assertNotIn(nombre, self.d["red"])
+        torre = self.d["red"]["imt-torre.musitoxic.net"]
+        self.assertIn("/srv/radio/.vaquero_atomico", torre["programas"])
+        pista = "\n".join(l for c in torre["chat"]["sismico"] for l in c["lineas"])
+        self.assertIn("/srv/radio", pista)
+
     def test_clave_ssh_se_puede_encontrar(self):
         red = self.d["red"]
         imt = red["imt-torre.musitoxic.net"]
@@ -244,6 +280,489 @@ class JuegoDatosTests(unittest.TestCase):
 
     def test_nombre_por_defecto(self):
         self.assertIn("Tocarlos el Niño Rave", self.d["nombres"])
+
+
+class MundoTests(unittest.TestCase):
+    """El viaje por España: los datos de AIRAM están, se publican y casan con la configuración del juego."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = datos()
+        cls.cfg = cls.d["mundo"]
+        cls.m = json.loads((SRC / cls.cfg["archivo"]).read_text(encoding="utf-8"))
+
+    def test_publicado(self):
+        html = (DOCS / RUTA / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("__MUNDO_V__", html)
+        self.assertTrue((DOCS / RUTA / self.cfg["archivo"]).exists())
+
+    def test_datos(self):
+        self.assertIn("OpenStreetMap", self.m["fuentes"])
+        refs = {c["ref"] for c in self.m["carreteras"]}
+        self.assertIn("A-5", refs)
+        for c in self.m["carreteras"]:
+            self.assertEqual(len(c["p"]) % 2, 0)
+            self.assertIn(c["tipo"], {"autovia", "autopista", "nacional"})
+
+    def test_lugares_existen(self):
+        pueblos = {p["nombre"] for p in self.m["pueblos"]}
+        sitios = {s["id"] for s in self.m["sitios"]}
+        for e in self.cfg["entradas"]:
+            self.assertIn(e["pueblo"], pueblos)
+            self.assertIn(e.get("hacia", e["pueblo"]), pueblos)
+            # cuatro accesos (norte, sur, este, oeste): cada uno deja la furgo dentro del mapa, en un sitio por donde
+            # se conduce y junto al borde de su lado
+            self.assertEqual(set(e["accesos"]), {"norte", "sur", "este", "oeste"})
+            for lado, acc in e["accesos"].items():
+                filas = self.d["mapas"][acc["a"]]["filas"]
+                ancho, alto = len(filas[0]) * 16, len(filas) * 16
+                x, y = acc["furgo"]["x"], acc["furgo"]["y"]
+                self.assertTrue(0 < x < ancho and 0 < y < alto, (lado, acc))
+                self.assertIn(filas[int(y // 16)][int(x // 16)], self.d["furgo"], (lado, acc))
+                borde = {"norte": y, "sur": alto - y, "oeste": x, "este": ancho - x}[lado]
+                self.assertLess(borde, 32, (lado, acc))
+                salida = [s for s in self.d["mapas"][acc["a"]]["salidas"] if s.get("lugar") == f"acceso:{e['pueblo']}:{lado}"]
+                self.assertTrue(salida, f"{acc['a']} no tiene salida por el acceso {lado}")
+        for z in self.cfg["restringidos"]:
+            self.assertTrue(z.get("sitio") in sitios or z.get("pueblo") in pueblos, z["id"])
+
+    def test_casillas_del_mundo(self):
+        """Las casillas que monta viaje.js están en la leyenda; las que se conducen, en `furgo`."""
+        js = (SRC / "viaje.js").read_text(encoding="utf-8")
+        letras = re.search(r"const LETRA = '([^']+)'", js).group(1)
+        for ch in letras:
+            self.assertIn(ch, self.d["tiles"])
+        for ch in "oanuy":
+            self.assertIn(ch, self.d["furgo"])
+        for ch in "HwIZ":
+            self.assertNotIn(ch, self.d["furgo"])
+
+
+class WTFTests(unittest.TestCase):
+    """Campamentos de WTF en espacios de la Red Natura 2000: datos con su procedencia y casillas que el juego conoce."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = datos()
+        cls.m = json.loads((SRC / cls.d["mundo"]["archivo"]).read_text(encoding="utf-8"))
+
+    def test_espacios_con_procedencia(self):
+        self.assertIn("Wikidata", self.m["fuentes"])
+        self.assertTrue(self.m["espacios"])
+        ids = [e["id"] for e in self.m["espacios"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for e in self.m["espacios"]:
+            self.assertRegex(e["codigo"], r"^ES[0-9A-Z]{7}$")
+            self.assertRegex(e["wikidata"], r"^Q[0-9]+$")
+            self.assertRegex(e["aparcamiento"]["osm"], r"^[nwr][0-9]+$")
+            for m in e["minas"]:
+                self.assertRegex(m["osm"], r"^[nwr][0-9]+$")
+        self.assertTrue(any(e["minas"] for e in self.m["espacios"]), "al menos un campamento con minería cerca")
+
+    def test_casillas_y_logo(self):
+        for ch in "efjqp":
+            self.assertIn(ch, self.d["tiles"])
+            self.assertNotIn(ch, self.d["furgo"])
+        self.assertIn("e", self.d["pasable"])
+        self.assertIn("f", self.d["pasable"])
+        logo = self.d["logos"]["wtf"]
+        self.assertEqual({len(f) for f in logo["filas"]}, {32})
+        self.assertEqual(len(logo["filas"]), 32)
+        usados = set("".join(logo["filas"])) - {"."}
+        self.assertLessEqual(usados, set(logo["paleta"]))
+
+
+class CarreterasTests(unittest.TestCase):
+    """Carriles por sentido (OSM lanes/oneway), gasolineras junto a las vías y sitios por descubrir con su procedencia."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = datos()
+        cls.m = json.loads((SRC / cls.d["mundo"]["archivo"]).read_text(encoding="utf-8"))
+
+    def test_carriles(self):
+        hay3 = False
+        for c in self.m["carreteras"]:
+            puntos = len(c["p"]) // 2
+            self.assertTrue(c["carriles"], c["ref"])
+            previo = -1
+            for i, n in c["carriles"]:
+                self.assertGreater(i, previo)
+                self.assertLess(i, max(1, puntos - 1))
+                self.assertIn(n, {1, 2, 3, 4})
+                previo = i
+                hay3 |= c["tipo"] != "nacional" and n >= 3
+        self.assertTrue(hay3, "alguna autovía con 3 carriles o más (cerca de Madrid)")
+        self.assertIn("lanes", self.m["fuentes"])
+
+    def test_gasolineras(self):
+        self.assertGreater(len(self.m["gasolineras"]), 50)
+        for g in self.m["gasolineras"]:
+            self.assertRegex(g["osm"], r"^[nwr][0-9]+$")
+            self.assertIsInstance(g["x"], int)
+
+    def test_lugares(self):
+        tipos = {l["tipo"] for l in self.m["lugares"]}
+        self.assertLessEqual(tipos, {"poligono", "parque", "mina", "bar", "basscolgado", "sierralab"})
+        self.assertLessEqual({"poligono", "parque", "mina", "basscolgado", "sierralab"}, tipos)
+        ids = [l["id"] for l in self.m["lugares"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for l in self.m["lugares"]:
+            self.assertTrue(l["osm"], l["id"])
+            # solo los dos sitios del guion llevan la marca de ficción
+            self.assertEqual(bool(l.get("ficcion")), l["tipo"] in {"basscolgado", "sierralab"}, l["id"])
+
+    def test_campo_gbif(self):
+        """Aves, árboles e indicadores de agua limpia de cada espacio: registros de GBIF con su fecha de consulta."""
+        self.assertIn("GBIF", self.m["fuentes"])
+        for e in self.m["espacios"]:
+            c = e["campo"]
+            self.assertRegex(c["consulta"], r"^\d{4}-\d{2}-\d{2}$")
+            self.assertGreater(c["radio_km"], 0)
+            for grupo in ("aves", "arboles", "agua"):
+                g = c[grupo]
+                self.assertGreaterEqual(g["especies"], len(g["top"]), (e["id"], grupo))
+                for t in g["top"]:
+                    self.assertTrue(t["cientifico"])
+                    self.assertIsInstance(t["gbif"], int)
+                    self.assertIsInstance(t["comunes"], list)
+            self.assertGreater(c["aves"]["especies"], 0, e["id"])
+        viaje = (SRC / "viaje.js").read_text(encoding="utf-8")
+        # el estado oficial del agua no se inventa: queda pendiente
+        self.assertIn("pendiente de cargar", viaje)
+
+    def test_iconos_y_clases(self):
+        """Cada tipo de sitio tiene icono y nombre en viaje.js (el mapa del menú los usa)."""
+        js = (SRC / "viaje.js").read_text(encoding="utf-8")
+        for tipo in ["poligono", "parque", "mina", "bar", "natura", "inventrolla", "basscolgado", "sierralab"]:
+            self.assertRegex(js, rf"\n    {tipo}: \[")
+            self.assertRegex(js, rf"[ {{]{tipo}: '")
+
+
+class EcoSimTests(unittest.TestCase):
+    """El mundo vivo (ecosim.js): ciclos, consecuencias de cada facción, indicadores independientes y persistencia."""
+
+    X, Y = 45000, 45000                               # una región cualquiera (metros)
+
+    def correr(self, codigo):
+        js = (SRC / "ecosim.js").read_text(encoding="utf-8")
+        pre = "global.window={};" + js + ";const E=window.CaravanEco;E.cargar(null);const X=45000,Y=45000;"
+        out = subprocess.run(["node", "-e", pre + codigo], capture_output=True, text=True, check=True)
+        return json.loads(out.stdout)
+
+    def ciclos(self, n, cada="", cada_n=1):
+        """Código JS: pasa n ciclos y, cada `cada_n`, ejecuta `cada` (antes del ciclo)."""
+        return (f"E.region(X,Y);E.avanzar(0);let t=0;for(let i=0;i<{n};i++){{if(i%{cada_n}===0){{{cada}}}"
+                "t+=E.CICLO;E.avanzar(t);}")
+
+    def test_ciclos_periodicos(self):
+        r = self.correr("E.region(X,Y);const a=E.avanzar(0),b=E.avanzar(E.CICLO-1),c=E.avanzar(E.CICLO*3);"
+                        "process.stdout.write(JSON.stringify([a,b,c,E.estado.ciclos]))")
+        self.assertEqual(r, [0, 0, 3, 3])          # nada cambia al instante: solo por ciclos de juego
+
+    def test_sin_presion_se_mantiene(self):
+        r = self.correr("const r0=E.resumen(X,Y);" + self.ciclos(120) +
+                        "const r=E.resumen(X,Y);process.stdout.write(JSON.stringify([r0,r]))")
+        self.assertEqual(r[0]["riqueza"], r[1]["riqueza"])
+        self.assertLess(abs(r[1]["abundancia"] - r[0]["abundancia"]) / r[0]["abundancia"], 0.1)
+        self.assertAlmostEqual(r[0]["contaminacion"], r[1]["contaminacion"], places=2)
+
+    def test_inventrolla_degrada_el_territorio(self):
+        r = self.correr("const r0=E.resumen(X,Y);" + self.ciclos(120, "E.turnoInventRolla(X,Y);", 4) +
+                        "process.stdout.write(JSON.stringify([r0,E.resumen(X,Y),E.totales()]))")
+        r0, r1, t = r
+        self.assertGreater(r1["contaminacion"], r0["contaminacion"] + 0.3)
+        self.assertGreater(r1["residuos"], r0["residuos"] + 0.3)
+        self.assertLess(r1["habitat"], r0["habitat"] - 0.3)
+        self.assertLess(r1["abundancia"], r0["abundancia"] / 3)
+        for e0, e1 in zip(r0["especies"], r1["especies"]):
+            self.assertLess(e1["exito"], e0["exito"], e1["id"])           # menos éxito reproductivo
+        self.assertGreater(t["rep"]["inventrolla"], 0)
+        self.assertEqual(t["rep"]["wtf"], 0)
+        self.assertLess(t["eje"], 0)                                       # hacia emprendedor
+
+    def test_desaparicion_local_y_wtf_no_la_deshace(self):
+        """Con mucha industria las especies sensibles desaparecen; WTF recupera las que quedan, no las perdidas."""
+        r = self.correr(self.ciclos(400, "E.turnoInventRolla(X,Y);", 1) +
+                        "const r1=E.resumen(X,Y);for(let i=0;i<300;i++){if(i%2===0)E.voluntariadoWTF(X,Y);t+=E.CICLO;E.avanzar(t);}"
+                        "process.stdout.write(JSON.stringify([r1,E.resumen(X,Y)]))")
+        r1, r2 = r
+        self.assertTrue(r1["extintas"], "con 400 ciclos de industria algo tiene que desaparecer")
+        self.assertEqual(set(r2["extintas"]) & set(r1["extintas"]), set(r1["extintas"]))
+        self.assertLessEqual(r2["riqueza"], r1["riqueza"])                # riqueza: no sube sola
+        self.assertGreater(r2["habitat"], r1["habitat"])
+        for id_ in r1["extintas"]:
+            self.assertEqual([e["N"] for e in r2["especies"] if e["id"] == id_], [0])
+
+    def test_wtf_sube_la_abundancia_no_la_riqueza(self):
+        r = self.correr("const r0=E.resumen(X,Y);" + self.ciclos(120, "E.voluntariadoWTF(X,Y);", 4) +
+                        "process.stdout.write(JSON.stringify([r0,E.resumen(X,Y)]))")
+        r0, r1 = r
+        self.assertGreater(r1["abundancia"], r0["abundancia"] * 1.2)
+        self.assertEqual(r1["riqueza"], r0["riqueza"])
+        self.assertLess(r1["residuos"], r0["residuos"])
+
+    def test_indicadores_independientes(self):
+        """Rescatar o reciclar no toca la contaminación al momento ni la reputación con InventRolla; un turno no
+        toca la de WTF. La huella de carbono ni siquiera vive aquí (motor.js)."""
+        r = self.correr("const r0=E.resumen(X,Y);E.cargarAnimal({tipo:'erizo',region:E.claveDe(X,Y)});E.entregarAnimales(X,Y);"
+                        "const r1=E.resumen(X,Y),t1=E.totales();E.turnoInventRolla(X,Y);const t2=E.totales();"
+                        "process.stdout.write(JSON.stringify([r0,r1,t1,t2,Object.keys(E.estado).includes('huella')]))")
+        r0, r1, t1, t2, huella = r
+        self.assertEqual(r0["contaminacion"], r1["contaminacion"])
+        self.assertEqual(t1["rep"]["inventrolla"], 0)
+        self.assertGreater(t1["rep"]["wtf"], 0)
+        self.assertGreater(t1["eje"], 0)
+        self.assertEqual(t2["rep"]["wtf"], t1["rep"]["wtf"])              # WTF recuerda lo que hiciste
+        self.assertFalse(huella)
+
+    def test_residuos_y_capacidades(self):
+        r = self.correr("const a=[];for(let i=0;i<E.CAPACIDAD_RESIDUOS+2;i++)a.push(!!E.recogerResiduo(X,Y,'vidrio',true).lleno);"
+                        "const ent=E.entregarResiduos(X,Y);const an=[1,2,3].map(()=>E.cargarAnimal({tipo:'conejo'}));"
+                        "E.equipar('transportin');const an2=E.cargarAnimal({tipo:'liebre'});"
+                        "process.stdout.write(JSON.stringify([a,ent.n,ent.filas,an,an2,E.totalResiduos()]))")
+        llenos, n, filas, an, an2, quedan = r
+        self.assertEqual(llenos.count(True), 2)
+        self.assertEqual(n, 24)
+        self.assertEqual(filas[0]["id"], "vidrio")
+        self.assertEqual(an, [True, True, False])                        # transportín de serie: 2
+        self.assertTrue(an2)                                              # ampliado: 4
+        self.assertEqual(quedan, 0)
+        tipos = self.correr("process.stdout.write(JSON.stringify(E.RESIDUOS.map(r=>r.id)))")
+        self.assertEqual(tipos, ["plastico", "vidrio", "metal", "papel", "electronico", "industrial"])
+
+    def test_rehabilitacion_y_aviso(self):
+        r = self.correr("E.region(X,Y);E.avanzar(0);E.cargarAnimal({tipo:'erizo',region:E.claveDe(X,Y)});E.entregarAnimales(X,Y);"
+                        "const N0=E.region(X,Y).pob.erizo;const av=[];let t=0;for(let i=0;i<7;i++){t+=E.CICLO;E.avanzar(t);av.push(...E.rehabilitar().map(a=>a.a.estado));}"
+                        "process.stdout.write(JSON.stringify([av,E.estado.cuenta.liberados]))")
+        self.assertEqual(r[0], ["recuperado", "reintroducido"])
+        self.assertEqual(r[1], 1)
+
+    def test_aviso_a_wtf_no_toca_el_transportin(self):
+        r = self.correr("E.cargarAnimal({tipo:'conejo'});E.cargarAnimal({tipo:'erizo'});E.avisarWTF({tipo:'lince'},X,Y);"
+                        "process.stdout.write(JSON.stringify([E.estado.carga.animales.length,E.estado.rehab.map(a=>a.tipo)]))")
+        self.assertEqual(r, [2, ["lince"]])
+
+    def test_persistencia(self):
+        r = self.correr(self.ciclos(30, "E.turnoInventRolla(X,Y);E.recogerResiduo(X,Y,'metal',true);", 5) +
+                        "E.cargarAnimal({tipo:'zorro',region:E.claveDe(X,Y)});const g=JSON.stringify(E.guardar());"
+                        "const a=JSON.stringify([E.resumen(X,Y).abundancia,E.totales(),E.estado.carga]);"
+                        "E.cargar(null);E.cargar(JSON.parse(g));"
+                        "const b=JSON.stringify([E.resumen(X,Y).abundancia,E.totales(),E.estado.carga]);"
+                        "process.stdout.write(JSON.stringify([a,b,g.length]))")
+        a, b, tam = r
+        self.assertEqual(json.loads(a)[1:], json.loads(b)[1:])
+        self.assertLess(abs(json.loads(a)[0] - json.loads(b)[0]), 3)       # poblaciones guardadas a décimas
+        self.assertLess(tam, 4000)
+
+    def test_especies_con_nombre_cientifico(self):
+        esp = self.correr("process.stdout.write(JSON.stringify(E.ESPECIES))")
+        nombres = {e["id"]: e["cientifico"] for e in esp}
+        self.assertEqual(nombres["lince"], "Lynx pardinus")
+        self.assertEqual(nombres["conejo"], "Oryctolagus cuniculus")
+        for e in esp:
+            self.assertRegex(e["cientifico"], r"^[A-Z][a-z]+ [a-z]+$", e["id"])
+        self.assertTrue([e for e in esp if e.get("protegida")])
+
+
+class INABATests(unittest.TestCase):
+    """El carcelero y los agentes del INABA: arlequines, cada uno con su paleta fija."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = datos()
+
+    def test_carcelero_es_arlequin(self):
+        rufo = next(n for n in self.d["mapas"]["carcel"]["npcs"] if n["id"] == "rufo")
+        escena = self.d["escenas"]["guardia"]["personaje"]
+        for a in (rufo["aspecto"], escena["aspecto"]):
+            self.assertTrue(a.get("arlequin") and a.get("bufon") and a.get("chip"), a)
+        self.assertEqual(rufo["aspecto"]["arlequin"], escena["aspecto"]["arlequin"])   # sprite y retrato, iguales
+        self.assertNotIn("gorra", escena["aspecto"])
+
+    def test_paletas_fijas_y_distintas(self):
+        agentes = self.d["agentesINABA"]
+        self.assertGreaterEqual(len(agentes), 4)
+        paletas = [tuple(a["rombos"]) for a in agentes]
+        self.assertEqual(len(set(paletas)), len(paletas))
+        for a in agentes:
+            for col in a["rombos"]:
+                self.assertRegex(col, r"^#[0-9a-f]{6}$")
+
+    def test_sin_colores_al_azar(self):
+        """El chip del cuello solo cambia de brillo (azul), no de color; el dibujo de personas no usa azar."""
+        js = (SRC / "motor.js").read_text(encoding="utf-8")
+        persona = js[js.index("function dibujarPersona"):js.index("function dibujarConejo")]
+        self.assertNotIn("Math.random", persona)
+        self.assertNotIn("#e53935", persona)
+
+    def test_detencion_con_paliza_una_sola_vez(self):
+        js = (SRC / "motor.js").read_text(encoding="utf-8")
+        det = js[js.index("function detenerINABA"):js.index("const PALIZA")]
+        self.assertIn("if (detencion || flags.has('detenido')", det)     # no se dispara dos veces
+        self.assertIn("'carcel'", js[js.index("function actualizarDetencion"):js.index("function dibujarDetencion")])
+
+
+class CentroWTFTests(unittest.TestCase):
+    """Campamento de WTF: hospital de fauna, reciclaje, recepción y taller junto al aparcamiento."""
+
+    def test_instalaciones(self):
+        d = datos()
+        for ch in "Uxb1":
+            self.assertIn(ch, d["tiles"])
+            self.assertNotIn(ch, d["pasable"])
+        js = (SRC / "viaje.js").read_text(encoding="utf-8")
+        for que in ("hospital", "reciclaje", "recepcion", "taller"):
+            self.assertIn(f"wtf: '{que}'", js)
+        self.assertIn("turno: true", js)                                   # turno en la nave de InventRolla
+
+
+class CieloTests(unittest.TestCase):
+    """Sol y Luna de cielo.js frente a PyEphem 4.2.1 (valores apuntados el 2026-12-12, observador en 39,46° N 6,35° O,
+    sin refracción; altura de la Luna geocéntrica)."""
+
+    REFERENCIA = [
+        # fecha UTC, Sol altura, Sol acimut, Luna altura geocéntrica, fracción iluminada
+        ((2026, 12, 12, 9, 16), 14.256, 137.156, -11.013, 0.0985),
+        ((2027, 6, 21, 12, 0), 72.975, 158.247, -54.657, 0.9452),
+        ((2026, 12, 24, 1, 28), -69.107, 44.529, 72.15, 0.9989),
+    ]
+
+    def correr(self, codigo):
+        js = (SRC / "cielo.js").read_text(encoding="utf-8")
+        out = subprocess.run(["node", "-e", "global.window={};global.document={getElementById:()=>null};" + js + codigo],
+                             capture_output=True, text=True, check=True)
+        return json.loads(out.stdout)
+
+    def test_sol_y_luna(self):
+        for (a, m, d, h, mi), salt, saz, lalt, ilum in self.REFERENCIA:
+            r = self.correr(f"const C=window.CaravanCielo,t=Date.UTC({a},{m - 1},{d},{h},{mi}),s=C.sol(t,39.46,-6.35),l=C.luna(t,39.46,-6.35);"
+                            "process.stdout.write(JSON.stringify([s.altGeo,s.az,l.altGeo,l.ilum]))")
+            self.assertAlmostEqual(r[0], salt, delta=0.02)
+            self.assertAlmostEqual(r[1], saz, delta=0.05)
+            self.assertAlmostEqual(r[2], lalt, delta=0.5)
+            self.assertAlmostEqual(r[3], ilum, delta=0.005)
+
+    def test_luna_llena(self):
+        """PyEphem: luna llena el 2026-12-24 a las 01:28 UTC. Media hora de margen."""
+        r = self.correr("const C=window.CaravanCielo,f=C.proximasFases(Date.UTC(2026,11,20),6).find(x=>x.nombre==='luna llena');"
+                        "process.stdout.write(JSON.stringify(f.ms))")
+        self.assertLess(abs(r / 1000 - 1798075680), 30 * 60)
+
+    def test_hora_peninsular(self):
+        """Cambio de hora: último domingo de marzo y de octubre, a la 01:00 UTC."""
+        r = self.correr("const C=window.CaravanCielo;process.stdout.write(JSON.stringify(["
+                        "C.local(Date.UTC(2027,2,28,0,59)).zona,C.local(Date.UTC(2027,2,28,1,0)).zona,"
+                        "C.local(Date.UTC(2027,9,31,0,59)).zona,C.local(Date.UTC(2027,9,31,1,0)).zona]))")
+        self.assertEqual(r, ["CET", "CEST", "CEST", "CET"])
+
+
+class PantallasTests(unittest.TestCase):
+    def test_letra_de_pixeles(self):
+        js = (SRC / "pantallas.js").read_text(encoding="utf-8")
+        glifos = re.findall(r"\"(.)\": '([.#]+)'", js)
+        self.assertGreater(len(glifos), 40)
+        for ch, g in glifos:
+            self.assertEqual(len(g), 15, ch)
+        self.assertIn("cielo.js", ARCHIVOS)
+        self.assertIn("pantallas.js", ARCHIVOS)
+        self.assertLess(ARCHIVOS.index("pantallas.js"), ARCHIVOS.index("motor.js"))
+
+
+class CompetenciasTests(unittest.TestCase):
+    """El árbol de competencias (lo exporta AIRAM): reglas que se pueden resolver y publicado en la web y en el juego."""
+
+    @classmethod
+    def setUpClass(cls):
+        from competencias_pages import DATOS
+        cls.c = json.loads(DATOS.read_text(encoding="utf-8"))
+        cls.ids = {n["id"] for n in cls.c["nodos"]}
+
+    def citados(self, r):
+        if not r:
+            return set()
+        if "nodo" in r:
+            return {r["nodo"]}
+        return set().union(*(self.citados(x) for x in r.get("y", []) + r.get("o", [])))
+
+    def test_contrato(self):
+        self.assertEqual(self.c["esquema"], 1)
+        self.assertEqual(len(self.ids), len(self.c["nodos"]))
+        ramas = {r["id"] for r in self.c["ramas"]}
+        for n in self.c["nodos"]:
+            self.assertIn(n["rama"], ramas)
+            self.assertIn(n["nivel"], range(1, 6))
+            self.assertLessEqual(self.citados(n["requiere"]), self.ids, n["id"])
+            self.assertNotIn(n["id"], self.citados(n["requiere"]))
+            for f in n["formaciones"]:
+                self.assertRegex(f["codigo"], r"^ECP[0-9]{4}_[1-5]$")
+                self.assertTrue(f["url"].startswith("http") and f["evidencia"], n["id"])
+        for r in self.c["relaciones"]:
+            self.assertIn(r["de"], self.ids)
+            self.assertIn(r["a"], self.ids)
+            self.assertEqual(r["capa"], "ciencia")
+
+    def test_acciones_del_juego_en_la_tabla(self):
+        motor = (SRC / "motor.js").read_text(encoding="utf-8") + (SRC / "viaje.js").read_text(encoding="utf-8")
+        usadas = set(re.findall(r"experiencia\('([a-z_]+)'", motor))
+        self.assertTrue(usadas)
+        self.assertLessEqual(usadas, set(self.c["experiencia"]))
+
+    def test_publicado(self):
+        self.assertIn("competencias.js", ARCHIVOS)
+        html = (DOCS / "tecnologia" / "competencias" / "index.html").read_text(encoding="utf-8")
+        for n in self.c["nodos"]:
+            self.assertIn(f'id="{n["id"]}"', html)
+        self.assertNotIn(RUTA, html)
+        juego = json.loads((DOCS / RUTA / "competencias" / "competencias.json").read_text(encoding="utf-8"))
+        self.assertEqual(juego["version"], self.c["version"])
+        self.assertNotIn("__COMPETENCIAS_V__", (DOCS / RUTA / "index.html").read_text(encoding="utf-8"))
+        doc = json.loads((DOCS / "tecnologia" / "competencias" / "ontology.jsonld").read_text(encoding="utf-8"))
+        self.assertEqual(sum(1 for g in doc["@graph"] if g["@id"].rsplit("/", 1)[1] in self.ids), len(self.ids))
+        self.assertIn('href="/tecnologia/competencias/"', (DOCS / "tecnologia" / "index.html").read_text(encoding="utf-8"))
+
+
+class HitosTests(unittest.TestCase):
+    """Los hitos de prueba (solo en local, probar_juego.py) siguen apuntando a sitios y flags que existen."""
+
+    @classmethod
+    def setUpClass(cls):
+        js = (SRC / "pruebas" / "hitos.js").read_text(encoding="utf-8")
+        out = subprocess.run(["node", "-e", "global.window={};" + js + ";process.stdout.write(JSON.stringify(window.CaravanHitos))"],
+                             capture_output=True, text=True, check=True)
+        cls.hitos = json.loads(out.stdout)
+        cls.d = datos()
+        cls.texto = (SRC / "datos.js").read_text(encoding="utf-8")
+
+    def test_ids_unicos(self):
+        self.assertEqual(len({h["id"] for h in self.hitos}), len(self.hitos))
+        for h in self.hitos:
+            ids = [c[0] for c in h["comprobar"]]
+            self.assertEqual(len(set(ids)), len(ids), h["id"])
+
+    def test_sitios_y_flags(self):
+        for h in self.hitos:
+            p = h["partida"]
+            if p is None:
+                continue
+            if p["mapa"] == self.d["mundo"]["id"]:
+                self.assertTrue(p["furgo"].get("lugar"), h["id"])
+                continue
+            mapa = self.d["mapas"][p["mapa"]]
+            x, y = p["jugador"]["x"], p["jugador"]["y"]
+            self.assertIn(mapa["filas"][y][x], self.d["pasable"], f"{h['id']}: ({x},{y}) no se pisa")
+            if p.get("modo") == "furgo":
+                self.assertEqual(p["furgo"]["mapa"], p["mapa"], h["id"])
+            for f in filter(None, p.get("flags", "").split(",")):
+                self.assertTrue(f in MOTOR or f'"{f}' in self.texto or f",{f}" in self.texto, f"{h['id']}: flag {f}")
+            if "escena" in h:
+                self.assertIn(h["escena"]["tipo"], ESCENAS)
+
+    def test_no_se_publican(self):
+        publicado = DOCS / RUTA
+        self.assertFalse((publicado / "hitos.js").exists())
+        self.assertFalse((publicado / "pruebas.js").exists())
+        self.assertFalse((publicado / "pruebas").exists())
 
 
 class InformaticaTests(unittest.TestCase):

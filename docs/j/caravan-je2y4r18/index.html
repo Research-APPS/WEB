@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14121a">
 <title>CAR(A)VAN · beta</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%9A%90%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="caravan.css?v=eba75c3bff">
+<link rel="stylesheet" href="caravan.css?v=6e20b5e25d">
 </head>
 <body>
 <main id="puerta" class="puerta">
@@ -25,47 +25,66 @@
   <div id="pantalla" class="pantalla">
     <canvas id="lienzo" width="240" height="176" aria-label="Mapa del juego"></canvas>
     <div id="rotulo" class="rotulo" aria-live="polite"></div>
+    <div id="sms-aviso" class="sms-aviso" aria-live="polite"></div>
     <div class="hud">
+      <span id="hora" class="hora" title="Hora del juego (V: mirar al cielo)"></span>
       <span id="objetivo" class="objetivo"></span>
       <span id="inventario" class="inventario" hidden></span>
       <span id="huella" class="huella" hidden title="Huella de carbono">CO₂ <span class="huella-caja"><span id="huella-barra"></span></span></span>
     </div>
     <div id="alerta" class="alerta" hidden>!</div>
+    <div id="minimapa" class="minimapa" aria-hidden="true">
+      <span id="minimapa-via" class="minimapa-via"></span>
+      <div class="minimapa-disco">
+        <canvas id="minimapa-lienzo" width="300" height="300"></canvas>
+        <span class="minimapa-n">N</span>
+      </div>
+      <span class="minimapa-fuente">© OpenStreetMap · IGN</span>
+    </div>
     <div id="escena-ui" class="escena-ui" hidden></div>
     <div id="dialogo" class="dialogo" hidden>
       <p id="dialogo-texto" class="dialogo-texto"></p>
       <div class="dialogo-retrato">
-        <canvas id="retrato" width="16" height="16"></canvas>
+        <canvas id="retrato" width="20" height="20"></canvas>
         <span id="dialogo-nombre" class="dialogo-nombre"></span>
       </div>
     </div>
   </div>
-  <p id="ayuda" class="ayuda">Flechas o WASD: mover (en la furgo: ↑ acelera, ↓ frena, ← → gira) · Z / Espacio: hablar (mantén para lanzar) · X: bajar de la furgo / bici · Pelea: Z puño, X patada, ↓+Z gancho, atrás = cubrirse</p>
+  <p id="ayuda" class="ayuda">Flechas o WASD: mover (en la furgo: ↑ acelera, ↓ frena, ← → gira) · Z / Espacio: hablar (mantén para lanzar) · C: menú · P: pausa y comandos · M: mapa · T: móvil · V: mirar al cielo · B: bici · Q: palanca (furgo encajonada) · X: bajar de la furgo (en marcha: derrape) · R: radio · Pelea: Z puño, X patada, ↓+Z gancho, atrás = cubrirse</p>
   <div class="esquina">
+    <button id="ps3-boton" class="mini" type="button" hidden title="Conectar un mando de PS3 por USB">🎮 Mando PS3</button>
+    <button id="menu-boton" class="mini" type="button" title="Menú: mapa, competencias, móvil, cielo (C, Tab o Select)">☰ Menú</button>
+    <button id="competencias-boton" class="mini" type="button" title="Competencias">✦ Competencias</button>
     <button id="musica-boton" class="mini" type="button" aria-pressed="true">♪ Música</button>
     <button id="reiniciar" class="mini" type="button" title="Borrar la partida guardada">⟲ Nueva partida</button>
   </div>
   <div class="tactil" aria-hidden="true">
-    <div class="cruceta">
-      <button data-tecla="arriba" class="c-arriba">▲</button>
-      <button data-tecla="izquierda" class="c-izquierda">◀</button>
-      <button data-tecla="derecha" class="c-derecha">▶</button>
-      <button data-tecla="abajo" class="c-abajo">▼</button>
+    <div class="joystick" aria-label="Joystick">
+      <div class="joy-base"><div class="joy-pomo"></div></div>
     </div>
     <div class="botones">
+      <button data-tecla="radio" class="b-radio" title="Radio">📻</button>
+      <button data-tecla="palanca" class="b-palanca" title="Palanca: apartar coches">🔧</button>
       <button data-tecla="b" class="b-b">B</button>
       <button data-tecla="a" class="b-a">A</button>
     </div>
   </div>
 </main>
 
-<script>window.CARAVAN_CLAVE = "986c07c1457ce9cc149a9163e12db4cf02adb822677cfeafd099c05ee0ea8f02"; window.CARAVAN_MUSICA_V = "39f44dd9ab";</script>
-<script src="datos.js?v=1a8152aafc"></script>
-<script src="terminal.js?v=4ce439d803"></script>
-<script src="aventura.js?v=dadbeb3964"></script>
+<script>window.CARAVAN_CLAVE = "986c07c1457ce9cc149a9163e12db4cf02adb822677cfeafd099c05ee0ea8f02"; window.CARAVAN_MUSICA_V = "7d7b145b6f"; window.CARAVAN_MUNDO_V = "c52ecaf76e"; window.CARAVAN_COMPETENCIAS_V = "57915a677f";</script>
+<script src="datos.js?v=9667b23862"></script>
+<script src="terminal.js?v=6578c5d0e3"></script>
+<script src="aventura.js?v=8d25b29dd4"></script>
 <script src="pelea.js?v=c5483ee688"></script>
 <script src="ajedrez.js?v=a3f1868ad5"></script>
-<script src="musica.js?v=49d2092934"></script>
-<script src="motor.js?v=79796be7ab"></script>
+<script src="musica.js?v=a4a5ae2020"></script>
+<script src="mando_ps3.js?v=f552bdbcf3"></script>
+<script src="ecosim.js?v=2f9ed91155"></script>
+<script src="viaje.js?v=decde04602"></script>
+<script src="sensores.js?v=81ccf557c2"></script>
+<script src="competencias.js?v=ae66cf6fc6"></script>
+<script src="cielo.js?v=b605292cf8"></script>
+<script src="pantallas.js?v=f30122a0c7"></script>
+<script src="motor.js?v=1cac56f8ca"></script>
 </body>
 </html>

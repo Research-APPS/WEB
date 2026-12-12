@@ -1,0 +1,3155 @@
+{
+ "esquema": 1,
+ "version": "2026-12-12.ced2ab2b",
+ "fuentes": "Formaciones: estándares de competencias profesionales del INCUAL (enlace al PDF oficial). Grafo: AIRAM conocimiento_app, prisma «competencias». Todo está pendiente de validación (estado «candidato») salvo lo marcado como «canon».",
+ "niveles": [
+  "Observación y detección",
+  "Ejecución y medición básica",
+  "Identificación y aplicación especializada",
+  "Reconstrucción, diagnóstico y planificación",
+  "Investigación científica e integración multidisciplinar"
+ ],
+ "ramas": [
+  {
+   "id": "percepcion",
+   "nombre": "Presencia y percepción espacial",
+   "letra": "A",
+   "faccion": "inventrolla",
+   "color": "#57c7ff"
+  },
+  {
+   "id": "acustica",
+   "nombre": "Acústica y vibraciones",
+   "letra": "B",
+   "faccion": "inventrolla",
+   "color": "#ffb02e"
+  },
+  {
+   "id": "electromagnetismo",
+   "nombre": "Electromagnetismo y comunicaciones",
+   "letra": "C",
+   "faccion": "inventrolla",
+   "color": "#b388ff"
+  },
+  {
+   "id": "quimica",
+   "nombre": "Química, biología y medioambiente",
+   "letra": "D",
+   "faccion": "inventrolla",
+   "color": "#7bd66b"
+  },
+  {
+   "id": "radiacion",
+   "nombre": "Radiación y partículas",
+   "letra": "E",
+   "faccion": "inventrolla",
+   "color": "#ff6b6b"
+  },
+  {
+   "id": "cuantica",
+   "nombre": "Tecnologías cuánticas",
+   "letra": "F",
+   "faccion": "inventrolla",
+   "color": "#f2ead8"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "barrera-fotoelectrica",
+   "etiqueta": "Barrera fotoeléctrica",
+   "alias": [
+    "Fotocélula"
+   ],
+   "rama": "percepcion",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Un emisor lanza un haz de luz (normalmente infrarroja) hacia un receptor; cuando algo corta el haz, el receptor lo detecta.",
+   "principio": "Efecto fotoeléctrico",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1575_3",
+     "titulo": "Gestionar el montaje de sistemas de automatización industrial",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1575_3%20-%20ECP_Documento%20publicado.pdf/9e2b2546-e6c0-1c3c-bc8a-6ee751d23241?version=2.0&t=1793694129974&download=true",
+     "nivel": 3,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…s y medios de seguridad (vallas o barreras materiales, señalización acústica y visual, interruptores de paro, barreras fotoeléctricas, alfombras sensibles, entre otros) empleados en el montaje de instalaciones de automatización industrial se e…"
+    },
+    {
+     "codigo": "ECP1577_3",
+     "titulo": "Realizar la puesta en marcha de sistemas de automatización industrial",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1577_3%20-%20ECP_Documento%20publicado.pdf/47c476f9-b354-caf6-916c-4ec07458aff7?version=2.0&t=1793694130711&download=true",
+     "nivel": 3,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…raciones se descargan, instalándose en los dispositivos (\"PLCs\", variadores, arrancadores, escáner, barreras, fotocélulas, codificadores, sensores láser, robots, sistemas de visión artificial, entre otros) que lo requieran. EC3 Ver…"
+    },
+    {
+     "codigo": "ECP1683_3",
+     "titulo": "Colaborar en la gestión de la seguridad y de la protección ambiental en los procesos de transformados de papel, cartón y otros soportes gráficos",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1683_3%20-%20ECP_Documento%20publicado.pdf/46951ee2-b40e-a03b-b945-c7f8a2d70f23?version=3.0&t=1793266911477&download=true",
+     "nivel": 3,
+     "familia": "Artes Gráficas",
+     "encaje": "directo",
+     "evidencia": "…s o móviles, dispositivos a dos manos, mando sensitivo, dispositivos de enclavamiento, paradas de emergencia, fotocélulas u otros dispositivos, se chequean periódicamente, verificando su correcto funcionamiento y adaptación a la no…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Puertas de garaje y ascensores, protección de máquinas, conteo de piezas.",
+    "juego": "—"
+   },
+   "logro": {
+    "flag": "contrato"
+   },
+   "pista": "Consigue trabajo en InventRolla: allí las ves a diario.",
+   "requiere": null
+  },
+  {
+   "id": "pir",
+   "etiqueta": "Detector PIR",
+   "alias": [
+    "Infrarrojo pasivo"
+   ],
+   "rama": "percepcion",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Sensor de infrarrojo pasivo: no emite nada; detecta el cambio de radiación térmica cuando un cuerpo más caliente que el fondo se mueve delante de él.",
+   "principio": "Radiación infrarroja y efecto piroeléctrico",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1220_3",
+     "titulo": "Implantar y mantener equipos y dispositivos en sistemas de control de accesos y presencia, y de videovigilancia",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1220_3%20-%20ECP_Documento%20publicado.pdf/ca46a537-c9cb-1452-ae33-584e13dcdc29?version=2.0&t=1793267413245&download=true",
+     "nivel": 3,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…ica, proximidad, chip), lectores biométricos, centrales de control, actuadores (electrocerraderos, barreras), detectores de presencia. Equipos para sistemas de videovigilancia: cámaras analógicas, cámaras IP, ópticas para las cámaras, cabinas …"
+    }
+   ],
+   "aplicacion": {
+    "real": "Alarmas, luces que se encienden al pasar, control de accesos.",
+    "juego": "Los vigilantes de la nave: aprender a no ser detectado."
+   },
+   "logro": {
+    "flag": "hidrogeno"
+   },
+   "pista": "Sal de la nave con el módulo sin que te detecten.",
+   "requiere": null
+  },
+  {
+   "id": "final-de-carrera",
+   "etiqueta": "Final de carrera",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Interruptor que una pieza en movimiento acciona mecánicamente al llegar a una posición: abre o cierra un circuito y avisa de que se ha llegado al tope.",
+   "principio": "Contacto mecánico",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1877_2",
+     "titulo": "Instalar ascensores y otros equipos fijos de elevación y transporte",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1877_2%20-%20ECP_Documento%20publicado.pdf/58c4fc49-9ce2-8661-164b-e8408d3d8645?version=2.0&t=1793348745475&download=true",
+     "nivel": 2,
+     "familia": "Instalación y Mantenimiento",
+     "encaje": "directo",
+     "evidencia": "…Los elementos de mando, maniobra, regulación y control de funcionamiento (relés, contactores, temporizadores, finales de carrera, sistema de posicionamiento, entre otros) ajustan, midiendo y probando el funcionamiento. IC6.3 Los parámetro…"
+    },
+    {
+     "codigo": "ECP1878_2",
+     "titulo": "Mantener ascensores y otros equipos fijos de elevación y transporte",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1878_2%20-%20ECP_Documento%20publicado.pdf/b52628a2-8808-a18a-6e7d-cbbf215df080?version=2.0&t=1793348744628&download=true",
+     "nivel": 2,
+     "familia": "Instalación y Mantenimiento",
+     "encaje": "directo",
+     "evidencia": "…los elementos de mando, maniobra, regulación y control de funcionamiento (relés, contactores, temporizadores, finales de carrera, detectores, entre otros) se realiza, siguiendo los procedimientos establecidos, midiendo los parámetros físi…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Ascensores, puertas automáticas, grúas y máquinas herramienta.",
+    "juego": "Las barreras y puertas del juego."
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 3
+    }
+   },
+   "pista": "Gana experiencia de percepción: conduce y observa.",
+   "requiere": null
+  },
+  {
+   "id": "sensor-capacitivo",
+   "etiqueta": "Sensor capacitivo",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Detecta un objeto cercano porque su presencia cambia la capacidad eléctrica entre los electrodos del sensor. Detecta también materiales no metálicos.",
+   "principio": "Capacidad eléctrica",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Pantallas táctiles, detectores de nivel de líquidos y de piezas en cintas.",
+    "juego": "El joystick táctil del móvil funciona así."
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 6
+    }
+   },
+   "pista": "Gana experiencia de percepción.",
+   "requiere": null
+  },
+  {
+   "id": "efecto-hall",
+   "etiqueta": "Sensor de efecto Hall",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Un campo magnético perpendicular a una corriente desvía sus cargas y aparece una tensión transversal (tensión Hall) proporcional al campo.",
+   "principio": "Efecto Hall",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Velocidad de las ruedas (ABS), posición de motores, brújulas de móviles.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 12
+    }
+   },
+   "pista": "Gana experiencia de percepción.",
+   "requiere": null
+  },
+  {
+   "id": "sensor-inductivo",
+   "etiqueta": "Sensor inductivo",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Crea un campo magnético alterno con una bobina; un objeto metálico cercano lo perturba (corrientes inducidas) y el sensor lo detecta sin tocarlo.",
+   "principio": "Inducción electromagnética",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Detección de piezas metálicas en automatización y espiras de los semáforos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 9
+    }
+   },
+   "pista": "Gana experiencia de percepción.",
+   "requiere": null
+  },
+  {
+   "id": "infrarrojo-activo",
+   "etiqueta": "Infrarrojo activo",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Emite luz infrarroja y mide la que vuelve reflejada (intensidad o ángulo) para saber si hay un objeto y a qué distancia aproximada.",
+   "principio": "Reflexión de la luz infrarroja",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Grifos y secadores automáticos, robots aspiradores.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 25
+    }
+   },
+   "pista": "Gana experiencia de percepción.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "pir"
+     },
+     {
+      "nodo": "barrera-fotoelectrica"
+     }
+    ]
+   }
+  },
+  {
+   "id": "radar-doppler",
+   "etiqueta": "Radar Doppler",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Emite ondas de radio y mide el cambio de frecuencia del eco (efecto Doppler) para conocer la velocidad del objeto que se acerca o se aleja.",
+   "principio": "Efecto Doppler",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Radares de tráfico, puertas automáticas, meteorología.",
+    "juego": "Los coches de la carretera: cuánto se acercan."
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 35
+    }
+   },
+   "pista": "Gana experiencia de percepción en carretera.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "efecto-hall"
+     },
+     {
+      "nodo": "sensor-inductivo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tof-optico",
+   "etiqueta": "Tiempo de vuelo óptico (ToF)",
+   "alias": [
+    "ToF"
+   ],
+   "rama": "percepcion",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Mide la distancia con el tiempo que tarda la luz emitida en ir y volver (o con el desfase de una luz modulada). Es la base del LiDAR.",
+   "principio": "Velocidad de la luz",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Cámaras de profundidad, enfoque automático de móviles.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 30
+    }
+   },
+   "pista": "Gana experiencia de percepción.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "barrera-fotoelectrica"
+     },
+     {
+      "nodo": "infrarrojo-activo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ultrasonidos",
+   "etiqueta": "Ultrasonidos",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Emite pulsos de sonido por encima de lo audible y mide el tiempo que tarda el eco en volver para calcular la distancia al obstáculo.",
+   "principio": "Propagación y eco del sonido",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1547_3",
+     "titulo": "Supervisar ensayos no destructivos mediante el método de ultrasonidos",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1547_3%20-%20ECP_Documento%20publicado.pdf/3da42286-53bc-fbfa-9359-8cb4950aa5d2?version=2.0&t=1793696683247&download=true",
+     "nivel": 3,
+     "familia": "Química",
+     "encaje": "directo",
+     "evidencia": "…ágina: 1 de 4 Estándar de competencias profesionales Supervisar ensayos no destructivos mediante el método de ultrasonidos Familia Profesional Química Nivel 3 Código ECP1547_3 Estado BOE Publicación RD 1024/2024 Competencia profesio…"
+    },
+    {
+     "codigo": "ECP2470_3",
+     "titulo": "Realizar la toma de datos y mediciones de consumos energéticos en un edificio o grupo de edificios, instalaciones u operaciones industriales o comerciales, transporte y servicios privados o públicos",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2470_3%20-%20ECP_Documento%20publicado.pdf/553cc2a3-6b73-b65e-a702-cf71ad82ed09?version=2.0&t=1793267352502&download=true",
+     "nivel": 3,
+     "familia": "Energía y Agua",
+     "encaje": "directo",
+     "evidencia": "…sis de estado de instalaciones, analizadores de red, contadores térmicos no invasivos, cámaras termográficas, sensores de ultrasonidos para detectar fugas de aire, analizadores de gases, sensores de CO2, sondas de presión diferencial (para filt…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Sensores de aparcamiento, medida de nivel, ensayos no destructivos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 20
+    }
+   },
+   "pista": "Gana experiencia de percepción.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "final-de-carrera"
+     },
+     {
+      "nodo": "sensor-capacitivo"
+     },
+     {
+      "nodo": "sensor-inductivo"
+     },
+     {
+      "nodo": "efecto-hall"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vision-estereo",
+   "etiqueta": "Visión estereoscópica",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 2,
+   "tipo": "tecnica",
+   "definicion": "Dos cámaras separadas ven la escena desde puntos distintos; la diferencia de posición de cada punto entre las dos imágenes (disparidad) da su profundidad.",
+   "principio": "Triangulación",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2715_3",
+     "titulo": "Desarrollar proyectos de robótica colaborativa",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2715_3%20-%20ECP_Documento%20publicado.pdf/40d4edb3-5e14-6dbc-0c61-f1e21b4a1f4e?version=2.0&t=1793694152851&download=true",
+     "nivel": 3,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "relacionado",
+     "evidencia": "…miento del sistema para usarlo en entornos industriales automatizados. EC4 Configurar aplicaciones basadas en visión artificial, identificando sus aplicaciones y calibrando las cámaras para utilizarlos en robots de entornos industriales …"
+    }
+   ],
+   "aplicacion": {
+    "real": "Robots, vehículos, fotogrametría.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 40
+    }
+   },
+   "pista": "Gana experiencia de percepción.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "pir"
+     },
+     {
+      "nodo": "barrera-fotoelectrica"
+     }
+    ]
+   }
+  },
+  {
+   "id": "camara-multiespectral",
+   "etiqueta": "Cámara multiespectral",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Toma a la vez imágenes en varias bandas del espectro (visible, infrarrojo cercano…); combinándolas se distinguen materiales y el estado de la vegetación.",
+   "principio": "Reflectancia espectral",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2494_3",
+     "titulo": "Instalar y mantener sistemas de Inteligencia Artificial basados en aprendizaje automático",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2494_3%20-%20ECP_Documento%20publicado.pdf/d98e843c-a00f-2ded-475e-bd5d84e51007?version=2.0&t=1793268569274&download=true",
+     "nivel": 3,
+     "familia": "Inteligencia Artificial y Data",
+     "encaje": "directo",
+     "evidencia": "…ación y disponibilidad según las normas de la organización. IC1.1 Los componentes hardware tales como cámaras multiespectrales, plataformas IoT, robots, sistemas de audio, sistemas 'Supervisión, Control y Adquisición de Datos' (SCADA) i…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Agricultura de precisión, teledetección, salud de bosques.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 90
+    }
+   },
+   "pista": "Gana mucha experiencia de percepción.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "vision-estereo"
+     },
+     {
+      "o": [
+       {
+        "nodo": "camara-termica"
+       },
+       {
+        "nodo": "lidar"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "camara-termica",
+   "etiqueta": "Cámara térmica",
+   "alias": [
+    "Termografía"
+   ],
+   "rama": "percepcion",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Forma una imagen con la radiación infrarroja térmica que emite cada superficie según su temperatura, sin necesidad de luz visible.",
+   "principio": "Radiación térmica",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1978_2",
+     "titulo": "Montar sistemas de automatización industrial",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1978_2_RV_23%20-%20ECP_Documento%20publicado.pdf/f5ef8baa-c6bd-e404-c5e7-fa73cf9fda3c?version=1.0&t=1773659940360&download=true",
+     "nivel": 2,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…sta en servicio y en la programación de control de sistemas. Los equipos (multímetro, medidor de aislamiento, cámara termográfica, tacómetro, entre otros) y herramientas se examinan, comprobando que están calibrados, ajustados y certificad…"
+    },
+    {
+     "codigo": "ECP1979_2",
+     "titulo": "Mantener sistemas de automatización industrial",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1979_2_RV_23%20-%20ECP_Documento%20publicado.pdf/56fd4e04-d6f5-5c64-ccc6-6085d65b06ca?version=1.0&t=1773660741657&download=true",
+     "nivel": 2,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…utorización administrativa. Los equipos de prueba, medida y verificación (multímetro, medidor de aislamiento, cámara termográfica, tacómetro, entre otros), así como, máquinas y herramientas se examinan, comprobando que están calibrados, aj…"
+    },
+    {
+     "codigo": "ECP2643_3",
+     "titulo": "Establecer sistemas avanzados de ayuda a la gestión del mantenimiento industrial",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2643_3%20-%20ECP_Documento%20publicado.pdf/ddcd2a81-1d12-7c48-4120-4a56a41436f0?version=2.0&t=1793348664541&download=true",
+     "nivel": 3,
+     "familia": "Instalación y Mantenimiento",
+     "encaje": "directo",
+     "evidencia": "…. EC5 Optimizar el estado de funcionamiento de los equipos, aplicando técnicas de mantenimiento predictivo de termografía por infrarrojos y de ultrasonidos, comprobando que son acordes con el proyecto de mantenimiento industrial. I…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Mantenimiento eléctrico, eficiencia energética, búsqueda de personas, fauna nocturna.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 80
+    }
+   },
+   "pista": "Gana mucha experiencia de percepción.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "pir"
+     },
+     {
+      "nodo": "infrarrojo-activo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lidar",
+   "etiqueta": "LiDAR 2D/3D",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Escanea el entorno con pulsos láser y mide el tiempo de vuelo de cada uno: obtiene una nube de puntos con la distancia a todo lo que le rodea, en un plano (2D) o en el espacio (3D).",
+   "principio": "Tiempo de vuelo de la luz láser",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2609_3",
+     "titulo": "Obtener la información de objetos y/o entidades tridimensionales",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2609_3%20-%20ECP_Documento%20publicado.pdf/94bcb1aa-60e4-f9e3-6302-a9ad910b49b8?version=2.0&t=1793267197898&download=true",
+     "nivel": 3,
+     "familia": "Edificación y Obra Civil",
+     "encaje": "directo",
+     "evidencia": "…os discretos del objeto o terreno cuando la información de origen es un modelo discreto del objeto o terreno (LIDAR, SAR, entre otros), obteniendo imágenes virtuales que permitan la visualización estereoscópica del mismo para…"
+    },
+    {
+     "codigo": "ECP1472_2",
+     "titulo": "Realizar trabajos de inventario de especies animales y vegetales del hábitat natural",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1472_2%20-%20ECP_Documento%20publicado.pdf/73285180-0797-6f94-b178-4d7da4ab46c2?version=3.0&t=1793266482521&download=true",
+     "nivel": 2,
+     "familia": "Agraria",
+     "encaje": "directo",
+     "evidencia": "…, de posicionamiento global (GPS) aplicaciones VANT (vehículos aéreos no tripulados o \"drones\"), aplicaciones LIDAR (Laser Imaging Detection and Ranging), entre otras, se utilizan dentro del ámbito de su competencia y siguien…"
+    },
+    {
+     "codigo": "ECP0616_3",
+     "titulo": "Gestionar la puesta en marcha y operación de los activos eólicos con el apoyo de los centros de control",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0616_3%20-%20ECP_Documento%20publicado.pdf/a557aa0d-6666-1f5a-3e85-b951579a5740?version=2.0&t=1793267317011&download=true",
+     "nivel": 3,
+     "familia": "Energía y Agua",
+     "encaje": "directo",
+     "evidencia": "…tas acordes a la solución identificada: vortex en las palas para lo que se utilizan los pegamentos adecuados, LIDAR (sistema de medición y detección de objetos mediante láser), atornillado a la góndola, \"spin-anemometer\", ato…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Vehículos autónomos, topografía, inventario forestal, robots de almacén.",
+    "juego": "Avisos de choque en la furgo."
+   },
+   "logro": {
+    "flag": "lidar"
+   },
+   "pista": "Consigue el LiDAR del almacén de InventRolla y móntalo en la furgo.",
+   "requiere": {
+    "o": [
+     {
+      "flag": "lidar"
+     },
+     {
+      "nodo": "tof-optico"
+     }
+    ]
+   }
+  },
+  {
+   "id": "radar-fmcw",
+   "etiqueta": "Radar FMCW",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Radar de onda continua cuya frecuencia sube y baja en rampa; la diferencia entre la frecuencia emitida y la del eco da la distancia, y su desplazamiento Doppler la velocidad.",
+   "principio": "Modulación de frecuencia",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Radares de coche (control de crucero adaptativo), medida de nivel en depósitos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 60
+    }
+   },
+   "pista": "Gana mucha experiencia de percepción.",
+   "requiere": {
+    "nodo": "radar-doppler"
+   }
+  },
+  {
+   "id": "radar-milimetrico",
+   "etiqueta": "Radar milimétrico",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Radar que usa ondas de longitud milimétrica (decenas de gigahercios): antenas pequeñas y buena resolución, y atraviesa niebla y polvo mejor que la luz.",
+   "principio": "Ondas milimétricas",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Automoción, escáneres de seguridad, detección de gestos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 70
+    }
+   },
+   "pista": "Gana mucha experiencia de percepción.",
+   "requiere": {
+    "nodo": "radar-fmcw"
+   }
+  },
+  {
+   "id": "georradar",
+   "etiqueta": "Georradar (GPR)",
+   "alias": [
+    "GPR"
+   ],
+   "rama": "percepcion",
+   "nivel": 4,
+   "tipo": "sensor",
+   "definicion": "Radar que emite pulsos hacia el suelo y registra los ecos en los cambios de material: dibuja lo que hay enterrado sin excavar.",
+   "principio": "Reflexión de ondas electromagnéticas en el subsuelo",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2859_2",
+     "titulo": "Realizar el montaje, puesta en servicio y operación de redes de suministro y distribución de agua y saneamiento",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2859_2%20-%20ECP_Documento%20publicado.pdf/20434111-0cc9-24fa-802b-04a07fff9779?version=1.0&t=1787677057541&download=true",
+     "nivel": 2,
+     "familia": "Energía y Agua",
+     "encaje": "directo",
+     "evidencia": "… añadir en las redes de distribución de agua y saneamiento se localizan mediante bases de datos de genéricas, georradares y detectores de cables o mediante calas de comprobación, verificando los servicios que se encuentran en la ca…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Localizar tuberías y cables, arqueología, estudios de suelos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 150
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "radar-fmcw"
+     },
+     {
+      "o": [
+       {
+        "nodo": "lidar"
+       },
+       {
+        "nodo": "geofono"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "terahercios",
+   "etiqueta": "Imagen de terahercios",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 4,
+   "tipo": "tecnica",
+   "definicion": "Usa radiación entre las microondas y el infrarrojo, que atraviesa ropa, papel o plástico y no es ionizante.",
+   "principio": "Radiación de terahercios",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Control de calidad, inspección de obras de arte, seguridad.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 200
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "radar-milimetrico"
+     },
+     {
+      "nodo": "camara-termica"
+     }
+    ]
+   }
+  },
+  {
+   "id": "radar-sar",
+   "etiqueta": "Radar de apertura sintética (SAR)",
+   "alias": [
+    "SAR"
+   ],
+   "rama": "percepcion",
+   "nivel": 4,
+   "tipo": "tecnica",
+   "definicion": "Un radar en movimiento (avión o satélite) combina los ecos de muchas posiciones como si tuviera una antena enorme, y obtiene imágenes del terreno de día, de noche y con nubes.",
+   "principio": "Síntesis de apertura",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2609_3",
+     "titulo": "Obtener la información de objetos y/o entidades tridimensionales",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2609_3%20-%20ECP_Documento%20publicado.pdf/94bcb1aa-60e4-f9e3-6302-a9ad910b49b8?version=2.0&t=1793267197898&download=true",
+     "nivel": 3,
+     "familia": "Edificación y Obra Civil",
+     "encaje": "directo",
+     "evidencia": "…étricas de las imágenes, en el caso de que sean muy elevadas por el efecto distorsionador de la óptica, y a pesar de que el modelo del certificado de calibración corrija las coordenadas se ajustan, eliminando la deformación…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Observación de la Tierra, deformación del terreno, inundaciones.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 170
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "radar-milimetrico"
+     },
+     {
+      "nodo": "lidar"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tomografia-electrica",
+   "etiqueta": "Tomografía eléctrica",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 4,
+   "tipo": "tecnica",
+   "definicion": "Inyecta corriente en el terreno con electrodos y mide tensiones en otros puntos; la resistividad calculada en muchas combinaciones dibuja un corte del subsuelo.",
+   "principio": "Resistividad eléctrica",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Acuíferos, cavidades, contaminación del suelo.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 190
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "georradar"
+     },
+     {
+      "nodo": "ph"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tomografia-ultrasonica",
+   "etiqueta": "Tomografía ultrasónica",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 4,
+   "tipo": "tecnica",
+   "definicion": "Reconstruye el interior de un objeto midiendo cómo atraviesan los ultrasonidos muchos caminos distintos entre emisores y receptores.",
+   "principio": "Propagación de ondas elásticas",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1547_3",
+     "titulo": "Supervisar ensayos no destructivos mediante el método de ultrasonidos",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1547_3%20-%20ECP_Documento%20publicado.pdf/3da42286-53bc-fbfa-9359-8cb4950aa5d2?version=2.0&t=1793696683247&download=true",
+     "nivel": 3,
+     "familia": "Química",
+     "encaje": "relacionado",
+     "evidencia": "…ágina: 1 de 4 Estándar de competencias profesionales Supervisar ensayos no destructivos mediante el método de ultrasonidos Familia Profesional Química Nivel 3 Código ECP1547_3 Estado BOE Publicación RD 1024/2024 Competencia profesio…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Estado interior de árboles y vigas, ensayos de materiales.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 180
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "ultrasonidos"
+     },
+     {
+      "nodo": "acelerometro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gravimetria",
+   "etiqueta": "Gravimetría",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Mide variaciones muy pequeñas de la gravedad, que delatan diferencias de densidad bajo el suelo.",
+   "principio": "Gravitación",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Prospección geológica, geodesia, vigilancia de acuíferos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 300
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "georradar"
+     },
+     {
+      "nodo": "tomografia-electrica"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gravimetria-cuantica",
+   "etiqueta": "Gravimetría cuántica",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Mide la gravedad con nubes de átomos ultrafríos en caída libre, cuya interferencia depende de la aceleración que sienten.",
+   "principio": "Interferometría atómica",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Investigación, geodesia, exploración del subsuelo.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 350
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "gravimetria"
+     },
+     {
+      "nodo": "interferometria-atomica"
+     }
+    ]
+   }
+  },
+  {
+   "id": "muografia",
+   "etiqueta": "Muografía",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Cuenta los muones de los rayos cósmicos que atraviesan una montaña, un volcán o un edificio: donde llegan más, hay menos materia. Requiere acumular observaciones durante mucho tiempo.",
+   "principio": "Absorción de muones cósmicos",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Volcanes, cavidades en grandes construcciones, minas.",
+    "juego": "SierraLAB (H11)."
+   },
+   "logro": {
+    "flag": "muografia"
+   },
+   "pista": "SierraLAB. Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "telescopio-muones"
+     },
+     {
+      "o": [
+       {
+        "nodo": "georradar"
+       },
+       {
+        "nodo": "tomografia-electrica"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "tomografia-neutrones",
+   "etiqueta": "Tomografía de neutrones",
+   "alias": [],
+   "rama": "percepcion",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Atraviesa el objeto con neutrones, que los elementos ligeros como el hidrógeno frenan mucho y los metales poco: muestra agua o plásticos dentro de piezas metálicas.",
+   "principio": "Interacción de neutrones con los núcleos",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Pilas y celdas de combustible, patrimonio, materiales.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 400
+    }
+   },
+   "pista": "Solo en grandes instalaciones científicas.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "tomografia-rayos-x"
+     },
+     {
+      "nodo": "detector-semiconductor"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tomografia-rayos-x",
+   "etiqueta": "Tomografía de rayos X",
+   "alias": [
+    "TAC"
+   ],
+   "rama": "percepcion",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Toma radiografías desde muchos ángulos y reconstruye por ordenador cortes y volúmenes del interior del objeto.",
+   "principio": "Atenuación de los rayos X",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2081_3",
+     "titulo": "Obtener imágenes médicas utilizando equipos de tomografía computarizada (TAC) y colaborar en exploraciones ecográficas (ECO)",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2081_3%20-%20ECP_Documento%20publicado.pdf/67509778-2787-d872-b96e-4f221bafe3d9?version=2.0&t=1793361401952&download=true",
+     "nivel": 3,
+     "familia": "Sanidad",
+     "encaje": "directo",
+     "evidencia": "Página: 1 de 5 Estándar de competencias profesionales Obtener imágenes médicas utilizando equipos de tomografía computarizada (TAC) y colaborar en exploraciones ecográficas (ECO) Familia Profesional Sanidad Nivel 3 Código ECP2081_3 Est…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Medicina (TAC), control industrial, paleontología.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "percepcion": 450
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "terahercios"
+     },
+     {
+      "nodo": "tomografia-ultrasonica"
+     }
+    ]
+   }
+  },
+  {
+   "id": "microfono",
+   "etiqueta": "Micrófono",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Convierte las variaciones de presión del sonido en una señal eléctrica, con una membrana que mueve una bobina, cambia una capacidad o deforma un piezoeléctrico.",
+   "principio": "Transducción acústica",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1410_3",
+     "titulo": "Supervisar el ajuste de los equipos y la captación del sonido, según la calidad requerida en el proyecto, para su grabación o emisión",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1410_3%20-%20ECP_Documento%20publicado.pdf/87a03af1-b52c-45e3-441e-3a2ba411bf7b?version=2.0&t=1793359167261&download=true",
+     "nivel": 3,
+     "familia": "Imagen y Sonido",
+     "encaje": "directo",
+     "evidencia": "…edios de producción Sistemas de análisis de sonido con función de transferencia. Analizadores de tiempo real. Micrófonos, micrófonos inalámbricos, mezcladores analógicos y digitales, ecualizadores, amplificadores, procesadores de…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Grabación, telefonía, medida de ruido.",
+    "juego": "La radio de la furgo."
+   },
+   "logro": {
+    "xp": {
+     "acustica": 3
+    }
+   },
+   "pista": "Escucha la radio de la furgo.",
+   "requiere": null
+  },
+  {
+   "id": "piezoelectricidad",
+   "etiqueta": "Piezoelectricidad",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 1,
+   "tipo": "principio",
+   "definicion": "Algunos cristales y cerámicas generan una tensión eléctrica al deformarse y se deforman al aplicarles tensión: sirven para emitir y captar vibraciones.",
+   "principio": "Efecto piezoeléctrico",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1547_3",
+     "titulo": "Supervisar ensayos no destructivos mediante el método de ultrasonidos",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1547_3%20-%20ECP_Documento%20publicado.pdf/3da42286-53bc-fbfa-9359-8cb4950aa5d2?version=2.0&t=1793696683247&download=true",
+     "nivel": 3,
+     "familia": "Química",
+     "encaje": "directo",
+     "evidencia": "…ión con sistema de adquisición de datos. Palpadores de incidencia normal y angular, de uno o varios elementos piezoeléctricos, de distintas frecuencias y dimensiones con sus correspondientes cables de conexión a los equipos. Bloques de…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Palpadores de ultrasonidos, mecheros, sensores de vibración, zumbadores.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "acustica": 6
+    }
+   },
+   "pista": "Escucha la radio y pelea.",
+   "requiere": null
+  },
+  {
+   "id": "acelerometro",
+   "etiqueta": "Acelerómetro",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Mide la aceleración que sufre; muy usado para medir vibraciones e inclinación. En los móviles es un microsistema de silicio (MEMS).",
+   "principio": "Inercia de una masa de prueba",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1529_2",
+     "titulo": "Operar en centrales hidroeléctricas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1529_2%20-%20ECP_Documento%20publicado.pdf/2923eab9-79f1-44a2-f3c6-859e4f1c6061?version=2.0&t=1793267327488&download=true",
+     "nivel": 2,
+     "familia": "Energía y Agua",
+     "encaje": "directo",
+     "evidencia": "…El nivel de ruido y vibraciones de equipos mecánicos se comprueba con la instrumentación dispuesta para ello (acelerómetros, analizador de vibraciones) y con la detección auditiva de irregularidades. IC3.6 Las herramientas tales como…"
+    },
+    {
+     "codigo": "ECP2540_3",
+     "titulo": "Mantener los sistemas eléctricos, de aviónica y a bordo de las aeronaves",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2540_3%20-%20ECP_Documento%20publicado.pdf/ee9dc141-47c7-173f-a465-3ef8eb4da669?version=2.0&t=1793692932194&download=true",
+     "nivel": 3,
+     "familia": "Transporte y Mantenimiento de Vehículos",
+     "encaje": "directo",
+     "evidencia": "… (GPS, GLONAS, GALILEO), datos de aire (sondas de pitot y estática, AOA, TAT, CADC), plataformas inerciales y acelerómetros (IRS) se verifican, dando respuesta a las averías reportadas por la tripulación técnica en el Libro/Bitácora …"
+    }
+   ],
+   "aplicacion": {
+    "real": "Mantenimiento predictivo, airbags, móviles, sismología.",
+    "juego": "La vibración del mando."
+   },
+   "logro": {
+    "xp": {
+     "acustica": 12
+    }
+   },
+   "pista": "Gana experiencia de acústica (golpes, radio, peleas).",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "microfono"
+     },
+     {
+      "nodo": "piezoelectricidad"
+     }
+    ]
+   }
+  },
+  {
+   "id": "geofono",
+   "etiqueta": "Geófono",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Sensor que se apoya en el suelo y convierte su vibración en señal eléctrica (una bobina que se mueve respecto a un imán).",
+   "principio": "Inducción electromagnética",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP0609_2",
+     "titulo": "Mantener redes de distribución de agua y saneamiento",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0609_2%20-%20ECP_Documento%20publicado.pdf/b2f320d8-3d7f-2163-17be-960696e23631?version=2.0&t=1793267203481&download=true",
+     "nivel": 2,
+     "familia": "Energía y Agua",
+     "encaje": "directo",
+     "evidencia": "…imo nocturno, auscultación y correlación acústica se llevan a cabo, utilizando los equipos de radiodetección, geófonos y otros instrumentos empleados en la detección de fugas. IC3.4 Los caudales, naturaleza de los vertidos, pres…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Prospección sísmica, detección de fugas de agua enterradas.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "acustica": 18
+    }
+   },
+   "pista": "Gana experiencia de acústica.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "microfono"
+     },
+     {
+      "nodo": "piezoelectricidad"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hidrofono",
+   "etiqueta": "Hidrófono",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Micrófono para escuchar bajo el agua, normalmente con un elemento piezoeléctrico.",
+   "principio": "Transducción acústica en el agua",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Bioacústica de cetáceos, sónar pasivo, ruido submarino.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "acustica": 24
+    }
+   },
+   "pista": "Gana experiencia de acústica.",
+   "requiere": {
+    "nodo": "piezoelectricidad"
+   }
+  },
+  {
+   "id": "matriz-microfonos",
+   "etiqueta": "Matriz de micrófonos",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 3,
+   "tipo": "tecnica",
+   "definicion": "Varios micrófonos colocados en posiciones conocidas; comparando cuándo llega el sonido a cada uno se localiza la fuente o se escucha solo una dirección (conformación de haz).",
+   "principio": "Diferencia de tiempos de llegada",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Cámaras acústicas, altavoces inteligentes, localizar fugas.",
+    "juego": "Los pitidos del LiDAR suenan del lado del peligro."
+   },
+   "logro": {
+    "xp": {
+     "acustica": 50
+    }
+   },
+   "pista": "Gana mucha experiencia de acústica.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "microfono"
+     },
+     {
+      "o": [
+       {
+        "nodo": "acelerometro"
+       },
+       {
+        "nodo": "geofono"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sismometro",
+   "etiqueta": "Sismómetro",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Instrumento que registra el movimiento del suelo, desde terremotos lejanos hasta vibraciones muy débiles.",
+   "principio": "Inercia de una masa suspendida",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Redes sísmicas, volcanes, vigilancia de presas.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "acustica": 60
+    }
+   },
+   "pista": "Gana mucha experiencia de acústica.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "geofono"
+     },
+     {
+      "nodo": "acelerometro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sonar",
+   "etiqueta": "Sónar",
+   "alias": [
+    "Ecosonda"
+   ],
+   "rama": "acustica",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Usa el sonido bajo el agua para detectar y situar objetos: activo (emite y escucha el eco) o pasivo (solo escucha).",
+   "principio": "Eco acústico",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Batimetría, pesca, navegación.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "acustica": 40
+    }
+   },
+   "pista": "Gana mucha experiencia de acústica.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "hidrofono"
+     },
+     {
+      "o": [
+       {
+        "nodo": "ultrasonidos"
+       },
+       {
+        "nodo": "geofono"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "vibrometria-laser",
+   "etiqueta": "Vibrometría láser",
+   "alias": [],
+   "rama": "acustica",
+   "nivel": 4,
+   "tipo": "tecnica",
+   "definicion": "Mide la vibración de una superficie a distancia y sin tocarla, con el desplazamiento Doppler de un láser reflejado en ella.",
+   "principio": "Efecto Doppler e interferometría",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1387_2",
+     "titulo": "Montar y mantener instalaciones de servicios generales en excavaciones y plantas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1387_2%20-%20ECP_Documento%20publicado.pdf/b133effb-8291-2ed3-2e8b-eb38eb83f640?version=2.0&t=1793268572930&download=true",
+     "nivel": 2,
+     "familia": "Industrias Extractivas",
+     "encaje": "relacionado",
+     "evidencia": "…métricos. Calibres. Comparadores mecánicos y digitales. Comparadores de amplificación neumática. Goniómetros. Vibrómetro. Manómetros. Pirómetros. Caudalímetros. Controladores de esfuerzos. Contadores. Instrumentos de verificación:…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Instrumentos musicales, puentes, piezas delicadas.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "acustica": 100
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "sismometro"
+     },
+     {
+      "nodo": "lidar"
+     }
+    ]
+   }
+  },
+  {
+   "id": "fibra-das",
+   "etiqueta": "Fibra óptica DAS",
+   "alias": [
+    "Detección acústica distribuida"
+   ],
+   "rama": "acustica",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Convierte una fibra óptica en miles de sensores de vibración: los pulsos de luz que retrodispersa la fibra cambian donde algo la hace vibrar.",
+   "principio": "Retrodispersión de la luz en la fibra",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Vigilancia de tuberías y vías, sismología con cables submarinos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "acustica": 160
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "vibrometria-laser"
+     },
+     {
+      "nodo": "interferometria-laser"
+     }
+    ]
+   }
+  },
+  {
+   "id": "antena-rf",
+   "etiqueta": "Antena de radiofrecuencia",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Conductor que convierte las corrientes eléctricas en ondas de radio y al revés; su forma y tamaño dependen de la frecuencia.",
+   "principio": "Radiación electromagnética",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP0120_2",
+     "titulo": "Montar y mantener instalaciones destinadas a la captación, adaptación y distribución de señales de radiodifusión sonora y televisión en edificios",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0120_2_RV_24%20-%20ECP_Documento%20publicado.pdf/d0b31479-cb95-93f6-4d81-a9e7442ed21b?version=1.0&t=1777734920362&download=true",
+     "nivel": 2,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "… laborales. Elementos de la competencia e indicadores de calidad EC1 Instalar los elementos de fijación y las antenas de captación/recepción terrestres y satelitales, previo replanteo, siguiendo los criterios establecidos en la…"
+    },
+    {
+     "codigo": "ECP1567_2",
+     "titulo": "Montar y mantener sistemas de transmisión para radio y televisión en instalaciones fijas y unidades móviles",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1567_2%20-%20ECP_Documento%20publicado.pdf/059057f4-5694-4473-8fa1-445c32809025?version=2.0&t=1793694126903&download=true",
+     "nivel": 2,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…ollado, las modificaciones introducidas, la ubicación, fecha, hora y los tiempos de operación. EC2 Montar las antenas de transmisión y recepción, utilizando los mástiles, soportes y elementos auxiliares para su fijación, ubicán…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Radio, televisión, telefonía, wifi, GPS.",
+    "juego": "La radio de la furgo."
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 3
+    }
+   },
+   "pista": "Cambia de emisora en la radio de la furgo.",
+   "requiere": null
+  },
+  {
+   "id": "detector-metales",
+   "etiqueta": "Detector de metales",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Una bobina crea un campo magnético variable; el metal cercano genera corrientes inducidas cuyo campo detecta el aparato.",
+   "principio": "Inducción electromagnética",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP0082_2",
+     "titulo": "Efectuar la vigilancia y protección de fábricas, depósitos y transporte de explosivos, armas, cartuchería y sustancias peligrosas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0082_2%20-%20ECP_Documento%20publicado.pdf/1b9237a9-8c6b-007b-8069-e95d065c0c4e?version=2.0&t=1793361940579&download=true",
+     "nivel": 2,
+     "familia": "Seguridad y Medio Ambiente",
+     "encaje": "directo",
+     "evidencia": "…s y manuales, tales como scanner, solicitud de documentación, comprobación de autorizaciones, albaranes, arco detector de metales, entre otros, para evitar la entrada de personas y material no autorizado. IC1.1 Las personas, vehículo y mer…"
+    },
+    {
+     "codigo": "ECP0422_2",
+     "titulo": "Triturar, moler y micronizar los minerales, rocas y otros materiales",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0422_2%20-%20ECP_Documento%20publicado.pdf/e3d0a7cf-b517-2b55-3fe0-21aecf562ca0?version=2.0&t=1793269969863&download=true",
+     "nivel": 2,
+     "familia": "Industrias Extractivas",
+     "encaje": "directo",
+     "evidencia": "…nsportadores neumáticos. Trasportadores hidráulicos. Clasificadores de rastrillos. Clasificadores de espiral. Detectores de metales. Rejillas fijas. Machacadoras de mandíbulas. Machacadoras giratorias. Trituradoras giratorias de cono. Girogr…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Seguridad, industria alimentaria, arqueología.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 6
+    }
+   },
+   "pista": "Gana experiencia de electromagnetismo.",
+   "requiere": null
+  },
+  {
+   "id": "analizador-espectro",
+   "etiqueta": "Analizador de espectro",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 2,
+   "tipo": "instrumento",
+   "definicion": "Muestra cuánta potencia tiene una señal en cada frecuencia: qué emisoras, interferencias o armónicos hay.",
+   "principio": "Análisis de Fourier",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP0118_2",
+     "titulo": "Instalar y mantener equipos electrónicos de audio",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0118_2%20-%20ECP_Documento%20publicado.pdf/fc6a924f-ec4f-d5b3-2885-f6cbd34bdedc?version=2.0&t=1793267362076&download=true",
+     "nivel": 2,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…vos con grabador/lector óptico -DVD, CD, Blu-ray, otros-. Generadores de frecuencia. Fuentes de alimentación. Analizadores de espectro y Analizadores en Tiempo Real, RTA. Equipos informáticos de documentación y registro: software informático es…"
+    },
+    {
+     "codigo": "ECP2337_2",
+     "titulo": "Instalar sistemas de telecomunicaciones y servicios auxiliares en infraestructuras ferroviarias",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2337_2%20-%20ECP_Documento%20publicado.pdf/a4e39e20-2b2c-2848-2bde-6860bb3caa9f?version=2.0&t=1793694141858&download=true",
+     "nivel": 2,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "… comprobador- certificador de cableado, medidor de aislamiento, fuentes de luz, medidores de potencia óptica, analizador de espectros, comprobador de enlaces, entre otros. Equipamientos y materiales, como dispositivos de telecomunicaciones, me…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Telecomunicaciones, audio, compatibilidad electromagnética.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 24
+    }
+   },
+   "pista": "Gana experiencia de electromagnetismo.",
+   "requiere": {
+    "nodo": "antena-rf"
+   }
+  },
+  {
+   "id": "magnetometro",
+   "etiqueta": "Magnetómetro",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Mide la intensidad y la dirección del campo magnético, incluido el terrestre.",
+   "principio": "Magnetismo",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Brújulas electrónicas, prospección, arqueología.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 18
+    }
+   },
+   "pista": "Gana experiencia de electromagnetismo.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "detector-metales"
+     },
+     {
+      "nodo": "efecto-hall"
+     }
+    ]
+   }
+  },
+  {
+   "id": "campo-electrico",
+   "etiqueta": "Medidor de campo eléctrico",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Mide la intensidad del campo eléctrico en un punto, de origen atmosférico, de una línea eléctrica o de un emisor de radio.",
+   "principio": "Campo eléctrico",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Tormentas, exposición a líneas eléctricas, emisiones de radio.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 12
+    }
+   },
+   "pista": "Gana experiencia de electromagnetismo.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "antena-rf"
+     },
+     {
+      "nodo": "detector-metales"
+     }
+    ]
+   }
+  },
+  {
+   "id": "fluxgate",
+   "etiqueta": "Magnetómetro fluxgate",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Magnetómetro con un núcleo magnético que se satura de forma alterna; un campo externo desequilibra esa saturación y se mide en una bobina.",
+   "principio": "Saturación magnética",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Satélites, observatorios geomagnéticos, detección de munición enterrada.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 60
+    }
+   },
+   "pista": "Gana mucha experiencia de electromagnetismo.",
+   "requiere": {
+    "nodo": "magnetometro"
+   }
+  },
+  {
+   "id": "sdr",
+   "etiqueta": "Radio definida por software (SDR)",
+   "alias": [
+    "SDR"
+   ],
+   "rama": "electromagnetismo",
+   "nivel": 3,
+   "tipo": "instrumento",
+   "definicion": "Receptor o transmisor que digitaliza la señal de radio pronto y hace por programa el filtrado y la demodulación que antes hacían circuitos.",
+   "principio": "Procesado digital de señales",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Radioafición, satélites, investigación del espectro.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 40
+    }
+   },
+   "pista": "Gana mucha experiencia de electromagnetismo.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "analizador-espectro"
+     },
+     {
+      "nodo": "antena-rf"
+     }
+    ]
+   }
+  },
+  {
+   "id": "radiogoniometria",
+   "etiqueta": "Radiogoniometría",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 3,
+   "tipo": "tecnica",
+   "definicion": "Determina la dirección de la que llega una señal de radio; con varias direcciones se sitúa el emisor.",
+   "principio": "Directividad de antenas",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Rescate, seguimiento de fauna con collares emisores, control del espectro.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 50
+    }
+   },
+   "pista": "Gana mucha experiencia de electromagnetismo.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "antena-rf"
+     },
+     {
+      "o": [
+       {
+        "nodo": "matriz-microfonos"
+       },
+       {
+        "nodo": "analizador-espectro"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "squid",
+   "etiqueta": "SQUID",
+   "alias": [],
+   "rama": "electromagnetismo",
+   "nivel": 4,
+   "tipo": "sensor",
+   "definicion": "Anillo superconductor con uniones Josephson que detecta campos magnéticos extremadamente débiles; funciona a muy baja temperatura.",
+   "principio": "Superconductividad y efecto Josephson",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Magnetoencefalografía, física de materiales.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 120
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "fluxgate"
+     },
+     {
+      "nodo": "detector-criogenico"
+     }
+    ]
+   }
+  },
+  {
+   "id": "magnetometro-atomico",
+   "etiqueta": "Magnetómetro atómico",
+   "alias": [
+    "Magnetómetro de bombeo óptico"
+   ],
+   "rama": "electromagnetismo",
+   "nivel": 5,
+   "tipo": "sensor",
+   "definicion": "Mide el campo magnético por cómo cambia la respuesta de un vapor de átomos iluminado con láser.",
+   "principio": "Bombeo óptico",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Medicina, geofísica, física fundamental.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "electromagnetismo": 200
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "fluxgate"
+     },
+     {
+      "nodo": "reloj-atomico"
+     }
+    ]
+   }
+  },
+  {
+   "id": "barometro",
+   "etiqueta": "Barómetro",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Mide la presión atmosférica, que baja con la altitud y cambia con el tiempo meteorológico.",
+   "principio": "Presión atmosférica",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1651_2",
+     "titulo": "Ejecutar las técnicas de gobierno de embarcaciones a vela con aparejo libre con eficacia y seguridad",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1651_2%20-%20ECP_Documento%20publicado.pdf/04c90d52-4a5e-c726-23e4-8ef28613d9da?version=3.0&t=1793264141122&download=true",
+     "nivel": 2,
+     "familia": "Actividades Físicas y Deportivas",
+     "encaje": "directo",
+     "evidencia": "… la magnitud de su fuerza. IC1.4 Los aparatos de medición y predicción de fenómenos atmosféricos (anemómetro, barómetro, termómetro, veleta), se identifican y manejan, interpretando y relacionando sus datos con las pautas a segui…"
+    },
+    {
+     "codigo": "ECP2505_2",
+     "titulo": "Mantener redes de conductos de climatización y ventilación-extracción",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2505_2%20-%20ECP_Documento%20publicado.pdf/a03c753f-e10b-a48c-58eb-e9f063abe429?version=2.0&t=1793348726530&download=true",
+     "nivel": 2,
+     "familia": "Instalación y Mantenimiento",
+     "encaje": "directo",
+     "evidencia": "…las operaciones. IC1.3 El material y los aparatos de medición y comprobación para las operaciones a realizar (barómetro, anemómetro, caudalímetros, termómetro, entre otros) se seleccionan, validando el estado de mantenimiento y l…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Meteorología, altímetros, navegación.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 9
+    }
+   },
+   "pista": "Gana experiencia de química y medioambiente.",
+   "requiere": null
+  },
+  {
+   "id": "higrometro",
+   "etiqueta": "Higrómetro",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Mide la humedad del aire; los electrónicos suelen usar un material que cambia su capacidad eléctrica al absorber agua.",
+   "principio": "Absorción de vapor de agua",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1479_2",
+     "titulo": "Realizar operaciones de propagación de plantas en vivero",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1479_2%20-%20ECP_Documento%20publicado.pdf/9f3e3658-6adf-02ee-1501-cc15250d66d7?version=3.0&t=1793266514058&download=true",
+     "nivel": 2,
+     "familia": "Agraria",
+     "encaje": "directo",
+     "evidencia": "…tas. Equipos de riego y fertirrigación. Equipo de protección individual (EPI). Conductivímetros. Termómetros, higrómetros y pH-metros. Equipos informáticos. Cámaras frigoríficas. Cámaras germinadoras y de cultivo. Invernaderos y um…"
+    },
+    {
+     "codigo": "ECP1811_2",
+     "titulo": "Producir plantas micorrizadas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1811_2%20-%20ECP_Documento%20publicado.pdf/765a9567-0d61-249d-f83c-f79d3061403a?version=3.0&t=1793266570765&download=true",
+     "nivel": 2,
+     "familia": "Agraria",
+     "encaje": "directo",
+     "evidencia": "…rgoneta, coche o empresa de transporte. Cámaras frigoríficas. Equipos de riego y fertirrigación. Termómetros, higrómetros, pH-metros. Equipos y material para la limpieza y desinfección y gestión de residuos. Equipo de protección in…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Viveros, cultivo de setas, conservación, meteorología.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 6
+    }
+   },
+   "pista": "Gana experiencia de química y medioambiente.",
+   "requiere": null
+  },
+  {
+   "id": "termistor",
+   "etiqueta": "Termistor",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Resistencia cuyo valor cambia mucho con la temperatura; midiéndola se conoce la temperatura.",
+   "principio": "Variación de la resistencia con la temperatura",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2392_3",
+     "titulo": "Gestionar la puesta en marcha y operación de los sistemas de intercambio geotérmico en circuito cerrado",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2392_3%20-%20ECP_Documento%20publicado.pdf/6f3e36d0-ec3e-011a-2f98-59055e9b7a61?version=2.0&t=1793267330658&download=true",
+     "nivel": 3,
+     "familia": "Energía y Agua",
+     "encaje": "relacionado",
+     "evidencia": "…n la instrumentación de la bomba de calor y con los equipos externos de comprobación (termómetro diferencial, termopares, entre otros), verificando que se ajustan a los de referencia (los del proyecto) y a las especificaciones del…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Termostatos, electrodomésticos, coches.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 3
+    }
+   },
+   "pista": "Gana experiencia de química y medioambiente.",
+   "requiere": null
+  },
+  {
+   "id": "ph",
+   "etiqueta": "Medidor de pH",
+   "alias": [
+    "pH-metro"
+   ],
+   "rama": "quimica",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Mide la acidez de una disolución con un electrodo cuya tensión depende de la concentración de iones de hidrógeno.",
+   "principio": "Potencial electroquímico",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1479_2",
+     "titulo": "Realizar operaciones de propagación de plantas en vivero",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1479_2%20-%20ECP_Documento%20publicado.pdf/9f3e3658-6adf-02ee-1501-cc15250d66d7?version=3.0&t=1793266514058&download=true",
+     "nivel": 2,
+     "familia": "Agraria",
+     "encaje": "directo",
+     "evidencia": "…e riego y fertirrigación. Equipo de protección individual (EPI). Conductivímetros. Termómetros, higrómetros y pH-metros. Equipos informáticos. Cámaras frigoríficas. Cámaras germinadoras y de cultivo. Invernaderos y umbráculos. In…"
+    },
+    {
+     "codigo": "ECP0370_3",
+     "titulo": "Realizar los procedimientos de las fases preanalítica y postanalítica en el laboratorio clínico",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0370_3%20-%20ECP_Documento%20publicado.pdf/a2d2c502-bd70-3abe-f56c-0d7ea2dd7eda?version=2.0&t=1793361485997&download=true",
+     "nivel": 3,
+     "familia": "Sanidad",
+     "encaje": "directo",
+     "evidencia": "…ficos. Agitadores. Baños termostáticos. Estufas. Balanzas Microscopios ópticos. Microscopio de fluorescencia. pHmetro. Destiladores de agua. Equipos modulares de distribución de muestras. Sistemas informáticos de gestión. Redes…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Suelos, riego, viveros, laboratorio, depuradoras.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 12
+    }
+   },
+   "pista": "Gana experiencia de química y medioambiente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "termistor"
+     },
+     {
+      "nodo": "higrometro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ndir",
+   "etiqueta": "Sensor NDIR",
+   "alias": [
+    "Infrarrojo no dispersivo"
+   ],
+   "rama": "quimica",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Mide la concentración de un gas, como el CO₂, por cuánta luz infrarroja absorbe en la longitud de onda característica de ese gas.",
+   "principio": "Absorción infrarroja",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1194_3",
+     "titulo": "Evaluar la eficiencia energética de las instalaciones de edificios",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1194_3%20-%20ECP_Documento%20publicado.pdf/456b1f92-969d-3e3a-3d92-face3a8f4ca9?version=2.0&t=1793267321782&download=true",
+     "nivel": 3,
+     "familia": "Energía y Agua",
+     "encaje": "relacionado",
+     "evidencia": "…talaciones, analizadores de red, cámaras termográficas, sensores de ultrasonidos para detectar fugas de aire, sensores de CO2, sondas de presión diferencial (para filtros). Anemómetro de hilo, máquina de diagnosis de climatizadoras y e…"
+    }
+   ],
+   "aplicacion": {
+    "real": "CO₂ en interiores, invernaderos, emisiones.",
+    "juego": "La huella de carbono (H7)."
+   },
+   "logro": {
+    "xp": {
+     "quimica": 25
+    }
+   },
+   "pista": "Gana experiencia de química y medioambiente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "particulas"
+     },
+     {
+      "nodo": "termistor"
+     }
+    ]
+   }
+  },
+  {
+   "id": "particulas",
+   "etiqueta": "Sensor de partículas",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "Cuenta y mide las partículas del aire por la luz que dispersan al cruzar un haz (PM10, PM2,5).",
+   "principio": "Dispersión de la luz",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP0562_3",
+     "titulo": "Desarrollar los procesos y determinar los procedimientos operativos para la producción de derivados de cereales y de dulces",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0562_3%20-%20ECP_Documento%20publicado.pdf/c35e9287-a630-6d32-1916-8da6860164c5?version=2.0&t=1793359251722&download=true",
+     "nivel": 3,
+     "familia": "Industrias Alimentarias",
+     "encaje": "relacionado",
+     "evidencia": "…, ordenadores personales. Registradoras automáticas de parámetros de control ambiental (temperatura, humedad, partículas en suspensión). Información utilizada o generada Plan y objetivos de producción generales de la empresa y particulares de s…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Calidad del aire, salas limpias.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 20
+    }
+   },
+   "pista": "Gana experiencia de química y medioambiente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "barometro"
+     },
+     {
+      "nodo": "higrometro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sensor-electroquimico",
+   "etiqueta": "Sensor electroquímico de gases",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 2,
+   "tipo": "sensor",
+   "definicion": "El gas reacciona en un electrodo y produce una corriente proporcional a su concentración.",
+   "principio": "Reacciones de oxidación y reducción",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP0342_3",
+     "titulo": "Aplicar técnicas instrumentales para el análisis químico, evaluando e informando de los resultados",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0342_3%20-%20ECP_Documento%20publicado.pdf/1c1b69ae-f7a9-7702-485b-67079d2f5e65?version=2.0&t=1793361380975&download=true",
+     "nivel": 3,
+     "familia": "Química",
+     "encaje": "relacionado",
+     "evidencia": "…rencia. Equipos específicos de análisis y de técnicas Página: 5 de 5 instrumentales: métodos ópticos, métodos electroquímicos y métodos cromatográficos. Análisis bioquímicos. Equipos de protección individual. Fichas de seguridad de pro…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Detectores de monóxido de carbono, de oxígeno y de gases tóxicos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 16
+    }
+   },
+   "pista": "Gana experiencia de química y medioambiente.",
+   "requiere": {
+    "nodo": "ph"
+   }
+  },
+  {
+   "id": "fotoionizacion",
+   "etiqueta": "Detector de fotoionización (PID)",
+   "alias": [
+    "PID"
+   ],
+   "rama": "quimica",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Una lámpara ultravioleta ioniza los compuestos orgánicos volátiles del aire y la corriente de iones indica su concentración.",
+   "principio": "Fotoionización",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Suelos contaminados, seguridad industrial, emergencias.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 40
+    }
+   },
+   "pista": "Gana mucha experiencia de química y medioambiente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "sensor-electroquimico"
+     },
+     {
+      "nodo": "ndir"
+     }
+    ]
+   }
+  },
+  {
+   "id": "fluorimetro",
+   "etiqueta": "Fluorímetro",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 3,
+   "tipo": "instrumento",
+   "definicion": "Ilumina la muestra con una longitud de onda y mide la luz que reemite (fluorescencia); sirve para medir clorofila, contaminantes o marcadores.",
+   "principio": "Fluorescencia",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1539_3",
+     "titulo": "Realizar procedimientos biotecnológicos a nivel celular en microorganismos, células animales, vegetales y humanas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1539_3%20-%20ECP_Documento%20publicado.pdf/0a37510f-d4f6-ca22-154d-c56576188e56?version=2.0&t=1793361368578&download=true",
+     "nivel": 3,
+     "familia": "Química",
+     "encaje": "relacionado",
+     "evidencia": "…ipos de microscopía óptica. Microscopio invertido. Equipos de microscopía confocal. Equipos de microscopía de fluorescencia. Citómetro de flujo. Contadores de células. Instalaciones de criogenia. Nitrógeno líquido. Reactores biológic…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Calidad del agua, fotosíntesis, biología molecular.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 50
+    }
+   },
+   "pista": "Gana mucha experiencia de química y medioambiente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "ndir"
+     },
+     {
+      "nodo": "camara-multiespectral"
+     }
+    ]
+   }
+  },
+  {
+   "id": "raman",
+   "etiqueta": "Espectrometría Raman",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 4,
+   "tipo": "tecnica",
+   "definicion": "Ilumina con un láser y analiza la pequeña parte de luz dispersada con otra energía, que es una huella de las vibraciones de las moléculas.",
+   "principio": "Dispersión Raman",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP2702_3",
+     "titulo": "Aplicar técnicas instrumentales de análisis de alhajas y gemas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP2702_3%20-%20ECP_Documento%20publicado.pdf/377769f0-e0f0-1294-8cdf-bd5f76ddc022?version=3.0&t=1793266935710&download=true",
+     "nivel": 3,
+     "familia": "Artes y Artesanías",
+     "encaje": "directo",
+     "evidencia": "…icitando otros ensayos más específicos como la Fluorescencia de Rayos X, la Espectroscopia Infrarroja (FTIR), Raman o análisis radiográfico de Rayos X. IC5.2 Las gemas se someten al polariscopio/dicroscopio determinando si so…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Identificar minerales, gemas, fármacos y pigmentos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 100
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "fluorimetro"
+     },
+     {
+      "o": [
+       {
+        "nodo": "lidar"
+       },
+       {
+        "nodo": "interferometria-laser"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "biosensor",
+   "etiqueta": "Biosensor",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 5,
+   "tipo": "sensor",
+   "definicion": "Combina un elemento biológico (enzima, anticuerpo, ADN, célula) que reconoce una sustancia con un transductor que convierte ese reconocimiento en señal.",
+   "principio": "Reconocimiento biológico",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Glucómetros, test rápidos, detección de toxinas en agua.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 180
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "sensor-electroquimico"
+     },
+     {
+      "nodo": "fluorimetro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "espectrometria-masas",
+   "etiqueta": "Espectrometría de masas",
+   "alias": [],
+   "rama": "quimica",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Ioniza la muestra y separa los iones según su relación masa/carga: identifica y cuantifica moléculas y elementos.",
+   "principio": "Movimiento de iones en campos eléctricos y magnéticos",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1740_3",
+     "titulo": "Realizar análisis de biología molecular en muestras biológicas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1740_3%20-%20ECP_Documento%20publicado.pdf/2f37f360-7f05-a340-b8c5-2a27db06fb0f?version=3.0&t=1793266528752&download=true",
+     "nivel": 3,
+     "familia": "Agraria",
+     "encaje": "directo",
+     "evidencia": "…, una vez separadas, con los enzimas específicos para su identificación. IC7.6 Los péptidos se analizan en el espectrómetro de masas, consultando la base de datos para la identificación de la proteína. IC7.7 Los resultados se validan técnicam…"
+    }
+   ],
+   "aplicacion": {
+    "real": "Proteómica, contaminantes, datación, control antidopaje.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "quimica": 160
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "raman"
+     },
+     {
+      "nodo": "fotoionizacion"
+     }
+    ]
+   }
+  },
+  {
+   "id": "fotodiodo",
+   "etiqueta": "Fotodiodo",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 1,
+   "tipo": "sensor",
+   "definicion": "Diodo semiconductor que genera una corriente proporcional a la luz que recibe.",
+   "principio": "Efecto fotoeléctrico interno",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Fibra óptica, mandos a distancia, sensores de luz.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 3
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": null
+  },
+  {
+   "id": "geiger",
+   "etiqueta": "Contador Geiger-Müller",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 2,
+   "tipo": "instrumento",
+   "definicion": "Tubo con gas a alta tensión: cada partícula ionizante que lo atraviesa provoca una descarga que se cuenta como un «clic».",
+   "principio": "Ionización de un gas",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Protección radiológica, minería, laboratorios.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 10
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "nodo": "fotodiodo"
+   }
+  },
+  {
+   "id": "dosimetro",
+   "etiqueta": "Dosímetro",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 2,
+   "tipo": "instrumento",
+   "definicion": "Mide la dosis de radiación ionizante acumulada por una persona o un lugar.",
+   "principio": "Ionización y dosis absorbida",
+   "estado": "candidato",
+   "formaciones": [
+    {
+     "codigo": "ECP1274_3",
+     "titulo": "Supervisar el mantenimiento de equipos de electromedicina y sus instalaciones asociadas",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP1274_3_RV_23%20-%20ECP_Documento%20publicado.pdf/939a1e8c-108f-96fa-5c96-7c886e20a28f?version=1.0&t=1777879201612&download=true",
+     "nivel": 3,
+     "familia": "Electricidad y Electrónica",
+     "encaje": "directo",
+     "evidencia": "…ección (guantes, gafas, delantales plomados, mascarillas, entre otros) y de monitorización de dichos riesgos (dosímetros, analizadores, entre otros). IC5.6 Los procedimientos de actuación ante una anomalía, incidente o accidente l…"
+    },
+    {
+     "codigo": "ECP0389_3",
+     "titulo": "Operar con la dosimetría en radioterapia, aplicando los fundamentos fisicomatemáticos en el uso de las radiaciones ionizantes",
+     "url": "https://incual.educacion.gob.es/documents/20195/21062896/ECP0389_3%20-%20ECP_Documento%20publicado.pdf/1ef40d26-dff1-3ac5-ca22-c6508db2cab8?version=2.0&t=1793361428635&download=true",
+     "nivel": 3,
+     "familia": "Sanidad",
+     "encaje": "directo",
+     "evidencia": "Página: 1 de 5 Estándar de competencias profesionales Operar con la dosimetría en radioterapia, aplicando los fundamentos fisicomatemáticos en el uso de las radiaciones ionizantes Familia …"
+    }
+   ],
+   "aplicacion": {
+    "real": "Hospitales, centrales nucleares, radiología industrial.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 15
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "nodo": "fotodiodo"
+   }
+  },
+  {
+   "id": "centelleador",
+   "etiqueta": "Centelleador",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "Material que emite un destello de luz al absorber radiación; un fotomultiplicador o un fotodiodo lo convierte en señal medible.",
+   "principio": "Centelleo",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Medicina nuclear, física de partículas, espectrometría gamma.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 30
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "geiger"
+     },
+     {
+      "nodo": "dosimetro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "camara-niebla",
+   "etiqueta": "Cámara de niebla",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 3,
+   "tipo": "instrumento",
+   "definicion": "Recipiente con vapor sobresaturado en el que las partículas cargadas dejan rastros visibles de gotitas al ionizar el aire.",
+   "principio": "Condensación sobre iones",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Divulgación y enseñanza de la radiación.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 35
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "nodo": "geiger"
+   }
+  },
+  {
+   "id": "detector-semiconductor",
+   "etiqueta": "Detector semiconductor",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 3,
+   "tipo": "sensor",
+   "definicion": "La radiación crea pares de cargas en un cristal semiconductor (silicio, germanio) y la carga recogida da la energía depositada.",
+   "principio": "Creación de pares electrón-hueco",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Espectrometría gamma, trazadores de partículas, rayos X.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 40
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "dosimetro"
+     },
+     {
+      "nodo": "fotodiodo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cherenkov",
+   "etiqueta": "Detector Cherenkov",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 4,
+   "tipo": "sensor",
+   "definicion": "Detecta la luz que emite una partícula cargada cuando viaja por un medio más rápido que la luz en ese medio.",
+   "principio": "Radiación de Cherenkov",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Neutrinos, rayos cósmicos, aceleradores.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 80
+    }
+   },
+   "pista": "Solo en grandes instalaciones científicas.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "centelleador"
+     },
+     {
+      "nodo": "fotones-individuales"
+     }
+    ]
+   }
+  },
+  {
+   "id": "telescopio-muones",
+   "etiqueta": "Telescopio de muones",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 4,
+   "tipo": "instrumento",
+   "definicion": "Varias capas de detectores alineadas que registran la trayectoria de cada muón cósmico que las cruza. Es el instrumento de la muografía.",
+   "principio": "Coincidencia de detecciones",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Muografía de volcanes, minas y construcciones.",
+    "juego": "SierraLAB (H11)."
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 100
+    }
+   },
+   "pista": "SierraLAB. Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "detector-semiconductor"
+     },
+     {
+      "o": [
+       {
+        "nodo": "centelleador"
+       },
+       {
+        "nodo": "camara-niebla"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "detector-criogenico",
+   "etiqueta": "Detector criogénico",
+   "alias": [],
+   "rama": "radiacion",
+   "nivel": 5,
+   "tipo": "sensor",
+   "definicion": "Detector enfriado cerca del cero absoluto que mide el minúsculo calentamiento que produce una partícula al chocar.",
+   "principio": "Calorimetría a muy baja temperatura",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Búsqueda de materia oscura, astrofísica de rayos X.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "radiacion": 200
+    }
+   },
+   "pista": "Solo en grandes instalaciones científicas.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "cherenkov"
+     },
+     {
+      "nodo": "telescopio-muones"
+     }
+    ]
+   }
+  },
+  {
+   "id": "fotones-individuales",
+   "etiqueta": "Detección de fotones individuales",
+   "alias": [],
+   "rama": "cuantica",
+   "nivel": 3,
+   "tipo": "tecnica",
+   "definicion": "Detectores (fotodiodos de avalancha, nanohilos superconductores) capaces de registrar un solo fotón.",
+   "principio": "Cuantización de la luz",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Comunicaciones cuánticas, LiDAR de largo alcance, astronomía.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "cuantica": 20
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "lidar"
+     },
+     {
+      "nodo": "fotodiodo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "interferometria-laser",
+   "etiqueta": "Interferometría láser",
+   "alias": [],
+   "rama": "cuantica",
+   "nivel": 3,
+   "tipo": "tecnica",
+   "definicion": "Divide un haz láser en dos caminos y los vuelve a juntar: su interferencia revela cambios de longitud mucho menores que la longitud de onda.",
+   "principio": "Interferencia de ondas",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Ondas gravitacionales, metrología de precisión, vibrometría.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "cuantica": 30
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "o": [
+     {
+      "nodo": "lidar"
+     },
+     {
+      "nodo": "fotones-individuales"
+     }
+    ]
+   }
+  },
+  {
+   "id": "reloj-atomico",
+   "etiqueta": "Reloj atómico",
+   "alias": [],
+   "rama": "cuantica",
+   "nivel": 4,
+   "tipo": "instrumento",
+   "definicion": "Mide el tiempo con la frecuencia de una transición entre niveles de energía de un átomo, que es la misma para todos los átomos de ese tipo.",
+   "principio": "Transiciones atómicas",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Definición del segundo, GPS y Galileo, redes de telecomunicación.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "cuantica": 60
+    }
+   },
+   "pista": "Próximamente.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "interferometria-laser"
+     },
+     {
+      "nodo": "analizador-espectro"
+     }
+    ]
+   }
+  },
+  {
+   "id": "centros-nv",
+   "etiqueta": "Centros NV en diamante",
+   "alias": [],
+   "rama": "cuantica",
+   "nivel": 5,
+   "tipo": "sensor",
+   "definicion": "Defectos del diamante (un nitrógeno junto a un hueco) cuyo espín se lee con luz y responde a campos magnéticos, temperatura y presión a escala nanométrica.",
+   "principio": "Espín de defectos en sólidos",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Imagen magnética de células y circuitos.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "cuantica": 160
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "magnetometria-cuantica"
+     },
+     {
+      "nodo": "fotones-individuales"
+     }
+    ]
+   }
+  },
+  {
+   "id": "interferometria-atomica",
+   "etiqueta": "Interferometría atómica",
+   "alias": [],
+   "rama": "cuantica",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Usa el carácter ondulatorio de átomos muy fríos: se separan y recombinan con láseres y su interferencia mide aceleraciones y rotaciones.",
+   "principio": "Dualidad onda-partícula",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Gravímetros cuánticos, navegación inercial, física fundamental.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "cuantica": 120
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "interferometria-laser"
+     },
+     {
+      "nodo": "reloj-atomico"
+     }
+    ]
+   }
+  },
+  {
+   "id": "magnetometria-cuantica",
+   "etiqueta": "Magnetometría cuántica",
+   "alias": [],
+   "rama": "cuantica",
+   "nivel": 5,
+   "tipo": "tecnica",
+   "definicion": "Familia de técnicas que miden campos magnéticos con estados cuánticos (espines de átomos o de defectos en cristales).",
+   "principio": "Precesión del espín",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Medicina, geofísica, caracterización de materiales.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "cuantica": 140
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "reloj-atomico"
+     },
+     {
+      "o": [
+       {
+        "nodo": "fluxgate"
+       },
+       {
+        "nodo": "squid"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "atomos-rydberg",
+   "etiqueta": "Sensores de átomos de Rydberg",
+   "alias": [],
+   "rama": "cuantica",
+   "nivel": 5,
+   "tipo": "sensor",
+   "definicion": "Átomos excitados a estados muy altos, enormes y muy sensibles a campos eléctricos: sirven como antenas que miden campos de radio.",
+   "principio": "Estados de Rydberg",
+   "estado": "candidato",
+   "formaciones": [],
+   "aplicacion": {
+    "real": "Medida de campos de radiofrecuencia y microondas.",
+    "juego": "—"
+   },
+   "logro": {
+    "xp": {
+     "cuantica": 180
+    }
+   },
+   "pista": "Solo en laboratorios.",
+   "requiere": {
+    "y": [
+     {
+      "nodo": "reloj-atomico"
+     },
+     {
+      "nodo": "sdr"
+     }
+    ]
+   }
+  }
+ ],
+ "relaciones": [
+  {
+   "de": "analizador-espectro",
+   "a": "sdr",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "antena-rf",
+   "a": "atomos-rydberg",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "antena-rf",
+   "a": "radiogoniometria",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "antena-rf",
+   "a": "sdr",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "camara-multiespectral",
+   "a": "fluorimetro",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "centros-nv",
+   "a": "magnetometria-cuantica",
+   "tipo": "es_un",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "detector-semiconductor",
+   "a": "telescopio-muones",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "efecto-hall",
+   "a": "magnetometro",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "fotodiodo",
+   "a": "barrera-fotoelectrica",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "fotodiodo",
+   "a": "centelleador",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "fotodiodo",
+   "a": "fotones-individuales",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "fotones-individuales",
+   "a": "lidar",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "geiger",
+   "a": "dosimetro",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "geofono",
+   "a": "sismometro",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "gravimetria",
+   "a": "gravimetria-cuantica",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "hidrofono",
+   "a": "sonar",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "infrarrojo-activo",
+   "a": "barrera-fotoelectrica",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "interferometria-atomica",
+   "a": "gravimetria-cuantica",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "interferometria-laser",
+   "a": "fibra-das",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "interferometria-laser",
+   "a": "vibrometria-laser",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "magnetometro",
+   "a": "fluxgate",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "magnetometro",
+   "a": "squid",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "magnetometro-atomico",
+   "a": "magnetometria-cuantica",
+   "tipo": "es_un",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "microfono",
+   "a": "matriz-microfonos",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "ndir",
+   "a": "camara-termica",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "piezoelectricidad",
+   "a": "acelerometro",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "piezoelectricidad",
+   "a": "hidrofono",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "piezoelectricidad",
+   "a": "ultrasonidos",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "pir",
+   "a": "camara-termica",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "radar-doppler",
+   "a": "georradar",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "radar-doppler",
+   "a": "radar-fmcw",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "radar-doppler",
+   "a": "radar-sar",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "radar-fmcw",
+   "a": "radar-milimetrico",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "raman",
+   "a": "fluorimetro",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "reloj-atomico",
+   "a": "magnetometro-atomico",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "sensor-electroquimico",
+   "a": "ph",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "sensor-inductivo",
+   "a": "detector-metales",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "telescopio-muones",
+   "a": "muografia",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "terahercios",
+   "a": "radar-milimetrico",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "tof-optico",
+   "a": "lidar",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "tomografia-rayos-x",
+   "a": "tomografia-neutrones",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "ultrasonidos",
+   "a": "sonar",
+   "tipo": "comparte_principio",
+   "capa": "ciencia",
+   "estado": "candidato"
+  },
+  {
+   "de": "ultrasonidos",
+   "a": "tomografia-ultrasonica",
+   "tipo": "es_base_de",
+   "capa": "ciencia",
+   "estado": "candidato"
+  }
+ ],
+ "experiencia": {
+  "lidar_aviso": {
+   "percepcion": 1,
+   "texto": "Esquivas un choque que avisó el LiDAR"
+  },
+  "km_mundo": {
+   "percepcion": 1,
+   "texto": "Cada 5 km de carretera"
+  },
+  "vigilante_esquivado": {
+   "percepcion": 2,
+   "texto": "Pasas junto a un vigilante sin que te vea"
+  },
+  "radio_tema": {
+   "acustica": 1,
+   "electromagnetismo": 1,
+   "texto": "Pones un tema nuevo en la radio"
+  },
+  "pelea_ganada": {
+   "acustica": 3,
+   "texto": "Ganas una pelea"
+  },
+  "golpe_fuerte": {
+   "acustica": 1,
+   "texto": "Un choque fuerte: lo notas en todo el cuerpo"
+  },
+  "charco_limpio": {
+   "quimica": 2,
+   "texto": "Limpias un charco de residuos"
+  },
+  "espacio_natura": {
+   "quimica": 5,
+   "texto": "Visitas un espacio de la Red Natura 2000"
+  },
+  "wtf_charla": {
+   "quimica": 3,
+   "texto": "Hablas con WTF en su campamento"
+  },
+  "analisis_campo": {
+   "quimica": 2,
+   "percepcion": 2,
+   "texto": "Analizas árboles, aves o agua en un espacio natural y lo apuntas en la libreta"
+  },
+  "despiece": {
+   "electromagnetismo": 5,
+   "percepcion": 3,
+   "texto": "Montas un módulo en la furgo"
+  },
+  "terminal": {
+   "electromagnetismo": 2,
+   "texto": "Usas el terminal de la red"
+  },
+  "rescate_fauna": {
+   "quimica": 3,
+   "percepcion": 2,
+   "texto": "Rescatas un animal desmayado y lo llevas al hospital de fauna de WTF (o avisas a su equipo si es una especie protegida)"
+  },
+  "reciclaje": {
+   "quimica": 2,
+   "texto": "Entregas basura clasificada en el centro de reciclaje de WTF"
+  },
+  "voluntariado_wtf": {
+   "quimica": 2,
+   "percepcion": 1,
+   "texto": "Haces un turno de voluntariado con WTF (limpieza y censo)"
+  },
+  "turno_inventrolla": {
+   "electromagnetismo": 2,
+   "acustica": 1,
+   "texto": "Haces un turno en la nave de InventRolla, junto al grupo electrógeno"
+  }
+ }
+}
