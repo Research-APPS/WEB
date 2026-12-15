@@ -23,7 +23,7 @@ NIVELES = ROOT / "content" / "juego" / "niveles"
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js")
 # El cómic publicado (lo vuelca Comic Stage): de él salen los sueños de la furgo.
 COMIC = ROOT / "content" / "comic"
 

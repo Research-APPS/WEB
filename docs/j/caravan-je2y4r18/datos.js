@@ -23,10 +23,12 @@ window.CARAVAN = {
     "U": "hospital de fauna de WTF", "x": "contenedores de reciclaje", "b": "recepción de WTF", "1": "taller de WTF",
     // naves de InventRolla en el mapa abierto
     "g": "grupo electrógeno",
+    // bajo tierra: cuando el micelio negro se acumula, la tierra te traga
+    "2": "tierra del túnel", "3": "roca", "4": "tele encendida", "5": "un hueco para sentarse",
   },
-  pasable: ".Fm-=|+A_zef",       // a pie
+  pasable: ".Fm-=|+A_zef2",       // a pie
   // Lo que tapa la vista de los vigilantes (los barrotes, los charcos y las mesas bajas no).
-  opaco: "WC#LRDYQGTVPNlktvgsUb1",
+  opaco: "WC#LRDYQGTVPNlktvgsUb1345",
   // Huella de carbono: a partir de este valor viene el INABA (en carretera, drones y patrullas; en ciudad, un coche).
   limiteHuella: 100,
   // Música (temas de Radio Micelio en musica/<id>.json, generados con juego_musica.py). Manda lo más concreto:
@@ -184,6 +186,11 @@ window.CARAVAN = {
   // Vives con el tío Pedro desde los 11 años y ahora tienes 31: te manda recados y te obliga a traerle la furgo para
   // sentirla cerca. Cada encargo de quien te manda cosas sube su hartómetro (0–100). Con el del tío Pedro lleno ya no
   // aguantas más: camperizas la furgo en el taller de Bill el Púas y te vas a vivir en ella. Dormir en ella baja todos.
+  // Conejos mutantes: les sale micelio de las patas. Si los molestas mucho (A a su lado), te muerden y te sale micelio de
+  // los pies: vas más lento y dejas un rastro verde que se vuelve negro. Demasiado micelio negro a la vez y la tierra te
+  // traga (subsuelo). Tiempos en segundos de juego.
+  micelio: { molestias: 3, dura: 30, lento: 1.7, verde: 6, negro: 30, limite: 60, aviso: 0.7 },
+  subsuelo: { mapa: "subsuelo", x: 1, y: 2, dir: "derecha", rondas: 10, fallos: 3, ventana: 1.25 },
   recados: {
     hartometro: {
       pedro: { nombre: "Tío Pedro", npcs: ["tio-pedro"], baja: 0 },     // no se te pasa mientras vivas con él
@@ -305,6 +312,26 @@ window.CARAVAN = {
         { accion: "lidar_aviso", n: 2, texto: "Que el LiDAR te avise de 2 choques", pide: ["Deja que las máquinas te avisen: que el LiDAR te salve de dos choques."], hecho: ["¿Ves? No estás solo al volante."] },
       ],
       final: ["La red crece cada vez que alguien se engancha. Sigue enganchando."],
+      // Tamen es de los 40Pop: antes de nada, examen de conducta. Se aprueba contestando lo más «normal», lo que
+      // diría cualquiera que solo escucha lo que suena. Tres preguntas al azar; con dos bien, aprobado.
+      examen: {
+        intro: ["Antes de nada: soy de los 40Pop. Y en los 40Pop no se habla con cualquiera.", "Examen de conducta. Contesta lo que contestaría una persona normal."],
+        preguntas: 3, minimo: 2,          // en cada pregunta, la primera opción es la «buena» (se barajan al mostrarlas)
+        bien: ["Correcto. Eso es lo que hace la gente.", "Bien. Muy normal.", "Exacto. Ni se te ocurra pensar otra cosa."],
+        mal: ["Mmm. Eso no lo diría nadie normal.", "Raro. Muy raro. Apuntado.", "¿Y eso de dónde lo has sacado?"],
+        lista: [
+          { p: "Suena una canción que no conoces. ¿Qué haces?", ops: ["La salto: si no está en la lista, no existe", "La busco y escucho el disco entero", "Pregunto quién la ha puesto"] },
+          { p: "¿Cuántas veces hay que oír la canción del verano para que te guste?", ops: ["Las que haga falta: al final gusta", "Una, si es buena", "Ninguna, prefiero el silencio"] },
+          { p: "Un grupo de tu barrio toca esta noche en un bar. ¿Vas?", ops: ["Si no sale en la radio, no es un grupo", "Claro, y me compro su maqueta", "Depende de lo que toquen"] },
+          { p: "¿Qué es la cultura?", ops: ["Lo que está en el número uno", "Lo que hace la gente", "Una pregunta difícil"] },
+          { p: "Se acaba tu serie favorita. ¿Ahora qué?", ops: ["Pongo la que todo el mundo comenta", "Leo un libro", "Salgo a la calle"] },
+          { p: "En la cola, alguien canta algo en un idioma que no sale en ninguna lista.", ops: ["Subo el volumen de los cascos", "Le pregunto qué canta", "Canto con él"] },
+          { p: "¿Para qué sirve un concierto?", ops: ["Para grabarlo con el móvil y subirlo", "Para escuchar música juntos", "Para bailar"] },
+          { p: "Si mañana todo el mundo escucha lo mismo…", ops: ["Por fin, paz", "Qué aburrimiento", "Yo me busco otra cosa"] },
+        ],
+        aprueba: ["Aprobado. Eres lo bastante normal para la red."],
+        suspende: ["Suspendido. Vuelve cuando sepas lo que suena.", "Hoy no hay encargo para ti."],
+      },
     },
     amethystos: {
       nombre: "Amethystos", rama: "quimica", paisaje: "amatista",
@@ -350,6 +377,37 @@ window.CARAVAN = {
   furgoInicio: { mapa: "barrio", x: 152, y: 168, ang: 0 },
 
   mapas: {
+    // Bajo tierra: pasillos a oscuras con teles que solo dan guerra y catástrofes. Al fondo, un hueco para meditar.
+    subsuelo: {
+      nombre: "Bajo tierra", subsuelo: true, oscuro: true,
+      filas: [
+        "333333333333333333333333333333",
+        "333343333433334333343333333333",
+        "322222222222222222222333333333",
+        "333333333333333333332333333333",
+        "333333333333333333332433333333",
+        "333333334333433334332333333333",
+        "333333222222222222222333333333",
+        "333333233333333333333333333333",
+        "333334243333333333333333333333",
+        "333333233343333433334333433333",
+        "333333222222222222222222222333",
+        "333333333333333333333333332433",
+        "333333333333333433433343342333",
+        "333333333333352222222222222333",
+        "333333333333333334333433333333",
+        "333333333333333333333333333333",
+      ],
+      puertas: [],
+      carteles: [
+        { x: 13, y: 13, meditar: true, texto: "Un hueco en la roca, del tamaño justo para sentarse." },
+        ...[[4, 1], [9, 1], [14, 1], [19, 1], [21, 4], [17, 5], [12, 5], [8, 5], [5, 8], [7, 8], [10, 9], [15, 9], [20, 9], [24, 9],
+          [27, 11], [25, 12], [22, 12], [18, 12], [15, 12], [17, 14], [21, 14]].map(([x, y], i) => ({ x, y,
+          texto: ["Una tele: una ciudad en llamas. Cambias de canal: otra.", "Una tele: el agua se lo lleva todo. El presentador sonríe.",
+            "Una tele: humo negro sobre un campo. Nadie dice dónde es.", "Una tele: sirenas, escombros y un rótulo que pone ÚLTIMA HORA.",
+            "Una tele: tanques. Luego, un anuncio de yogures."][i % 5] })),
+      ],
+    },
     barrio: {
       nombre: "Badajoz · Barrio",
       exterior: true,

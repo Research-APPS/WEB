@@ -172,6 +172,8 @@ window.CaravanPantallas = (() => {
     ['Limpiabajos (desde el contrato con InventRolla): mantén Q junto a la furgo y los coches salen volando', 'Q mantenida o botón «Q quitar»', '△ mantenido', 'Q quitar'],
     ['Dormir donde estés (parado): de noche, hasta las 8; de día, esperas a que anochezca. En la furgo camperizada se descansa más', 'N mantenida', 'L3 (pulsar la palanca)', 'D mantenido'],
     ['Bolsa de basura (contenedores; en carretera, de la basura que lleva la furgo): mantén A y suelta para tirarla delante de un coche', 'Z mantenida', 'X (✕) mantenido', 'A mantenido'],
+    ['Conejo mutante: A a su lado lo molesta; a la tercera, te muerde (micelio en los pies)', 'Z', 'X (✕)', 'A'],
+    ['Meditar bajo tierra: pulsa la letra que salga en el círculo (A o B) antes de que se cierre', 'Z / X', '✕ / ○', 'A / B'],
     ['Robar un coche parado por una bolsa: A a su lado. El conductor sale: A para tumbarlo antes de que te pegue (si te pega, A otra vez · B dejarlo)', 'Z', 'X (✕)', 'A'],
     ['Recoger basura desde la furgo (al lado y despacio: sale un recuadro con «A»)', 'Z o Espacio', 'X (✕)', 'A'],
     ['Rescatar un animal desmayado: A a su lado (en brazos) y A junto a la furgo (al transportín)', 'Z', 'X (✕)', 'A'],
@@ -187,7 +189,7 @@ window.CaravanPantallas = (() => {
     montar('comandos', `<div class="comandos-caja"><h2>Comandos</h2>
       <table><thead><tr><th>Para</th><th>Teclado</th><th>Mando</th><th>Táctil</th></tr></thead>
       <tbody>${COMANDOS.map((f) => `<tr>${f.map((c, i) => (i ? `<td><kbd>${c}</kbd></td>` : `<td>${c}</td>`)).join('')}</tr>`).join('')}</tbody></table>
-      <p>Basura: a pie o en bici, pasa por encima; en la furgo, arrímate despacio y pulsa A. Se lleva al centro de reciclaje de WTF. Animales desmayados por el humo: al hospital de fauna de WTF. Atropellos: con dinero viene el dron del seguro privado; sin dinero, la ambulancia chunga. Cada choque rompe un poco la furgo (🔧 %): Bill el Púas la arregla en Mérida. En los campamentos de WTF tu huella baja sola, despacio.</p>
+      <p>Basura: a pie o en bici, pasa por encima; en la furgo, arrímate despacio y pulsa A. Se lleva al centro de reciclaje de WTF. Animales desmayados por el humo: al hospital de fauna de WTF. Atropellos: con dinero viene el dron del seguro privado; sin dinero, la ambulancia chunga. Cada choque rompe un poco la furgo (🔧 %): Bill el Púas la arregla en Mérida. En los campamentos de WTF tu huella baja sola, despacio. Con micelio en los pies dejas un rastro que se vuelve negro: si hay demasiado negro a la vez, la tierra te traga.</p>
       <button type="button" data-volver>◀ Volver</button></div>`);
     raiz.querySelector('[data-volver]').addEventListener('click', () => abrir(menuPausa ? 'pausa' : 'menu'));
     return true;

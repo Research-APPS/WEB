@@ -253,7 +253,11 @@
         cambios.push(() => { E.suenos += 1; });
       }
     }
+    // Con examen (Tamen, de los 40Pop): lo del encargo solo si apruebas; si suspendes, nada.
+    const deTarea = P.examen ? [] : out, cambiosTarea = P.examen ? [] : cambios;
     const Cons = window.CaravanCompetencias, rama = Cons && Cons.nombreRama ? Cons.nombreRama(P.rama) : P.rama;
+    {
+    const out = deTarea, cambios = cambiosTarea;
     if (t && s.lleva >= t.n) {
       out.push(...lineas(J, t.hecho), `(+${EN.bonus} XP en ${rama.toLowerCase()})`);
       const sig = P.tareas[s.tarea + 1];
@@ -269,17 +273,33 @@
       out.push(...lineas(J, P.tareas[0].pide), `Encargo: ${P.tareas[0].texto}.`);
       cambios.push(() => { s.tarea = 0; s.lleva = 0; });
     } else out.push(...lineas(J, P.final));
+    }
+    let examen = null;
+    if (P.examen) {
+      const X = P.examen, pool = X.lista.slice();
+      out.push(...lineas(J, X.intro));
+      for (let k = 0; k < X.preguntas && pool.length; k++) {
+        const q2 = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+        const ops = q2.ops.map((o, j) => ({ texto: o, buena: j === 0 })).sort(() => Math.random() - 0.5);
+        out.push({ pregunta: q2.p, ops });
+      }
+      out.push({ corte: true, minimo: X.minimo, aprueba: [...lineas(J, X.aprueba), ...deTarea], suspende: lineas(J, X.suspende) });
+      examen = { bien: X.bien, mal: X.mal };
+    }
     cambios.push(() => { s.visto = true; E.ultimoSueno = q; });
-    return { lineas: out, cambios };
+    return { lineas: out, cambios, cambiosTarea: P.examen ? cambiosTarea : [], examen };
   }
 
   // ------------------------------------------------------------------ dormir y soñar
 
-  function dormir(J, enCamper) {
-    const q = QUIENES.length ? elegir() : null;
+  // `quien`: solo para las pruebas (soñar con alguien en concreto).
+  function dormir(J, enCamper, quien) {
+    const q = quien && EN[quien] ? quien : QUIENES.length ? elegir() : null;
     const enc = q ? encuentro(J, q) : null;
-    J.escena('sueno', { quien: q, personaje: q && EN[q], lineas: enc ? enc.lineas : null }, () => {
+    J.escena('sueno', { quien: q, personaje: q && EN[q], lineas: enc ? enc.lineas : null, examen: enc && enc.examen }, (res) => {
       if (enc) enc.cambios.forEach((f) => f());
+      if (enc && res && res.aprobado) enc.cambiosTarea.forEach((f) => f());
+      if (enc && enc.examen) J.rotulo(res && res.aprobado ? '🎧 Examen de los 40Pop: aprobado.' : '🎧 Examen de los 40Pop: suspendido.', 2600);
       const baja = enCamper ? R.dormir.baja : R.dormir.bajaFuera;
       for (const k of Object.keys(E.harto)) E.harto[k] = Math.max(0, E.harto[k] - baja);
       J.psico(R.dormir.psico);
@@ -344,26 +364,75 @@
     },
   };
 
+  // Las líneas son texto; o una pregunta del examen ({ pregunta, ops }: ↑ ↓ y A, o tocarla); o el corte del examen
+  // ({ corte, minimo, aprueba, suspende }), que sigue por un lado o por otro según los aciertos.
   (window.CaravanEscenas = window.CaravanEscenas || {}).sueno = (API, op, fin) => {
-    const P = op.personaje;
-    const textos = op.lineas && op.lineas.length ? op.lineas : ['Duermes del tirón. Esta vez no sueñas nada.'];
+    const P = op.personaje, X = op.examen;
+    const textos = op.lineas && op.lineas.length ? op.lineas.slice() : ['Duermes del tirón. Esta vez no sueñas nada.'];
     const ui = API.ui();
     ui.classList.add('sueno-ui');
-    ui.innerHTML = '<p class="sueno-texto"></p><p class="sueno-pie">A / Z: seguir</p>';
-    const p = ui.querySelector('.sueno-texto');
-    let i = 0, chars = 0, t = 0;
-    const avanzar = () => {
-      if (chars < textos[i].length) { chars = textos[i].length; return; }
+    ui.innerHTML = '<p class="sueno-texto"></p><div class="sueno-ops"></div><p class="sueno-pie">A / Z: seguir</p>';
+    const p = ui.querySelector('.sueno-texto'), caja = ui.querySelector('.sueno-ops'), pie = ui.querySelector('.sueno-pie');
+    let i = 0, chars = 0, t = 0, aciertos = 0, hubo = false, sel = 0, pintada = -1;
+    const azar = (ls) => ls[Math.floor(Math.random() * ls.length)];
+    const actual = () => textos[i];
+    const terminar = () => { ui.classList.remove('sueno-ui'); fin({ aprobado: !hubo || aciertos >= (X && X.minimo) || false, aciertos }); };
+    function siguiente() {
       i += 1; chars = 0;
-      if (i >= textos.length) { ui.classList.remove('sueno-ui'); fin('ok'); }
+      while (i < textos.length && textos[i] && textos[i].corte) {       // el corte: aprueba o suspende
+        const c = textos[i];
+        textos.splice(i, 1, ...(aciertos >= c.minimo ? c.aprueba : c.suspende));
+        hubo = true;
+        X.minimo = c.minimo;
+      }
+      if (i >= textos.length) terminar();
+    }
+    function responder(k) {
+      const q = actual();
+      const bien = q.ops[k].buena;
+      if (bien) aciertos += 1;
+      textos.splice(i + 1, 0, `«${q.ops[k].texto}». ${azar(bien ? X.bien : X.mal)}`);
+      siguiente();
+    }
+    function pintarPregunta() {
+      const q = actual();
+      p.textContent = q.pregunta;
+      caja.innerHTML = '';
+      q.ops.forEach((o, k) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = o.texto; b.className = k === sel ? 'sel' : '';
+        b.addEventListener('click', (e) => { e.stopPropagation(); responder(k); });
+        caja.appendChild(b);
+      });
+      pie.textContent = '↑ ↓ elegir · A responder';
+      pintada = i;
+    }
+    const avanzar = () => {
+      const q = actual();
+      if (q && q.pregunta) return;
+      if (chars < q.length) { chars = q.length; return; }
+      siguiente();
     };
     ui.addEventListener('click', avanzar);
     return {
       actualizar(dt) {
         t += dt;
+        if (i >= textos.length) return;
+        const q = actual();
+        if (q.pregunta) {
+          if (pintada !== i) { sel = 0; pintarPregunta(); }
+          const n = q.ops.length;
+          if (API.Entrada.pulsa('arriba')) { sel = (sel + n - 1) % n; pintarPregunta(); }
+          if (API.Entrada.pulsa('abajo')) { sel = (sel + 1) % n; pintarPregunta(); }
+          if (API.Entrada.pulsa('a')) responder(sel);
+          return;
+        }
+        if (pintada !== -1) { caja.innerHTML = ''; pie.textContent = 'A / Z: seguir'; pintada = -1; }
         if (API.Entrada.pulsa('a') || API.Entrada.pulsa('b')) { avanzar(); if (i >= textos.length) return; }
-        chars = Math.min(textos[i].length, chars + dt * 40);
-        p.textContent = textos[i].slice(0, Math.floor(chars));
+        const tx = actual();
+        if (typeof tx !== 'string') return;
+        chars = Math.min(tx.length, chars + dt * 40);
+        p.textContent = tx.slice(0, Math.floor(chars));
       },
       dibujar(c) {
         const { W, H } = API;

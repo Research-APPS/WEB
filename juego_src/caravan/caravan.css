@@ -378,3 +378,13 @@ body.vertical .b-radio, body.vertical .b-palanca, body.vertical .b-dormir { posi
 body.vertical .b-dormir { right: 0; }
 body.vertical .b-palanca { right: 50px; }
 body.vertical .b-radio { right: 100px; }
+/* examen de los 40Pop en el sueño de Tamen */
+.sueno-ops { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+.sueno-ops:empty { display: none; }
+.sueno-ops button { font: inherit; font-size: clamp(11px, 1.8vw, 14px); text-align: left; padding: 5px 10px; color: #f2ead8;
+  background: #14121ae6; border: 2px solid #6b5a8a; border-radius: 6px; cursor: pointer; }
+.sueno-ops button.sel, .sueno-ops button:hover { border-color: #ffd54a; background: #2c2440; }
+.sueno-ops button.sel::before { content: "▸ "; color: #ffd54a; }
+/* subsuelo: meditar */
+.meditar-texto { margin: 0; padding: 6px 10px; background: #07050ae6; border: 2px solid #6a3fa0; border-radius: 6px;
+  color: #e8dcff; font-size: clamp(11px, 1.9vw, 15px); text-align: center; }

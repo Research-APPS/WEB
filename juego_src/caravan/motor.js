@@ -281,6 +281,9 @@
   // aparcada); textos grandes y puntos de las peleas a pie; conductores tumbados; N mantenida para dormir.
   let danio = 0, robo = null, robado = null, gritos = [], tirados = [], sueno = 0, wtfVisto = null;
   const comboPie = { mult: 1, t: 0, total: 0 };
+  // Micelio en los pies (mordisco de un conejo mutante): segundos que quedan, el rastro de este mapa (verde → negro),
+  // cuándo empezaste a hundirte y dónde te tragó la tierra (para volver ahí si sales del subsuelo).
+  let micelioPies = 0, rastro = [], negros = 0, avisoNegro = false, hundiendo = 0, vuelta = null, sombra = null;
   const bolsasSuelo = {};     // mapa → [{x, y, t}] en píxeles: bolsas de basura tiradas en la calzada
   let coches = [], drones = [], cruce = null, temblor = 0, chispas = [], radioIdx = 0, pitido = 0, escaneado = false;
   const marcas = {};          // mapa → derrapes en el asfalto   // contaminado: huella de gasoil que aún no ha matado conejos
@@ -475,7 +478,7 @@
     if (!mapa.exterior) enBici = false;
     npcs = (mapa.npcs || []).filter((n) => !(n.perro && perroFuera())).map(copiaNpc);
     if (perroFuera() && !destino.furgo) colocarPerro();
-    humo = []; ceniza = []; carga = null; proyectil = null;
+    humo = []; ceniza = []; carga = null; proyectil = null; rastro = []; negros = 0;
     soltarConejos();
     moverCamara(0, true);
     iniciarTrafico();
@@ -583,6 +586,8 @@
     if (inventario.lanzables) inv.push(`🔩 ${inventario.lanzables}`);
     if (inventario.bolsas) inv.push(`🛍 ${inventario.bolsas}`);
     if (robado) inv.push('🚗 robado');
+    if (micelioPies > 0) inv.push(`🦶🍄 ${Math.ceil(micelioPies)} s`);
+    if (negros > 0) inv.push(`${negros >= D.micelio.limite * D.micelio.aviso ? '⚠' : ''}⚫ ${negros}/${D.micelio.limite}`);
     const d = Math.round(danioDe());
     if (d > 0) inv.push(`${d >= 80 ? '🔥' : '🔧'} ${d} %`);
     if (flags.has('bici')) inv.push(enBici ? '🚲 en bici' : '🚲');
@@ -621,7 +626,7 @@
   }
 
   function guardarPartida() {
-    if (PRUEBA || !mapa || borrando || escena || dialogo || transicion || jugador.paso || robo || enTerminal()) return;
+    if (PRUEBA || !mapa || borrando || escena || dialogo || transicion || jugador.paso || robo || hundiendo > 0 || enTerminal()) return;
     // con un coche robado se guarda a pie donde está el coche, y tu furgo donde la dejaste
     const F = robado ? robado.furgo : furgo;
     const p = {
@@ -629,6 +634,7 @@
       jugador: robado ? { x: Math.floor(furgo.x / T), y: Math.floor(furgo.y / T), dir: jugador.dir } : { x: jugador.x, y: jugador.y, dir: jugador.dir },
       furgo: { mapa: F.mapa, x: Math.round(F.x), y: Math.round(F.y), ang: +F.ang.toFixed(3) },
       danio: Math.round(danio), bolsas: inventario.bolsas,
+      micelio: micelioPies > 0 ? Math.ceil(micelioPies) : undefined, vuelta: vuelta || undefined,
       flags: [...flags], huella: +huella.toFixed(2), contaminado: +contaminado.toFixed(2),
       lanzables: inventario.lanzables, pisado, sueltos, conejos: conejosVivos, radio: radioIdx,
       // v2: experiencia y competencias (las partidas v1 se leen igual, empezando de cero)
@@ -652,6 +658,8 @@
     p.flags.forEach((f) => flags.add(f));
     huella = p.huella || 0; contaminado = p.contaminado || 0;
     inventario.lanzables = p.lanzables || 0; inventario.bolsas = p.bolsas || 0; danio = p.danio || 0;
+    micelioPies = p.micelio || 0; vuelta = p.vuelta || null;
+    if (D.mapas[p.mapa] && D.mapas[p.mapa].subsuelo && !vuelta) vuelta = { mapa: D.inicio.mapa, x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir };
     radioIdx = p.radio || 0;
     if (window.CaravanCompetencias) window.CaravanCompetencias.cargar(p.competencias);
     if (window.CaravanCielo) window.CaravanCielo.cargar(p.reloj);
@@ -881,7 +889,7 @@
     for (const q of polvo) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.92; q.vy *= 0.92; }
     polvo = polvo.filter((q) => q.t < q.vida);
     if (robo) actualizarRobo(dt);
-    const quieto = !!(emergencia || detencion || (robo && robo.fase === 'paliza'));   // atropellado, detenido o tumbado
+    const quieto = !!(emergencia || detencion || (robo && robo.fase === 'paliza') || hundiendo > 0);   // atropellado, detenido, tumbado o hundiéndote
     if (emergencia) actualizarEmergencia(dt);
     if (detencion) actualizarDetencion(dt);
     ecoT -= dt;
@@ -900,6 +908,7 @@
     moverPerro(dt);
     if (window.CaravanRecados) window.CaravanRecados.actualizar(dt, recadosAPI);
     huellaWtf(dt);
+    actualizarMicelio(dt);
     mantenerDormir(dt);
     moverCamara(dt);
     comprobarHuella();
@@ -1159,6 +1168,7 @@
   function puedeDormir() {
     if (dialogo || escena || transicion || robo) return false;
     if (mapa.nivel) { rotulo('🛏 Aquí no se duerme: estás en plena misión.', 2000); return false; }
+    if (mapa.subsuelo) { rotulo('🛏 Aquí abajo no se puede dormir. Las teles no se apagan.', 2200); return false; }
     if (modo === 'furgo' && Math.abs(furgo.v) > 5) { rotulo('🛏 Para antes de dormir.', 1800); return false; }
     if (detencion || emergencia || (inaba && inaba.persigue)) { rotulo('🛏 Ahora no se puede dormir.', 2000); return false; }
     return true;
@@ -1407,6 +1417,153 @@
   }
   function gritar(texto, color = '#ff3df0', vida = 1.1) { gritos.push({ texto, grande: true, t: 0, vida, color }); }
 
+  // ------------------------------------------------------------------ micelio: conejos mutantes, rastro y subsuelo
+
+  const MOLESTO = ['El conejo te mira. De las patas le salen hilillos blancos: micelio.',
+    'Se le eriza el pelo. Los hilos de las patas se estiran hacia ti.', 'Enseña los dientes. Las patas le brillan.'];
+  function molestarConejo(c) {
+    c.molestia = (c.molestia || 0) + 1;
+    c.dir = jugador.x < c.x ? 'izquierda' : 'derecha';
+    if (c.molestia < D.micelio.molestias) { rotulo(`🐇 ${MOLESTO[Math.min(MOLESTO.length - 1, Math.floor(c.molestia) - 1)]}`, 2000); return; }
+    c.molestia = 0; c.escapa = 2.5;
+    micelioPies += D.micelio.dura;
+    temblor = Math.max(temblor, 2); vibrar(0.6, 140);
+    gritar('¡ÑAM!', '#7bd66b', 0.9);
+    rotulo(flags.has('mordisco') ? `🍄 ¡Otro mordisco! Más micelio en los pies (${Math.ceil(micelioPies)} s).`
+      : '🍄 ¡Te muerde! Te sale micelio de los pies: vas más lento y dejas un rastro que se vuelve negro. Si se acumula mucho negro… cuidado.', 4200);
+    flags.add('mordisco');
+    actualizarHud();
+  }
+
+  function dejarRastro(x, y) {
+    if (mapa.subsuelo || rastro.some((q) => q.x === x && q.y === y && q.t < D.micelio.verde)) return;
+    rastro.push({ x, y, t: 0, h: hash(x, y) });
+  }
+
+  // El micelio de los pies se seca con el tiempo; el rastro pasa de verde a negro y luego se deshace. Si hay demasiado
+  // negro a la vez, la tierra se abre.
+  function actualizarMicelio(dt) {
+    const M = D.micelio;
+    if (micelioPies > 0) { micelioPies = Math.max(0, micelioPies - dt); if (!micelioPies) { rotulo('🦶 Se te seca el micelio de los pies.', 2000); actualizarHud(); } }
+    if (hundiendo > 0) {
+      hundiendo -= dt;
+      if (hundiendo <= 0) {
+        const S = D.subsuelo;
+        transicion = { fase: 'sale', t: 0, a: S.mapa, destino: { x: S.x, y: S.y, dir: S.dir }, lento: 0.9,
+          alLlegar: () => rotulo('Pasillos a oscuras. Teles encendidas que solo dan desgracias. Al fondo, un hueco para sentarse a meditar.', 4200) };
+      }
+      return;
+    }
+    if (!rastro.length) { if (negros) { negros = 0; actualizarHud(); } return; }
+    let n = 0;
+    for (const q of rastro) { q.t += dt; if (q.t >= M.verde) n += 1; }
+    rastro = rastro.filter((q) => q.t < M.verde + M.negro);
+    if (n !== negros) { negros = n; actualizarHud(); }
+    if (negros >= M.limite * M.aviso && !avisoNegro) { avisoNegro = true; rotulo('⚫ ¡Demasiado micelio negro! Para quieto o súbete a la furgo, que la tierra se abre.', 3600); }
+    if (negros < M.limite * 0.5) avisoNegro = false;
+    if (negros >= M.limite && modo === 'pie' && !transicion && !dialogo && !escena && !mapa.subsuelo) tragar();
+  }
+
+  function tragar() {
+    vuelta = { mapa: mapaId, x: jugador.x, y: jugador.y, dir: jugador.dir };
+    micelioPies = 0; rastro = []; negros = 0; avisoNegro = false; enBici = false; carga = null;
+    jugador.paso = null; jugador.px = jugador.x * T; jugador.py = jugador.y * T;
+    hundiendo = 1.4;
+    temblor = Math.max(temblor, 4); vibrar(1, 600);
+    gritar('TE TRAGA LA TIERRA', '#7bd66b', 1.4);
+    actualizarHud();
+  }
+
+  // Al fondo del subsuelo: meditar (subsuelo.js). Si sale bien, vuelves arriba donde te tragó; si no, se acabó.
+  function meditar() {
+    abrirEscena('meditar', D.subsuelo, (res) => {
+      if (res === 'ok') {
+        const v = vuelta || { mapa: D.inicio.mapa, x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir };
+        vuelta = null;
+        transicion = { fase: 'sale', t: 0, a: v.mapa, destino: { x: v.x, y: v.y, dir: v.dir }, lento: 0.8,
+          alLlegar: () => rotulo('🌱 Respiras. Estás arriba otra vez, donde te tragó la tierra.', 3200) };
+      } else abrirEscena('muerte', {}, () => volverAEmpezar());
+    });
+  }
+
+  // Game over: se borra la partida y el juego empieza de cero.
+  function volverAEmpezar() {
+    borrando = true;
+    try { localStorage.removeItem(PARTIDA); } catch (e) { /* nada */ }
+    location.reload();
+  }
+
+  function dibujarRastro(cx, cy) {
+    const M = D.micelio;
+    for (const q of rastro) {
+      const k = Math.min(1, q.t / M.verde), fin = Math.max(0, (q.t - M.verde - M.negro + 4) / 4);
+      const mezcla = (a, b) => Math.round(a + (b - a) * k);
+      const color = `rgb(${mezcla(95, 14)},${mezcla(220, 12)},${mezcla(90, 16)})`;
+      ctx.globalAlpha = 0.85 * (1 - fin);
+      const x = q.x * T - cx, y = q.y * T - cy;
+      r(ctx, x + 4, y + 9, 8, 4, color); r(ctx, x + 6, y + 8, 4, 6, color);
+      r(ctx, x + 2 + (q.h % 3), y + 12, 1, 3, color); r(ctx, x + 12 - (q.h % 2), y + 7, 3, 1, color); r(ctx, x + 9, y + 13, 1, 2, color);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Hilos de micelio que salen de unas patas o de unos pies (x, y: la casilla dibujada).
+  function hilos(c, x, y, fase, color = '#e8e4d0') {
+    const m = Math.floor(reloj * 3 + fase) % 2;
+    r(c, x + 4, y + 14, 1, 2 + m, color); r(c, x + 3, y + 15 + m, 1, 1, '#b8ffb0');
+    r(c, x + 11, y + 14, 1, 2 + (1 - m), color); r(c, x + 12, y + 15 + (1 - m), 1, 1, '#b8ffb0');
+    r(c, x + 7, y + 15, 2, 1, color);
+  }
+
+  // A oscuras: solo se ve alrededor tuyo y donde alumbran las teles.
+  let capaOscura = null;
+  function dibujarOscuridad(cx, cy) {
+    if (!capaOscura) { capaOscura = document.createElement('canvas'); capaOscura.width = W; capaOscura.height = H; }
+    const o = capaOscura.getContext('2d');
+    o.globalCompositeOperation = 'source-over';
+    o.clearRect(0, 0, W, H);
+    o.fillStyle = 'rgba(4,2,8,0.94)'; o.fillRect(0, 0, W, H);
+    o.globalCompositeOperation = 'destination-out';
+    const luz = (x, y, rad, fuerza) => {
+      const g = o.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, `rgba(0,0,0,${fuerza})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      o.fillStyle = g; o.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    };
+    luz(jugador.px + 8 - cx, jugador.py + 8 - cy, 40, 1);
+    const x0 = Math.floor(cx / T), y0 = Math.floor(cy / T);
+    for (let y = y0 - 2; y <= y0 + VH + 2; y++) for (let x = x0 - 2; x <= x0 + VW + 2; x++) {
+      if (tile(x, y) === '4') luz(x * T + 8 - cx, y * T + 8 - cy, 30, 0.55 + 0.3 * Math.abs(Math.sin(reloj * 7 + hash(x, y))));
+      if (tile(x, y) === '5') luz(x * T + 8 - cx, y * T + 8 - cy, 26, 0.5 + 0.2 * Math.sin(reloj * 2));
+    }
+    ctx.drawImage(capaOscura, 0, 0);
+  }
+
+  // Una tele en la roca: guerra, inundaciones, humo, última hora… sin pararse nunca.
+  function dibujarTele(x, y, sx, sy) {
+    r(ctx, sx, sy, 16, 16, '#141016');
+    r(ctx, sx + 1, sy + 3, 14, 11, '#2a2a30'); r(ctx, sx + 6, sy + 1, 1, 2, '#2a2a30'); r(ctx, sx + 9, sy, 1, 3, '#2a2a30');
+    const X = sx + 2, Y = sy + 4, w = 12, h = 8, f = Math.floor(reloj * 0.6 + (hash(x, y) % 5)) % 5, t = reloj;
+    if (f === 0) {                              // ciudad en llamas
+      r(ctx, X, Y, w, h, '#3a0c08');
+      [[0, 4], [3, 2], [6, 5], [9, 3]].forEach(([dx, hh]) => r(ctx, X + dx, Y + h - hh, 3, hh, '#0c0a0c'));
+      for (let i = 0; i < 4; i++) r(ctx, X + ((i * 5 + Math.floor(t * 9)) % w), Y + 1 + ((i * 3 + Math.floor(t * 7)) % 4), 1, 1, i % 2 ? '#ffb300' : '#ff5a1a');
+    } else if (f === 1) {                       // inundación
+      r(ctx, X, Y, w, h, '#3a4a5a');
+      for (let i = 0; i < w; i++) r(ctx, X + i, Y + 4 + Math.round(Math.sin(i * 0.9 + t * 4)), 1, 4, '#2f6f9f');
+      r(ctx, X + 4, Y + 2, 3, 3, '#1d1b24');
+    } else if (f === 2) {                       // humo negro
+      r(ctx, X, Y, w, h, '#8a8d96'); r(ctx, X, Y + h - 2, w, 2, '#5d5540');
+      for (let i = 0; i < 4; i++) r(ctx, X + 4 + Math.round(Math.sin(t * 2 + i)), Y + h - 3 - i * 2, 4 - (i > 2 ? 1 : 0), 2, '#1d1b24');
+    } else if (f === 3) {                       // última hora
+      r(ctx, X, Y, w, h, '#20304a'); r(ctx, X, Y + h - 3, w, 3, '#c0392b');
+      r(ctx, X + ((Math.floor(t * 10)) % w), Y + h - 2, 3, 1, '#ffffff'); r(ctx, X + 3, Y + 1, 5, 3, '#d9a37a');
+    } else {                                    // columnas de blindados
+      r(ctx, X, Y, w, h, '#4a4a3a'); r(ctx, X, Y + h - 3, w, 3, '#3b3324');
+      for (let i = 0; i < 2; i++) { const dx = (Math.floor(t * 5) + i * 6) % (w + 4) - 2; r(ctx, X + dx, Y + h - 4, 4, 2, '#1d1b24'); r(ctx, X + dx + 2, Y + h - 5, 3, 1, '#1d1b24'); }
+    }
+    if (Math.random() < 0.08) r(ctx, X, Y + Math.floor(Math.random() * h), w, 1, 'rgba(255,255,255,.35)');   // interferencias
+  }
+
   function lanzar_(o, vx, vy, cadena = 0) {
     if (o.ang === undefined) o.ang = angCoche(o);
     o.vuelo = { vx, vy, w: (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 6), t: 0, cadena };
@@ -1616,7 +1773,8 @@
       return;
     }
     if (libre(nx, ny, jugador)) {
-      const lento = mapa.mundo ? (tile(nx, ny) === 'w' || tile(nx, ny) === 'y' ? 3.2 : 1.8) : 1;
+      const lento = (mapa.mundo ? (tile(nx, ny) === 'w' || tile(nx, ny) === 'y' ? 3.2 : 1.8) : 1) * (micelioPies > 0 ? D.micelio.lento : 1);
+      if (micelioPies > 0) dejarRastro(jugador.x, jugador.y);
       andar(jugador, dir, (enBici ? PASO_BICI : PASO_PIE) * lento);
     } else if (mapa.mundo && tile(nx, ny) === 'w' && !jugador.avisoRio) {
       jugador.avisoRio = true;
@@ -1653,6 +1811,8 @@
     let npc = vivos().find((n) => n.x === x && n.y === y);
     if (!npc && 'KB'.includes(tile(x, y))) npc = vivos().find((n) => n.x === x + dx && n.y === y + dy);   // por encima del mostrador o entre barrotes
     if (npc) { hablar(npc); return true; }
+    const conejo = conejos.find((c) => c.x === x && c.y === y);
+    if (conejo) { molestarConejo(conejo); return true; }
 
     if (bajoFurgo(x * T + 8, y * T + 8)) {
       if (!flags.has('llaves')) abrirDialogo(['La furgo del tío Pedro. Está cerrada con llave.']);
@@ -1673,6 +1833,7 @@
     const cartel = buscarCartel(x, y);
     if (cartel && !D.pasable.includes(tile(x, y))) {
       if (cartel.bolsa) cogerBolsa();
+      else if (cartel.meditar) meditar();
       else if ((cartel.wtf || cartel.turno) && window.CaravanViaje && window.CaravanViaje.centro(cartel, mapa, viajeAPI)) {
         /* hospital de fauna, reciclaje, recepción, taller o turno en la nave */
       } else if (cartel.analisis && window.CaravanViaje && window.CaravanViaje.analizar) {
@@ -1916,10 +2077,14 @@
       if (avanzarPaso(c, dt) || c.paso) continue;
       c.espera -= dt;
       const cerca = huye && Math.hypot(c.px + 8 - furgo.x, c.py + 8 - furgo.y) < 56;
-      if (c.espera > 0 && !cerca) continue;
-      c.espera = 0.8 + Math.random() * 2;
+      c.molestia = Math.max(0, (c.molestia || 0) - dt * 0.05);      // se le pasa el enfado, despacio
+      if (c.escapa > 0) c.escapa -= dt;
+      const escapa = c.escapa > 0;
+      if (c.espera > 0 && !cerca && !escapa) continue;
+      c.espera = escapa ? 0 : 0.8 + Math.random() * 2;
       let dirs = Object.keys(DIRS).sort(() => Math.random() - 0.5);
       if (cerca) dirs = dirs.sort((a, b) => lejania(c, b) - lejania(c, a));
+      else if (escapa) dirs = dirs.sort((a, b) => lejosDeTi(c, b) - lejosDeTi(c, a));
       for (const dir of dirs) {
         const [dx, dy] = DIRS[dir];
         if ('.Fm'.includes(tile(c.x + dx, c.y + dy)) && !ocupado(c.x + dx, c.y + dy, c)) { andar(c, dir, cerca ? 0.14 : 0.2); break; }
@@ -1942,6 +2107,7 @@
     actualizarHud();
   }
 
+  const lejosDeTi = (c, dir) => Math.hypot(c.x + DIRS[dir][0] - jugador.x, c.y + DIRS[dir][1] - jugador.y);
   const lejosDeFurgo = (c) => Math.hypot(c.px + 8 - furgo.x, c.py + 8 - furgo.y);
 
   function lejania(c, dir) {
@@ -2865,6 +3031,7 @@
     for (const o of mapa.objetos || []) if (visibleObjeto(o)) dibujarObjeto(o.sprite || 'tarjeta', o.x * T - cx, o.y * T - cy);
     for (const s of sueltos[mapaId]) dibujarObjeto('tornillo', s.x * T - cx, s.y * T - cy);
     for (const b of bolsasSuelo[mapaId] || []) dibujarBolsa(b.x - cx, b.y - cy, b.t);
+    if (rastro.length) dibujarRastro(cx, cy);
 
     const ents = npcs.map((n) => ({ y: n.py + 16, f: () => {
       if (n.ko) { dibujarKo(n, n.px - cx, n.py - cy); return; }
@@ -2892,10 +3059,20 @@
       if (!mapa.mundo) ents.push({ y: jugador.py + 16, f: dibujarAtropello });
     } else if (modo === 'pie' && robo && robo.fase === 'paliza') {
       ents.push({ y: jugador.py + 16, f: () => dibujarKo({ aspecto: D.prota.camisa === 'arcoiris' ? { ...D.prota, camisa: '#e43b3b' } : D.prota }, jugador.px - cx, jugador.py - cy) });
+    } else if (modo === 'pie' && hundiendo > 0) {     // la tierra se abre: un agujero negro y te hundes en él
+      ents.push({ y: jugador.py + 16, f: () => {
+        const k = 1 - hundiendo / 1.4, sx = Math.round(jugador.px - cx), sy = Math.round(jugador.py - cy);
+        ctx.fillStyle = '#0c0a0c'; ctx.beginPath(); ctx.ellipse(sx + 8, sy + 14, 4 + k * 8, 2 + k * 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.rect(sx - 4, sy - 20, 24, 34); ctx.clip();
+        dibujarPersona(ctx, D.prota, sx, sy - 2 + k * 18, jugador.dir, 0, false);
+        ctx.restore();
+        for (let i = 0; i < 5; i++) r(ctx, sx + 2 + ((i * 5 + Math.floor(reloj * 20)) % 13), sy + 12 + (i % 3), 1, 2, '#7bd66b');
+      } });
     } else if (modo === 'pie' && !detencion) {
       ents.push({ y: jugador.py + 16, f: () => {
         if (enBici) dibujarBici(jugador.px - cx, jugador.py - cy, jugador.dir);
         dibujarPersona(ctx, D.prota, jugador.px - cx, jugador.py - cy - (enBici ? 5 : 2), jugador.dir, jugador.paso && !enBici ? jugador.pie + 1 : 0, !enBici);
+        if (micelioPies > 0 && !enBici) hilos(ctx, Math.round(jugador.px - cx), Math.round(jugador.py - cy), 0, '#cfe8c0');
         if (enBrazos && window.CaravanViaje) window.CaravanViaje.dibujarAnimal(ctx, { ...enBrazos, estado: 'brazos', dir: jugador.dir === 'izquierda' ? 'izquierda' : 'derecha', zzz: reloj }, jugador.px - cx, jugador.py - cy - 5);
       } });
     }
@@ -2962,6 +3139,7 @@
     }
 
     if (mapa.tinte) { ctx.fillStyle = mapa.tinte; ctx.fillRect(0, 0, W, H); }
+    if (mapa.oscuro) dibujarOscuridad(cx, cy);
     dibujarGritos(cx, cy);
     if (mapa.exterior && window.CaravanCielo) {    // día y noche: el sol de verdad para donde estás
       const yo = posicion(), luces = [{ x: yo.x - cx, y: yo.y - cy, r: modo === 'furgo' ? 34 : 26 }];
@@ -3078,6 +3256,24 @@
 
   function dibujarTile(ch, x, y, sx, sy) {
     switch (ch) {
+      case '2': {                     // tierra del subsuelo, con hilos de micelio viejo
+        r(ctx, sx, sy, 16, 16, '#2a2018');
+        const h = hash(x, y);
+        r(ctx, sx + (h & 15), sy + ((h >>> 4) & 15), 1, 1, '#3a2c20'); r(ctx, sx + ((h >>> 8) & 15), sy + ((h >>> 12) & 15), 2, 1, '#3a2c20');
+        if (h % 5 === 0) r(ctx, sx + ((h >>> 16) & 11), sy + ((h >>> 20) & 13), 4, 1, '#4a463a');
+        break;
+      }
+      case '3': {
+        r(ctx, sx, sy, 16, 16, '#141016');
+        const h = hash(x, y);
+        r(ctx, sx + (h & 7), sy + ((h >>> 3) & 7), 6, 5, '#1f1a22');
+        break;
+      }
+      case '4': dibujarTele(x, y, sx, sy); break;
+      case '5':                       // el hueco para meditar, con un cojín
+        r(ctx, sx, sy, 16, 16, '#141016'); r(ctx, sx + 1, sy + 2, 14, 13, '#2a2018');
+        r(ctx, sx + 3, sy + 8, 10, 5, '#6a3fa0'); r(ctx, sx + 4, sy + 7, 8, 1, '#8a5fc0'); r(ctx, sx + 7, sy + 10, 2, 1, '#b48cff');
+        break;
       case '.': case '-': case '_': case 'm': case 'z': suelo(x, y, sx, sy, ch); break;
       case 'F': {
         suelo(x, y, sx, sy, '.');
@@ -3391,7 +3587,7 @@
     r(c, x + f(9, 5), y + 6, 5, 5, pelo);
     r(c, x + f(10, 1), y + 2, 1, 4, pelo); r(c, x + f(12, 1), y + 3, 1, 3, pelo);
     r(c, x + f(12, 1), y + 8, 1, 1, mutante ? '#39ff14' : '#e05a7a');
-    if (mutante) r(c, x + f(5, 3), y + 10, 3, 2, '#b8d88a');
+    if (mutante) { r(c, x + f(5, 3), y + 10, 3, 2, '#b8d88a'); hilos(c, x, y - 1, x + y); }   // micelio en las patas
     r(c, x + f(2, 2), y + 10, 2, 2, '#ffffff');
   }
 
@@ -3614,7 +3810,7 @@
   // Solo en local: estado y atajos para las pruebas automáticas. En la web publicada no existe.
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
     window.__caravan = {
-      estado: () => ({ mapa: mapaId, modo, bici: enBici, dialogo: !!dialogo, escena: escena && escena.tipo,
+      estado: () => ({ mapa: mapaId, modo, bici: enBici, dialogo: !!dialogo, escena: escena && escena.tipo, escenaInfo: escena && escena.info ? escena.info() : null,
         jugador: { x: jugador.x, y: jugador.y, dir: jugador.dir },
         furgo: { mapa: furgo.mapa, x: Math.round(furgo.x), y: Math.round(furgo.y), ang: +furgo.ang.toFixed(2), v: Math.round(furgo.v) },
         flags: [...flags], huella: Math.round(huella), lanzables: inventario.lanzables, conejos: conejosVivos[mapaId],
@@ -3648,6 +3844,9 @@
       robo: () => ({ robo: robo && { fase: robo.fase, huye: robo.huye, carga: robo.carga, x: Math.round(robo.x), y: Math.round(robo.y), intentos: robo.intentos },
         robado: robado && { tipo: robado.tipo, danio: robado.danio, furgo: { mapa: robado.furgo.mapa, x: Math.round(robado.furgo.x), y: Math.round(robado.furgo.y) } },
         bolsas: inventario.bolsas, suelo: (bolsasSuelo[mapaId] || []).length, combo: { ...comboPie }, gritos: gritos.map((g) => g.texto) }),
+      micelio: (seg) => { if (seg !== undefined) { micelioPies = seg; actualizarHud(); } return { pies: micelioPies, rastro: rastro.length, negros, vuelta, hundiendo, conejos: conejos.map((c) => ({ x: c.x, y: c.y, molestia: c.molestia || 0 })) }; },
+      rastroNegro: (n) => { for (let i = 0; i < n; i++) rastro.push({ x: jugador.x + (i % 7) - 3, y: jugador.y + Math.floor(i / 7) - 3, t: D.micelio.verde + 1, h: i }); },
+      sonarCon: (q) => window.CaravanRecados.dormir(recadosAPI, false, q),
       cochesCerca: () => cochesRobables().map((c) => ({ x: Math.round(c.x), y: Math.round(c.y), v: Math.round(c.v), porBolsa: !!c.porBolsa, tipo: c.tipo, ang: +(c.ang ?? angCoche(c)).toFixed(2), robando: !!c.robando })),
       // Hitos de prueba: la partida tal cual está guardada, y cargar otra (null = desde cero) recargando la página.
       partida: () => leerPartida(),

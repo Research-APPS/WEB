@@ -879,6 +879,52 @@ class RecadosTests(unittest.TestCase):
         self.assertIn("romper(v);", motor)
         self.assertIn("J.reparar()", (SRC / "recados.js").read_text(encoding="utf-8"))
 
+    def test_examen_de_tamen(self):
+        """Tamen es de los 40Pop: examen de conducta con preguntas de tres opciones (la primera, la «buena»)."""
+        x = self.d["encuentros"]["tamen"]["examen"]
+        self.assertLessEqual(x["minimo"], x["preguntas"])
+        self.assertLessEqual(x["preguntas"], len(x["lista"]))
+        for q in x["lista"]:
+            self.assertTrue(q["p"])
+            self.assertEqual(len(q["ops"]), 3, q["p"])
+            self.assertEqual(len(set(q["ops"])), 3, q["p"])
+        for campo in ("intro", "bien", "mal", "aprueba", "suspende"):
+            self.assertTrue(x[campo], campo)
+        self.assertIn("cambiosTarea", (SRC / "recados.js").read_text(encoding="utf-8"))
+
+    def test_micelio_y_subsuelo(self):
+        """Conejos mutantes con micelio, rastro que se vuelve negro y, si hay demasiado, el subsuelo con su salida."""
+        m = self.d["micelio"]
+        self.assertLess(m["aviso"], 1)
+        self.assertGreater(m["limite"], 0)
+        self.assertGreater(m["lento"], 1)
+        su = self.d["subsuelo"]
+        mapa = self.d["mapas"][su["mapa"]]
+        self.assertTrue(mapa["subsuelo"] and mapa["oscuro"])
+        self.assertIn(mapa["filas"][su["y"]][su["x"]], self.d["pasable"])
+        meditar = [c for c in mapa["carteles"] if c.get("meditar")]
+        self.assertEqual(len(meditar), 1)
+        teles = sum(fila.count("4") for fila in mapa["filas"])
+        self.assertEqual(teles, len(mapa["carteles"]) - 1)
+        # desde la entrada se llega andando al hueco de meditar
+        filas, pas = mapa["filas"], self.d["pasable"]
+        vistos, cola = {(su["x"], su["y"])}, [(su["x"], su["y"])]
+        while cola:
+            x, y = cola.pop()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= ny < len(filas) and 0 <= nx < len(filas[0]) and (nx, ny) not in vistos and filas[ny][nx] in pas:
+                    vistos.add((nx, ny)); cola.append((nx, ny))
+        c = meditar[0]
+        self.assertTrue(any(abs(c["x"] - x) + abs(c["y"] - y) == 1 for x, y in vistos))
+        self.assertIn("subsuelo.js", ARCHIVOS)
+        js = (SRC / "subsuelo.js").read_text(encoding="utf-8")
+        self.assertIn("E.meditar =", js)
+        self.assertIn("E.muerte =", js)
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("molestarConejo(conejo)", motor)
+        self.assertIn("localStorage.removeItem(PARTIDA)", motor)
+
     def test_suenos_son_el_texto_del_comic(self):
         """Lo que cuentan los personajes en sueños es el texto publicado del cómic, tal cual."""
         lista = suenos()
