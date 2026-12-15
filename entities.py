@@ -60,22 +60,21 @@ DOMAINS = [
         },
     },
     {
-        "id": "archivo-ministerio",
-        "label": "El archivo del ministerio",
+        "id": "medio",
+        "label": "El medio",
         "schema_type": "Article",
         "section": "atlas",
         "status": "published",
-        "icon": "🗂️",
-        "short": "Una lectura propia del sitio del Ministerio para la Transición Ecológica",
+        "icon": "💧",
+        "short": "Agua, aire, bosque y energía, contados como procesos vivos",
         "description": (
-            "Mapa escrito por Radio Micelio del sitio público del Ministerio para la "
-            "Transición Ecológica: qué habitaciones tiene y cuánto pesa cada una. "
-            "No reproduce sus documentos."
+            "Cómo se estropea y cómo se sostiene el agua, el aire, el bosque y la energía. "
+            "Texto de Radio Micelio."
         ),
-        "current_url": "/atlas/archivo-ministerio/",
-        "canonical_url": "/atlas/archivo-ministerio/",
-        "future_url": "/atlas/archivo-ministerio/",
-        "entity_id": entity_uri("archivo-ministerio"),
+        "current_url": "/atlas/medio/",
+        "canonical_url": "/atlas/medio/",
+        "future_url": "/atlas/medio/",
+        "entity_id": entity_uri("medio"),
         "relations": {"associated_characters": [], "terms": []},
     },
     {

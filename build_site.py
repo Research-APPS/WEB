@@ -613,7 +613,7 @@ def build_atlas_hub():
 <p class="pill">Atlas · conocimiento</p>
 <h1>Wiki musical</h1>
 <p class="lead">
-  Microfonía está publicada. También una lectura del archivo del ministerio, escrita aquí, sin sus documentos. Las demás ramas, {EN_CONSTRUCCION.lower()}.
+  Microfonía está publicada. También una página sobre el agua, el aire, el bosque y la energía. Las demás ramas, {EN_CONSTRUCCION.lower()}.
 </p>
 <div class="cat-grid">
 {"".join(cards)}
@@ -642,146 +642,132 @@ def build_atlas_hub():
     write_text(DOCS / "atlas" / "index.html", html)
 
 
-def build_archivo_ministerio():
-    """Lectura propia del corpus MITECO. No copia textos ni PDF del ministerio."""
-    crumbs = [("Radio Micelio", "/"), ("Wiki", "/atlas/"), ("El archivo del ministerio", None)]
+def build_medio():
+    """Información medioambiental en voz propia. Sin archivo, sin administración, sin cita."""
+    crumbs = [("Radio Micelio", "/"), ("Wiki", "/atlas/"), ("El medio", None)]
     body = f"""
 {crumbs_html(crumbs)}
-<p class="pill">Lectura propia · 15 de diciembre de 2026</p>
-<h1>El archivo del ministerio</h1>
+<p class="pill">Agua · aire · bosque · energía</p>
+<h1>El medio</h1>
 <p class="lead">
-  El sitio del Ministerio para la Transición Ecológica es un edificio público enorme.
-  Esta página no cuelga sus documentos. Cuenta, con palabras nuestras, cómo está repartido
-  lo que hemos ido guardando de esa web: qué habitación pesa más y de qué habla cada una.
-</p>
-<p>
-  El recuento es del 15 de diciembre de 2026 y el paseo no había terminado.
-  Las cifras son órdenes de magnitud de lo ya comprimido, no un censo cerrado.
-  Los textos oficiales siguen en
-  <a href="https://www.miteco.gob.es/es.html">miteco.gob.es</a>.
+  El agua, el aire, el suelo y el bosque no son un fondo. Son el sitio donde
+  vive todo lo demás, y se estropean de formas concretas.
 </p>
 
-<h2>Agua</h2>
+<h2>El agua se ahoga de comida</h2>
 <p>
-  La habitación más pesada: unos 5.500 documentos y cerca de 24 GB.
-  Ahí vive el estado de los ríos y los acuíferos, las inundaciones, las concesiones,
-  la planificación de cada cuenca, las presas, la depuración y la sequía.
-  Es el archivo de quien decide cuánta agua hay y a quién le toca.
+  Un río sano se nota en tres cosas: qué sustancias lleva, qué seres lo habitan
+  y cuánta agua corre. El problema más común no es un vertido negro. Es la comida
+  de más. El abono del campo y los purines llegan al cauce como nitrato.
+  Las algas crecen, mueren, y las bacterias que las descomponen se beben el oxígeno.
+  Los peces se asfixian en agua que parece llena de vida. Eso es la eutrofización.
+</p>
+<p>
+  Lo mismo pasa despacio bajo tierra. El acuífero se mueve poco, así que el nitrato
+  y los pesticidas se quedan años. Arriba, las depuradoras retiran lo gordo y dejan
+  pasar lo que no estaba previsto: restos de medicamentos, hormonas, plásticos
+  diminutos. No huelen. Aparecen en el análisis.
 </p>
 
-<h2>Costa</h2>
+<h2>Cuando falta y cuando entra de golpe</h2>
 <p>
-  Otros 5.500 documentos, unos 15 GB. La mitad no es un manual de litoral:
-  son expedientes abiertos a alegaciones. Dragados, deslindes, obras de playa y de puerto,
-  uno por uno. El resto habla de proteger la costa y el mar.
+  La sequía no es solo que no llueva. Es el embalse, la humedad del suelo y lo que
+  se sigue sacando para regar y para beber, todo a la vez. Donde el río depende
+  de la nieve, un invierno corto se nota en verano, aunque la primavera haya sido verde.
+</p>
+<p>
+  La inundación hace el camino contrario. El agua siempre ha ocupado la vega.
+  El daño aparece cuando esa vega ya tiene casas, y cuando la lluvia cae más junta
+  de lo que el cauce y el suelo pueden tragar. Un río encajonado entre muros sube
+  más deprisa que un río con ribera.
 </p>
 
-<h2>La escuela del campo</h2>
+<h2>Quien llega y no se va</h2>
 <p>
-  El CENEAM, el centro de educación ambiental de Valsaín, ocupa unos 4.800 documentos y 13 GB.
-  Cursos, programas con colegios, grupos de trabajo, exposiciones, la biblioteca y un boletín
-  que lleva años saliendo. Es la parte del ministerio que enseña a mirar, no solo a tramitar.
+  Una especie traída de otro sitio puede comerse a las de aquí, quitarles el hueco
+  o cambiar el agua misma. El mejillón cebra filtra tanto que aclara el río y deja
+  sin alimento a otros. El cangrejo americano excava las orillas y transmite una
+  peste que el cangrejo de río no supera. El jacinto de agua tapa la luz.
+  Cuando una de estas se establece, quitarla del todo casi nunca sale.
 </p>
 
-<h2>Lo vivo y el bosque</h2>
+<h2>El bosque acumula leña</h2>
 <p>
-  Unos 3.800 documentos y 8 GB. Inventarios de especies y de hábitats, el banco de datos
-  de la naturaleza, espacios protegidos, incendios, política forestal y la tierra que se seca.
-  Aquí el rastreo seguía abierto: faltaban páginas por entrar.
+  Un incendio necesita combustible, sequedad y una chispa. Un monte que no se ha
+  aclarado ni se ha quemado en décadas guarda rama fina y matorral de sobra.
+  La chispa puede ser un rayo o una colilla. Después, si llueve antes de que vuelva
+  la hierba, el suelo se va ladera abajo y enturbia el río. El fuego no se queda
+  en el pinar.
 </p>
 
-<h2>La oficina</h2>
+<h2>El aire viaja</h2>
 <p>
-  Unos 4.500 documentos y 7 GB que no hablan de un río ni de un parque.
-  Hablan del propio ministerio: oposiciones y concursos, la red de autoridades ambientales,
-  estadísticas, planes, relaciones con otros países y dinero europeo.
+  Lo que se respira en una ciudad se fabricó en parte fuera: el tubo de escape,
+  la calefacción, una fábrica, el polvo de un suelo seco. Hay gases y hay partículas.
+  Las partículas pequeñas entran en el pulmón. El viento las mueve, así que el aire
+  limpio de un valle depende de lo que queman en el valle de al lado.
 </p>
 
-<h2>Aire, residuos y química</h2>
+<h2>Lo que se tira sigue estando</h2>
 <p>
-  Unos 3.600 documentos y 6 GB. Basura y su rastro, la calidad del aire, productos químicos,
-  biotecnología, movilidad, economía circular, la etiqueta ecológica europea y los estudios
-  de impacto. Muchos de sus PDF seguían en la cola de descarga.
+  El problema de la basura no es el cubo. Es el material que no tiene una vida siguiente.
+  El plástico se parte y no desaparece. La materia orgánica, si se pudre sin aire,
+  suelta metano. Un metal o un vidrio pueden volver a ser el mismo objeto.
+  La economía circular es eso, dicho sin adorno: que el residuo de uno sea la materia
+  del siguiente, antes de enterrarlo.
 </p>
 
-<h2>Energía</h2>
+<h2>Quemar es calentar</h2>
 <p>
-  Unos 3.500 documentos y solo 3 GB: pesa menos porque son textos más cortos.
-  Hidrocarburos, eficiencia, nuclear, minería y explosivos, electricidad, renovables
-  y pobreza energética. Conviven en el mismo pasillo el pozo y la placa.
+  Carbón, petróleo y gas sueltan, al arder, el carbono que el aire ya tiene de más.
+  La electricidad puede salir del viento, del sol o del agua, o puede seguir saliendo
+  de quemar algo. La nuclear no echa ese humo y deja un residuo que hay que guardar
+  mucho tiempo. Al lado de la fuente está la factura: hay casas que no pueden pagar
+  el calor que necesitan. Las dos cosas son el mismo asunto.
 </p>
 
-<h2>Clima</h2>
+<h2>El clima mueve a los otros</h2>
 <p>
-  Unos 1.800 documentos y 2 GB. El mercado de emisiones, los sumideros, la adaptación,
-  el ajuste de carbono en la frontera, los planes de mitigación y el registro de huella.
-  Es la habitación de las cuentas, no la del paisaje.
-</p>
-
-<h2>Parques</h2>
-<p>
-  Unos 1.600 documentos y 2 GB. La ficha de cada parque nacional, las reservas de la biosfera
-  y los centros y fincas del organismo que los lleva. También aquí quedaban páginas por recorrer.
-</p>
-
-<h2>El pasillo de los avisos</h2>
-<p>
-  Unos 2.600 PDF, cerca de 10 GB, que no cuelgan de una sección con nombre.
-  Anuncios del boletín oficial, deslindes y proyectos sueltos. Son el tablón de corcho del edificio.
+  Un aire más caliente cabe más vapor. Por eso pueden crecer a la vez las sequías
+  y los chaparrones. El mar, un poco más alto y con temporales más duros, se lleva
+  la arena de una playa que antes se reponía sola. Las especies suben de cota o
+  se van al norte. Las que no pueden moverse se quedan fuera de su clima.
 </p>
 <p>
-  Por debajo de todo eso hay prensa del ministerio, actuaciones del SEPRONA, mapas y un puñado
-  de páginas sobre el reto demográfico. Alrededor, enlaces a confederaciones hidrográficas,
-  al IDAE, a la Fundación Biodiversidad y a la Comisión Europea. Esos sitios no los hemos traído:
-  solo quedó apuntada la puerta.
+  Una costa no es una línea fija. Es un borde que el mar rehace. Fijarla con
+  cemento no la para: desplaza el golpe al tramo de al lado.
 </p>
-
-<h2>Lo que esta página no hace</h2>
 <p>
-  No publica los PDF ni pega párrafos del ministerio. Cambiar la forma de contarlo
-  —resumir, reordenar, ponerles un nombre de habitación— es el ejercicio.
-  El siguiente, si hace falta, sería tomar una sola habitación y reescribirla con más detalle,
-  siempre con frases nuevas y con el original enlazado, no copiado.
-</p>
-
-<h2>De quién es cada texto</h2>
-<p>
-  Esta página es de Radio Micelio y sale con el resto del sitio, bajo CC BY 4.0.
-  Los documentos del ministerio son suyos. La reutilización de información pública pide citar
-  la fuente y no dar a entender que la administración respalda la relectura.
-  Aquí la fuente es el sitio del Ministerio para la Transición Ecológica, consultado en diciembre de 2026,
-  y esta lectura no es suya.
+  Un espacio protegido es un sitio donde se ha decidido no ocuparlo todo.
+  La línea del mapa no basta si el agua que lo cruza llega sucia, o si el animal
+  necesita salir y el campo de fuera ya no tiene por dónde.
 </p>
 """
     jsonld = with_context(
         {
             "@type": "Article",
-            "@id": f"{SITE_URL}/atlas/archivo-ministerio/#page",
-            "name": "El archivo del ministerio",
-            "headline": "El archivo del ministerio",
-            "description": (
-                "Lectura de Radio Micelio sobre la estructura del sitio público del "
-                "Ministerio para la Transición Ecológica. No reproduce sus documentos."
-            ),
-            "url": f"{SITE_URL}/atlas/archivo-ministerio/",
+            "@id": f"{SITE_URL}/atlas/medio/#page",
+            "name": "El medio",
+            "headline": "El medio",
+            "description": "Cómo se estropea y cómo se sostiene el agua, el aire, el bosque y la energía.",
+            "url": f"{SITE_URL}/atlas/medio/",
             "datePublished": "2026-12-15",
             "inLanguage": "es",
             "isPartOf": {"@id": f"{SITE_URL}/#website"},
-            "citation": "https://www.miteco.gob.es/es.html",
             "license": "https://creativecommons.org/licenses/by/4.0/",
             "breadcrumb": crumbs_jsonld(crumbs),
         }
     )
     html = page_shell(
-        title=f"El archivo del ministerio | Wiki · {SITE_NAME}",
-        description="Lectura propia de Radio Micelio sobre el sitio del Ministerio para la Transición Ecológica: las habitaciones del archivo, sin reproducir sus documentos.",
-        canonical=f"{SITE_URL}/atlas/archivo-ministerio/",
+        title=f"El medio | Wiki · {SITE_NAME}",
+        description="Agua, aire, bosque y energía: cómo se estropean y cómo se sostienen, contado por Radio Micelio.",
+        canonical=f"{SITE_URL}/atlas/medio/",
         body_html=body,
         jsonld_obj=jsonld,
         active_nav="/atlas/",
         active_section="wiki",
     )
-    write_text(DOCS / "atlas" / "archivo-ministerio" / "index.html", html)
+    write_text(DOCS / "atlas" / "medio" / "index.html", html)
 
 
 def build_microfonia_landing():
@@ -2009,7 +1995,7 @@ def build_llms(comics):
     lines += [f"- [{c['work']['title']}]({url(c['work']['canonical_path'])}): capítulo del cómic, {len(c['pages'])} páginas."
               for c in comics]
     lines += ["", "## Wiki", "",
-              f"- [El archivo del ministerio]({url('/atlas/archivo-ministerio/')}): lectura propia de la web del Ministerio para la Transición Ecológica. No reproduce sus documentos.",
+              f"- [El medio]({url('/atlas/medio/')}): agua, aire, bosque y energía, contados como procesos vivos.",
               "", "## Datos abiertos", "",
               f"- [Ontología del proyecto]({url('/ontologia/')}): grafo JSON-LD con la banda, los personajes, los conciertos y sus relaciones.",
               f"- [ontology.jsonld]({url('/ontology.jsonld')}): el grafo completo en JSON-LD.",
@@ -2052,7 +2038,7 @@ def build():
             dest.write_bytes(src.read_bytes())
 
     build_atlas_hub()
-    build_archivo_ministerio()
+    build_medio()
     build_microfonia_landing()
     build_escena_hub()
     build_productora_hub()

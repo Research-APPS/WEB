@@ -679,11 +679,11 @@
       }
     },
     {
-      "@id": "https://www.radiomicelio.es/id/archivo-ministerio",
+      "@id": "https://www.radiomicelio.es/id/medio",
       "@type": "DefinedTermSet",
-      "name": "El archivo del ministerio",
-      "description": "Mapa escrito por Radio Micelio del sitio público del Ministerio para la Transición Ecológica: qué habitaciones tiene y cuánto pesa cada una. No reproduce sus documentos.",
-      "url": "https://www.radiomicelio.es/atlas/archivo-ministerio/"
+      "name": "El medio",
+      "description": "Cómo se estropea y cómo se sostiene el agua, el aire, el bosque y la energía. Texto de Radio Micelio.",
+      "url": "https://www.radiomicelio.es/atlas/medio/"
     },
     {
       "@id": "https://www.radiomicelio.es/id/evolucion",
