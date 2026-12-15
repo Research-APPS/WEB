@@ -344,6 +344,13 @@
       if (!P || escena || dialogo) return;
       if (P.abierta) P.cerrar(); else P.abrir('menu');
     });
+    // 🗺: el mapa (el botón de la esquina y el del minimapa), igual que M
+    for (const id of ['mapa-boton', 'minimapa-abrir']) $(id).addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      const P = window.CaravanPantallas;
+      if (!P || escena || dialogo) return;
+      if (P.abierta === 'mapa') P.cerrar(); else P.abrir('mapa');
+    });
     $('competencias-boton').addEventListener('click', (e) => {
       e.currentTarget.blur();
       const Cons = window.CaravanCompetencias;

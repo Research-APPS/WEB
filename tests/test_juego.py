@@ -443,6 +443,96 @@ class CarreterasTests(unittest.TestCase):
             self.assertRegex(js, rf"[ {{]{tipo}: '")
 
 
+    def test_red_de_carreteras_para_el_destino(self):
+        """El destino del mapa sigue las carreteras: se cruzan (o se tocan a menos de 560 m) y los finales de vía se
+        unen a otra a menos de 3 km. Así casi toda la red queda unida y las capitales tienen carretera al lado.
+        Es el mismo grafo que monta viaje.js → grafo(), en metros."""
+        import math
+        from collections import Counter
+        xs, ys, via, par, segs, extremos = [], [], [], [], [], []
+
+        def raiz(a):
+            while par[a] != a:
+                par[a] = par[par[a]]
+                a = par[a]
+            return a
+
+        def unir(a, b):
+            par[raiz(a)] = raiz(b)
+
+        for ci, c in enumerate(self.m["carreteras"]):
+            x = y = 0
+            ant = -1
+            for i in range(0, len(c["p"]), 2):
+                x += c["p"][i]; y += c["p"][i + 1]
+                xs.append(x * 10.0); ys.append(y * 10.0); via.append(ci); par.append(len(par))
+                n = len(xs) - 1
+                if ant >= 0:
+                    unir(ant, n); segs.append((ant, n))
+                else:
+                    extremos.append(n)
+                ant = n
+            extremos.append(ant)
+        TOCA, PUENTE = 560.0, 3000.0
+
+        def cerca(n, a, b):
+            dx, dy = xs[b] - xs[a], ys[b] - ys[a]
+            l2 = dx * dx + dy * dy or 1
+            t = max(0, min(1, ((xs[n] - xs[a]) * dx + (ys[n] - ys[a]) * dy) / l2))
+            return math.hypot(xs[a] + dx * t - xs[n], ys[a] + dy * t - ys[n])
+
+        celdas = {}
+        for k, (a, b) in enumerate(segs):
+            for cx in range(int((min(xs[a], xs[b]) - TOCA) // 3000), int((max(xs[a], xs[b]) + TOCA) // 3000) + 1):
+                for cy in range(int((min(ys[a], ys[b]) - TOCA) // 3000), int((max(ys[a], ys[b]) + TOCA) // 3000) + 1):
+                    celdas.setdefault((cx, cy), []).append(k)
+        for lista in celdas.values():
+            for i in range(len(lista)):
+                for j in range(i + 1, len(lista)):
+                    (a1, a2), (b1, b2) = segs[lista[i]], segs[lista[j]]
+                    if via[a1] == via[b1] or raiz(a1) == raiz(b1):
+                        continue
+                    d1x, d1y, d2x, d2y = xs[a2] - xs[a1], ys[a2] - ys[a1], xs[b2] - xs[b1], ys[b2] - ys[b1]
+                    den = d1x * d2y - d1y * d2x
+                    corta = False
+                    if abs(den) > 1e-9:
+                        t = ((xs[b1] - xs[a1]) * d2y - (ys[b1] - ys[a1]) * d2x) / den
+                        u = ((xs[b1] - xs[a1]) * d1y - (ys[b1] - ys[a1]) * d1x) / den
+                        corta = 0 <= t <= 1 and 0 <= u <= 1
+                    if corta or any(cerca(n, o1, o2) < TOCA for n, o1, o2 in ((a1, b1, b2), (a2, b1, b2), (b1, a1, a2), (b2, a1, a2))):
+                        unir(a1, b1)
+        celN = {}
+        for i in range(len(xs)):
+            celN.setdefault((int(xs[i] // PUENTE), int(ys[i] // PUENTE)), []).append(i)
+        for e in extremos:
+            cx, cy = int(xs[e] // PUENTE), int(ys[e] // PUENTE)
+            cand = [(math.hypot(xs[j] - xs[e], ys[j] - ys[e]), j) for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                    for j in celN.get((cx + dx, cy + dy), []) if via[j] != via[e]]
+            cand = [q for q in cand if q[0] < PUENTE]
+            if cand:
+                unir(e, min(cand)[1])
+        grande, n = Counter(raiz(i) for i in range(len(xs))).most_common(1)[0]
+        self.assertGreater(n / len(xs), 0.9, "la red principal tiene casi todos los vértices")
+        red = [i for i in range(len(xs)) if raiz(i) == grande]
+        for nombre in ("Badajoz", "Mérida", "Cáceres", "Toledo", "Madrid", "Ciudad Real"):
+            p = next(q for q in self.m["pueblos"] if q["nombre"] == nombre)
+            d = min(math.hypot(xs[i] - p["x"], ys[i] - p["y"]) for i in red)
+            self.assertLess(d, 5000, nombre)   # Mérida: las autovías la rodean a 3,5 km; se llega por su glorieta
+
+    def test_destino_marcas_y_boton_de_mapa(self):
+        """El mapa (M o 🗺) navega por categorías y fija un destino; el minimapa lo sigue y la partida lo guarda."""
+        js = (SRC / "viaje.js").read_text(encoding="utf-8")
+        for f in ("function grafo()", "function calcularRuta()", "function rutaDesde(", "function marcar(", "destino: M.destino"):
+            self.assertIn(f, js)
+        pant = (SRC / "pantallas.js").read_text(encoding="utf-8")
+        for cat in ("misiones", "marcas", "ciudades", "wtf", "inventrolla", "imt", "gasolineras"):
+            self.assertIn(f"id: '{cat}'", pant)
+        html = (SRC / "index.html").read_text(encoding="utf-8")
+        for id_ in ("minimapa-destino", "minimapa-abrir", "mapa-boton"):
+            self.assertIn(f'id="{id_}"', html)
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("'mapa-boton', 'minimapa-abrir'", motor)
+
 class EcoSimTests(unittest.TestCase):
     """El mundo vivo (ecosim.js): ciclos, consecuencias de cada facción, indicadores independientes y persistencia."""
 

@@ -399,6 +399,7 @@ window.CaravanViaje = (() => {
       inaba: { drones: [], patrullas: [], calma: 0, avisado: 0, respiro: 0 }, bill: null, J: null,
       basura, basuraCeldas: celdas, recogida: new Map(), avisoBasura: false, recogerT: 0, alAlcance: null, vuelan: [],
       animales: [], faunaT: 0, voluntario: {}, glorietas, senalesSalida, accesos, enAcceso: null,
+      destino: null, ruta: null, rutaVista: null, marcas: [], grafo: null,
       visto: null, vistoCols: Math.ceil(cols * T / (VISTO * k)), vistoFilas: Math.ceil(filas * T / (VISTO * k)), vistoT: 0 };
     mundo.visto = new Uint8Array(mundo.vistoCols * mundo.vistoFilas);
     mundo.provincias = datos.provincias.map((p) => ({ nombre: p.nombre, anillos: p.p.map((a) => linea(a, k)) }));
@@ -512,6 +513,11 @@ window.CaravanViaje = (() => {
     M.J = J;
     const f = J.furgo, yo = J.pos, enFurgo = J.modo === 'furgo';
     M.avisoT = Math.max(0, M.avisoT - dt);
+    const aqui0 = enFurgo ? f : yo;
+    if (M.destino && Math.hypot(M.destino.x - aqui0.x, M.destino.y - aqui0.y) < LLEGADA + M.destino.r) {   // r: el casco urbano o el recinto
+      J.rotulo(`📍 Has llegado: ${M.destino.nombre}`, 3000);
+      quitarDestino();
+    }
     // ¿En qué pueblo estás? Al entrar, su nombre; en uno con entrada (Badajoz), al mapa de la ciudad.
     const aqui = M.pueblos.find((p) => Math.hypot(p.x - yo.x, p.y - yo.y) < p.r);
     if (aqui !== M.dentroDe) {
@@ -638,12 +644,16 @@ window.CaravanViaje = (() => {
     if (!M) return pendiente;
     const bits = new Uint8Array(Math.ceil(M.visto.length / 8));
     M.visto.forEach((v, i) => { if (v) bits[i >> 3] |= 1 << (i & 7); });
-    return { basura: [...M.recogida].map(([id, t]) => [id, Math.round(t)]), visto: aBase64(bits), vistoCols: M.vistoCols };
+    return { basura: [...M.recogida].map(([id, t]) => [id, Math.round(t)]), visto: aBase64(bits), vistoCols: M.vistoCols,
+      destino: M.destino || undefined, marcas: M.marcas.length ? M.marcas : undefined };
   }
   function cargar(p) {
     if (!M) { pendiente = p; return; }
     // [id, minuto de juego] (las partidas antiguas guardaban solo el id: cuenta como recogida ahora mismo)
     M.recogida = new Map(((p && p.basura) || []).map((b) => (Array.isArray(b) ? b : [b, minutosAhora()])));
+    M.marcas = (p && p.marcas) || [];
+    M.destino = null; M.ruta = null;
+    if (p && p.destino) ponerDestino(p.destino, true);
     M.visto.fill(0);
     if (p && p.visto && p.vistoCols === M.vistoCols) {
       const bits = deBase64(p.visto);
@@ -2142,6 +2152,171 @@ window.CaravanViaje = (() => {
     return { lienzo, esc };
   }
 
+  // ------------------------------------------------------------------ destino: cómo llegar por carretera
+  // Las carreteras como grafo: sus vértices, unidos en orden y, donde dos vías se cruzan o se tocan, unidas entre sí.
+  // Al poner un destino, Dijkstra desde él (una vez): cada vértice sabe por dónde se sigue hacia allí y cuánto falta.
+  const LLEGADA = 60;                        // px del mundo: a menos de 2 km del destino, has llegado
+  function grafo() {
+    if (M.grafo) return M.grafo;
+    const TOCA = 560 * M.k, PUENTE = 3000 * M.k;  // se tocan a menos de 560 m; puentes de hasta 3 km
+    const xs = [], ys = [], via = [], ady = [];
+    const nodo = (x, y, ci) => { xs.push(x); ys.push(y); via.push(ci); ady.push([]); return xs.length - 1; };
+    const unir = (a, b, w) => { ady[a].push(b, w); ady[b].push(a, w); };
+    const segs = [];
+    M.carreteras.forEach((c, ci) => {
+      let ant = -1;
+      c.pts.forEach(([x, y], i) => {
+        const n = nodo(x, y, ci);
+        if (ant >= 0) { unir(ant, n, Math.hypot(x - xs[ant], y - ys[ant])); segs.push([ant, n, ci]); }
+        ant = n;
+      });
+    });
+    // cruces: segmentos de vías distintas que se cortan o se tocan (rejilla para no comparar todos con todos)
+    const CEL = 96, celdas = new Map();
+    segs.forEach((sg, k) => {
+      const [a, b] = sg;
+      const x0 = Math.floor((Math.min(xs[a], xs[b]) - TOCA) / CEL), x1 = Math.floor((Math.max(xs[a], xs[b]) + TOCA) / CEL);
+      const y0 = Math.floor((Math.min(ys[a], ys[b]) - TOCA) / CEL), y1 = Math.floor((Math.max(ys[a], ys[b]) + TOCA) / CEL);
+      for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+        const key = cx * 100003 + cy;
+        if (!celdas.has(key)) celdas.set(key, []);
+        celdas.get(key).push(k);
+      }
+    });
+    const hechos = new Set();
+    const cerca = (px, py, a, b) => {            // punto más cercano del segmento ab a (px, py)
+      const dx = xs[b] - xs[a], dy = ys[b] - ys[a], l2 = dx * dx + dy * dy || 1;
+      const t = lim(((px - xs[a]) * dx + (py - ys[a]) * dy) / l2, 0, 1);
+      return [xs[a] + dx * t, ys[a] + dy * t];
+    };
+    for (const lista of celdas.values()) {
+      for (let i = 0; i < lista.length; i++) for (let j = i + 1; j < lista.length; j++) {
+        const A = segs[lista[i]], B = segs[lista[j]];
+        if (A[2] === B[2]) continue;
+        const clave = lista[i] < lista[j] ? `${lista[i]},${lista[j]}` : `${lista[j]},${lista[i]}`;
+        if (hechos.has(clave)) continue;
+        hechos.add(clave);
+        // ¿se cortan? si no, ¿algún extremo toca el otro segmento?
+        const [a1, a2] = A, [b1, b2] = B;
+        const d1x = xs[a2] - xs[a1], d1y = ys[a2] - ys[a1], d2x = xs[b2] - xs[b1], d2y = ys[b2] - ys[b1];
+        const den = d1x * d2y - d1y * d2x;
+        let P = null;
+        if (Math.abs(den) > 1e-9) {
+          const t = ((xs[b1] - xs[a1]) * d2y - (ys[b1] - ys[a1]) * d2x) / den, u = ((xs[b1] - xs[a1]) * d1y - (ys[b1] - ys[a1]) * d1x) / den;
+          if (t >= 0 && t <= 1 && u >= 0 && u <= 1) P = [xs[a1] + d1x * t, ys[a1] + d1y * t];
+        }
+        if (!P) {
+          for (const [n, o1, o2] of [[a1, b1, b2], [a2, b1, b2], [b1, a1, a2], [b2, a1, a2]]) {
+            const q = cerca(xs[n], ys[n], o1, o2);
+            if (Math.hypot(q[0] - xs[n], q[1] - ys[n]) < TOCA) { P = q; break; }
+          }
+        }
+        if (!P) continue;
+        const pa = Math.hypot(xs[a1] - P[0], ys[a1] - P[1]) < Math.hypot(xs[a2] - P[0], ys[a2] - P[1]) ? a1 : a2;
+        const pb = Math.hypot(xs[b1] - P[0], ys[b1] - P[1]) < Math.hypot(xs[b2] - P[0], ys[b2] - P[1]) ? b1 : b2;
+        unir(pa, pb, Math.hypot(xs[pa] - P[0], ys[pa] - P[1]) + Math.hypot(xs[pb] - P[0], ys[pb] - P[1]));
+      }
+    }
+    // puentes: OSM corta algunas vías en tramos (o en el borde de la caja); el final de cada una se une al vértice
+    // de otra vía más cercano, si está a menos de 3 km
+    const celN = new Map(), cel = (x, y) => Math.floor(x / PUENTE) * 100003 + Math.floor(y / PUENTE);
+    for (let i = 0; i < xs.length; i++) { const key = cel(xs[i], ys[i]); if (!celN.has(key)) celN.set(key, []); celN.get(key).push(i); }
+    let ini = 0;
+    for (const c of M.carreteras) {
+      for (const e of [ini, ini + c.pts.length - 1]) {
+        let mejor = -1, dm = PUENTE;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          for (const j of celN.get(cel(xs[e] + dx * PUENTE, ys[e] + dy * PUENTE)) || []) {
+            if (via[j] === via[e]) continue;
+            const d = Math.hypot(xs[j] - xs[e], ys[j] - ys[e]);
+            if (d < dm) { dm = d; mejor = j; }
+          }
+        }
+        if (mejor >= 0) unir(e, mejor, dm);
+      }
+      ini += c.pts.length;
+    }
+    M.grafo = { xs, ys, via, ady, n: xs.length };
+    return M.grafo;
+  }
+  function nodoCercano(x, y) {
+    const G = grafo();
+    let mejor = -1, dm = Infinity;
+    for (let i = 0; i < G.n; i++) { const d = (G.xs[i] - x) ** 2 + (G.ys[i] - y) ** 2; if (d < dm) { dm = d; mejor = i; } }
+    return { i: mejor, d: Math.sqrt(dm) };
+  }
+  // Dijkstra con un montículo binario: distancia de cada vértice al destino y el siguiente vértice hacia él.
+  function calcularRuta() {
+    const G = grafo(), D0 = M.destino, fin = nodoCercano(D0.x, D0.y);
+    const dist = new Float64Array(G.n).fill(Infinity), sig = new Int32Array(G.n).fill(-1);
+    const heap = [];
+    const push = (d, i) => { heap.push([d, i]); let k = heap.length - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+    const pop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } }
+      return top;
+    };
+    dist[fin.i] = 0; push(0, fin.i);
+    while (heap.length) {
+      const [d, i] = pop();
+      if (d > dist[i]) continue;
+      const a = G.ady[i];
+      for (let k = 0; k < a.length; k += 2) {
+        const j = a[k], nd = d + a[k + 1];
+        if (nd < dist[j]) { dist[j] = nd; sig[j] = i; push(nd, j); }
+      }
+    }
+    M.ruta = { dist, sig, fin: fin.i, finD: fin.d };
+  }
+  function ponerDestino(p, callado) {
+    if (!M || !p) return;
+    M.destino = { x: p.x, y: p.y, nombre: p.nombre, tipo: p.tipo || 'marca', id: p.id || null, r: p.r || 0 };
+    calcularRuta();
+    M.rutaVista = null;
+    if (!callado && M.J) M.J.rotulo(`📍 Destino: ${p.nombre}. El minimapa marca el camino.`, 2600);
+  }
+  function quitarDestino() { if (M) { M.destino = null; M.ruta = null; M.rutaVista = null; } }
+  // El camino desde (x, y): puntos por carretera hasta el destino, km que faltan y por qué vía se sigue.
+  function rutaDesde(x, y) {
+    if (!M || !M.destino || !M.ruta) return null;
+    const G = grafo(), R = M.ruta, D0 = M.destino, ini = nodoCercano(x, y);
+    const recto = Math.hypot(D0.x - x, D0.y - y);
+    if (!isFinite(R.dist[ini.i]) || ini.d + R.finD > recto) {             // campo a través sale más a cuenta
+      return { pts: [[x, y], [D0.x, D0.y]], km: recto / M.k / 1000, via: null, recto: true };
+    }
+    // las vías por las que pasa, en orden y con lo que se va por cada una (los ramales y tramos de menos de 3 km no cuentan)
+    const pts = [[x, y]], tramos = [];
+    let i = ini.i, guarda = 0;
+    while (i >= 0 && guarda++ < 20000) {
+      const ant = pts[pts.length - 1];
+      pts.push([G.xs[i], G.ys[i]]);
+      const c = M.carreteras[G.via[i]];
+      if (c && !c.ramal && c.ref) {
+        const d = Math.hypot(G.xs[i] - ant[0], G.ys[i] - ant[1]), u = tramos[tramos.length - 1];
+        if (u && u.ref === c.ref) u.d += d; else tramos.push({ ref: c.ref, d });
+      }
+      if (i === R.fin) break;
+      i = R.sig[i];
+    }
+    pts.push([D0.x, D0.y]);
+    const vias = [];
+    for (const t of tramos) if (t.d > 3000 * M.k && vias[vias.length - 1] !== t.ref) vias.push(t.ref);
+    const via = vias.length ? vias.slice(0, 3).join(' → ') + (vias.length > 3 ? ' …' : '') : (tramos[0] && tramos[0].ref) || null;
+    return { pts, km: (ini.d + R.dist[ini.i] + R.finD) / M.k / 1000, via, vias, recto: false };
+  }
+  // Marcas a mano (desde el mapa grande): hasta 8; la más vieja se va.
+  function marcar(x, y) {
+    const n = (M.marcas.reduce((m, q) => Math.max(m, q.n || 0), 0)) + 1;
+    const m = { id: `marca-${n}`, n, nombre: `Marca ${n}`, x: Math.round(x), y: Math.round(y), tipo: 'marca' };
+    M.marcas.push(m);
+    if (M.marcas.length > 8) M.marcas.shift();
+    return m;
+  }
+  function borrarMarca(id) {
+    M.marcas = M.marcas.filter((q) => q.id !== id);
+    if (M.destino && M.destino.id === id) quitarDestino();
+  }
+
   let mmVisible = false, mmFrame = 0;
   function minimapa(ver, f, reloj) {
     const caja = document.getElementById('minimapa');
@@ -2159,6 +2334,22 @@ window.CaravanViaje = (() => {
     c.imageSmoothingEnabled = true;
     const vista = S / zoom;
     c.drawImage(base, mx - vista / 2, my - vista / 2, vista, vista, 0, 0, S, S);
+    // el camino hasta el destino: línea magenta por las carreteras (se recalcula unas veces por segundo)
+    if (M.destino) {
+      if (!M.rutaVista || mmFrame % 16 === 1) M.rutaVista = rutaDesde(f.x, f.y);
+      const rv = M.rutaVista;
+      if (rv) {
+        c.save(); c.beginPath(); c.arc(R, R, R - 2, 0, Math.PI * 2); c.clip();
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        for (const [ancho, color] of [[9, '#14121a'], [5, '#ff3df0']]) {
+          c.strokeStyle = color; c.lineWidth = ancho; c.setLineDash(rv.recto ? [8, 6] : []);
+          c.beginPath();
+          rv.pts.forEach(([x, y], i) => { const [px, py] = aMini(x, y); if (i) c.lineTo(px, py); else c.moveTo(px, py); });
+          c.stroke();
+        }
+        c.setLineDash([]); c.restore();
+      }
+    }
     // gasolineras: una G pequeña
     for (const gs of M.gasolineras) {
       const [x, y] = aMini(gs.x, gs.y);
@@ -2232,6 +2423,23 @@ window.CaravanViaje = (() => {
       const [x, y] = aMini(d.x, d.y);
       c.fillStyle = '#c9ccd6'; c.fillRect(x - 2, y - 2, 4, 4);
     }
+    // marcas a mano y el destino (en el borde si queda lejos, como una chincheta)
+    for (const m of M.marcas) {
+      if (M.destino && M.destino.id === m.id) continue;
+      const [x, y] = aMini(m.x, m.y);
+      if (Math.hypot(x - R, y - R) > R - 10) continue;
+      c.fillStyle = '#14121a'; c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#b48cff'; c.beginPath(); c.arc(x, y, 3.5, 0, Math.PI * 2); c.fill();
+    }
+    if (M.destino) {
+      const [x, y] = alBorde(...aMini(M.destino.x, M.destino.y));
+      const lat = 1 + 0.15 * Math.sin(reloj * 6);
+      c.save(); c.translate(x, y); c.scale(lat, lat);
+      c.fillStyle = '#14121a'; c.beginPath(); c.arc(0, -6, 8, 0, Math.PI * 2); c.moveTo(-6, -2); c.lineTo(0, 8); c.lineTo(6, -2); c.fill();
+      c.fillStyle = '#ff3df0'; c.beginPath(); c.arc(0, -6, 6, 0, Math.PI * 2); c.moveTo(-4.5, -3); c.lineTo(0, 6); c.lineTo(4.5, -3); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -6, 2.2, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
     // tú: flecha blanca hacia donde miras, con un barrido de radar
     c.strokeStyle = 'rgba(155,227,125,.35)'; c.lineWidth = 2;
     c.beginPath(); c.arc(R, R, (reloj * 60) % R, 0, Math.PI * 2); c.stroke();
@@ -2251,6 +2459,10 @@ window.CaravanViaje = (() => {
       const et = document.getElementById('minimapa-via');
       if (et.textContent !== texto) et.textContent = texto;
       et.className = `minimapa-via ${p ? 'pueblo' : v ? v.via.tipo : 'campo'}`;
+      // el destino: nombre, km que faltan y por dónde
+      const ed = document.getElementById('minimapa-destino'), rv = M.rutaVista;
+      const td = M.destino && rv ? `📍 ${rv.km < 10 ? rv.km.toFixed(1).replace('.', ',') : Math.round(rv.km)} km${rv.recto ? ' · campo a través' : rv.via ? ` · ${rv.via}` : ''} · ${M.destino.nombre}` : '';
+      if (ed && ed.textContent !== td) ed.textContent = td;
     }
   }
 
@@ -2284,6 +2496,14 @@ window.CaravanViaje = (() => {
     geo,
     textoLugar,
     CLASE,
+    // destino y marcas (mapa grande y minimapa)
+    get destino() { return M ? M.destino : null; },
+    ponerDestino: (p) => ponerDestino(p),
+    quitarDestino: () => quitarDestino(),
+    get marcas() { return M ? M.marcas : []; },
+    marcar: (x, y) => marcar(x, y),
+    borrarMarca: (id) => borrarMarca(id),
+    rutaDesde: (x, y) => rutaDesde(x, y),
     get bill() { return M && M.bill ? { ...posBill(), gs: M.bill.gs, queda: M.bill.queda } : null; },
     get puntos() { return M ? { total: M.puntos.total, record: M.puntos.record, mult: M.puntos.mult } : null; },
     get datos() { return M; },

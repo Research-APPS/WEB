@@ -412,6 +412,54 @@ window.CaravanPantallas = (() => {
     return M.lugares.filter((l) => J.tiene(`poi-${l.id}`));
   }
 
+  // Los puntos del mapa, por categorías: lo que sabes dónde está (las misiones, tus marcas, lo que ya has visto).
+  // Cada categoría se ordena por cercanía; el destino que elijas lo sigue el minimapa por carretera.
+  const CATS = [
+    { id: 'misiones', nombre: 'Misiones', ic: '⭐' },
+    { id: 'marcas', nombre: 'Marcas', ic: '📌' },
+    { id: 'ciudades', nombre: 'Ciudades', ic: '🏙' },
+    { id: 'wtf', nombre: 'WTF', ic: '🌳' },
+    { id: 'inventrolla', nombre: 'InventRolla', ic: '⚙' },
+    { id: 'imt', nombre: 'IMT', ic: '🅸' },
+    { id: 'gasolineras', nombre: 'Gasolineras', ic: '⛽' },
+    { id: 'otros', nombre: 'Otros sitios', ic: '📍' },
+  ];
+  function puntosMapa() {
+    const M = V(), V2 = window.CaravanViaje, yo = J.enMundo ? J.pos : null;
+    const visto = (x, y) => V2.vistoEn(x, y);
+    const desc = lugaresDescubiertos(), ids = new Set(desc.map((l) => l.id));
+    const nombreDe = (r) => r.texto.split('.')[0];
+    const misiones = [];
+    const casa = M.pueblos.find((p) => p.nombre === (M.cfg.casa || 'Badajoz'));
+    if (casa) misiones.push({ id: 'casa', nombre: `Casa del tío Pedro (${casa.nombre})`, x: casa.x, y: casa.y, r: casa.r });
+    const taller = M.recintos.find((r) => r.tipo === 'taller');
+    if (taller) misiones.push({ id: taller.id, nombre: nombreDe(taller), x: taller.x, y: taller.y, texto: 'Bill el Púas camperiza y arregla la furgo (ficción).' });
+    const b = V2.bill;
+    if (b) misiones.push({ id: 'bill', nombre: 'Bill el Púas (en la gasolinera)', x: b.x, y: b.y });
+    if (J.furgoEnMundo && J.modo !== 'furgo') misiones.push({ id: 'furgo', nombre: 'Tu furgo (aparcada)', x: J.furgo.x, y: J.furgo.y });
+    if (J.tiene('contrato')) for (const r of M.recintos.filter((q) => q.tipo !== 'imt' && q.tipo !== 'taller')) misiones.push({ id: r.id, nombre: nombreDe(r), x: r.x, y: r.y, texto: 'InventRolla: tienes contrato, hay turnos (ficción).' });
+    const lugar = (l) => ({ id: l.id, nombre: l.nombre, x: l.x, y: l.y, r: l.r, lugar: l, ficcion: l.ficcion });
+    const listas = {
+      misiones,
+      marcas: V2.marcas.map((m) => ({ ...m, marca: true })),
+      ciudades: M.pueblos.filter((p) => visto(p.x, p.y)).map((p) => ({ id: `pueblo-${p.nombre}`, nombre: p.nombre, x: p.x, y: p.y, r: p.r,
+        texto: `${p.nombre}${p.capital ? ' · capital' : ''}${p.pob ? ` · ${p.pob.toLocaleString('es-ES')} hab.` : ''}` })),
+      wtf: M.lugares.filter((l) => l.tipo === 'natura' && (ids.has(l.id) || visto(l.x, l.y))).map(lugar),
+      inventrolla: M.lugares.filter((l) => l.tipo === 'inventrolla' || l.tipo === 'taller').map(lugar),
+      imt: M.recintos.filter((r) => r.tipo === 'imt').map((r) => ({ id: r.id, nombre: nombreDe(r), x: r.x, y: r.y, r: r.r, texto: r.texto })),
+      gasolineras: M.gasolineras.filter((g) => visto(g.x, g.y)).map((g) => ({ id: `gas-${g.osm || `${g.x},${g.y}`}`, nombre: `${g.nombre || 'Gasolinera'}${g.marca && g.marca !== g.nombre ? ` (${g.marca})` : ''}`, x: g.x, y: g.y,
+        texto: `⛽ ${g.nombre || 'Gasolinera'}${g.via ? ` · ${g.via}` : ''} (OpenStreetMap)` })),
+      otros: desc.filter((l) => !['natura', 'inventrolla', 'taller'].includes(l.tipo)).map(lugar),
+    };
+    for (const k in listas) {
+      for (const p of listas[k]) p.km = yo ? Math.hypot(p.x - yo.x, p.y - yo.y) / M.k / 1000 : null;
+      if (k !== 'misiones' && yo) listas[k].sort((a, c) => a.km - c.km);
+    }
+    return listas;
+  }
+  const kmTexto = (km) => km == null ? '' : km < 10 ? `${km.toFixed(1).replace('.', ',')} km` : `${Math.round(km)} km`;
+  const textoPunto = (p) => p.texto || (p.lugar ? window.CaravanViaje.textoLugar(p.lugar) : p.marca ? `${p.nombre}: la pusiste tú en el mapa.` : p.nombre);
+
   function abrirMapa() {
     const M = V();
     if (!M) { if (J) J.rotulo('El mapa aún no ha cargado'); return false; }
@@ -420,51 +468,117 @@ window.CaravanPantallas = (() => {
     const yo = J.pos, enMundo = J.enMundo;
     mapa.cx = enMundo ? yo.x * mapa.base.esc : mapa.base.W * 0.1; mapa.cy = enMundo ? yo.y * mapa.base.esc : mapa.base.H * 0.8;
     const vistos = lugaresDescubiertos(), total = M.lugares.length;
-    const grupos = {};
-    for (const l of vistos) (grupos[l.tipo] = grupos[l.tipo] || []).push(l);
-    const V2 = window.CaravanViaje;
     const pct = Math.round(100 * M.visto.reduce((n, v) => n + v, 0) / M.visto.length);
+    mapa.puntos = puntosMapa();
+    // empieza en la categoría del destino, si lo hay; si no, en misiones
+    const D0 = window.CaravanViaje.destino;
+    mapa.cat = 0; mapa.i = -1;
+    if (D0) CATS.forEach((c, ci) => { const i = mapa.puntos[c.id].findIndex((p) => p.id === D0.id || (Math.abs(p.x - D0.x) < 1 && Math.abs(p.y - D0.y) < 1)); if (i >= 0 && mapa.i < 0) { mapa.cat = ci; mapa.i = i; } });
     montar('mapa', `<div class="mapa-cabecera"><b>Mapa · ${M.cfg.nombre.replace(/^Carretera · /, '')}</b>
       <span>Visto: ${pct} % · Sitios: ${vistos.length} de ${total}</span>
-      <span class="mapa-botones"><button type="button" data-zoom="1" title="Acercar (A)">＋</button><button type="button" data-zoom="-1" title="Alejar">－</button><button type="button" data-cerrar title="Cerrar (B)">✕</button></span></div>
+      <span class="mapa-botones"><button type="button" data-zoom="1" title="Acercar (R)">＋</button><button type="button" data-zoom="-1" title="Alejar">－</button><button type="button" data-cerrar title="Cerrar (B o M)">✕</button></span></div>
       <div class="mapa-cuerpo"><canvas id="mapa-pix" width="${mapa.base.W * 2}" height="${mapa.base.H * 2}"></canvas>
-      <ul class="mapa-lista">${Object.keys(V2.CLASE).map((tipo) => {
-        const todos = M.lugares.filter((l) => l.tipo === tipo).length, mios = grupos[tipo] || [];
-        if (!todos) return '';
-        return `<li class="mapa-grupo"><span class="mapa-ic" data-ic="${tipo}"></span> ${V2.CLASE[tipo]} <small>${mios.length}/${todos}</small><ul>${mios.map((l) => `<li><button type="button" data-lugar="${l.id}">${l.nombre}${l.ficcion ? ' <em>ficción</em>' : ''}</button></li>`).join('')}</ul></li>`;
-      }).join('')}</ul></div>
-      <p id="mapa-info" class="mapa-info">${pct < 8 ? 'Tocarlos nunca ha salido de Badajoz: lo demás está por ver. ' : ''}Flechas: mover · A: acercar · B: cerrar. Datos: OpenStreetMap, IGN, Wikidata. Basscolgado, SierraLAB e InventRolla son ficción (sitios provisionales).</p>`);
-    raiz.querySelectorAll('[data-ic]').forEach((s) => { const ic = V2.icono(s.dataset.ic); if (ic) { const cv = document.createElement('canvas'); cv.width = 9; cv.height = 9; cv.getContext('2d').drawImage(ic, 0, 0); s.appendChild(cv); } });
+      <div class="mapa-lado"><div class="mapa-cats" role="tablist">${CATS.map((c, ci) => `<button type="button" role="tab" data-cat="${ci}">${c.ic} ${c.nombre} <small>${mapa.puntos[c.id].length}</small></button>`).join('')}</div>
+      <ul id="mapa-lista" class="mapa-lista"></ul></div></div>
+      <div class="mapa-pie"><p id="mapa-info" class="mapa-info"></p><span class="mapa-acciones"><button type="button" id="mapa-ir">📍 Ir aquí</button><button type="button" id="mapa-borrar" hidden>🗑 Borrar marca</button></span></div>
+      <p class="mapa-ayuda">← → categoría · ↑ ↓ punto · A: ir aquí (o quitar el destino) · R: zoom · B / M: cerrar · Toca el mapa para poner una marca. ${pct < 8 ? 'Tocarlos nunca ha salido de Badajoz: lo demás está por ver. ' : ''}Datos: OpenStreetMap, IGN, Wikidata. Bill, InventRolla, Basscolgado y SierraLAB son ficción (sitios provisionales).</p>`);
     raiz.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => { zoomMapa(+b.dataset.zoom); }));
-    raiz.querySelectorAll('[data-lugar]').forEach((b) => b.addEventListener('click', () => {
-      const l = M.lugares.find((x) => x.id === b.dataset.lugar);
-      mapa.cx = l.x * mapa.base.esc; mapa.cy = l.y * mapa.base.esc; mapa.zoom = Math.max(mapa.zoom, 2); mapa.sel = l.id;
-      $('mapa-info').textContent = V2.textoLugar(l);
-      pintarMapa();
-    }));
-    // arrastrar para mover
+    raiz.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { mapa.cat = +b.dataset.cat; mapa.i = mapa.puntos[CATS[mapa.cat].id].length ? 0 : -1; listaMapa(true); }));
+    $('mapa-ir').addEventListener('click', () => alternarDestino());
+    $('mapa-borrar').addEventListener('click', () => {
+      const p = puntoSel();
+      if (p && p.marca) { window.CaravanViaje.borrarMarca(p.id); mapa.puntos = puntosMapa(); mapa.i = Math.min(mapa.i, mapa.puntos.marcas.length - 1); listaMapa(false); }
+    });
+    // arrastrar para mover; un toque sin arrastrar elige el punto de al lado o pone una marca
     const cv = $('mapa-pix');
     let arr = null;
-    cv.addEventListener('pointerdown', (e) => { arr = { x: e.clientX, y: e.clientY, cx: mapa.cx, cy: mapa.cy }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointerdown', (e) => { arr = { x: e.clientX, y: e.clientY, cx: mapa.cx, cy: mapa.cy, movido: false }; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', (e) => {
       if (!arr) return;
-      const r = cv.getBoundingClientRect(), k = cv.width / r.width / (2 * mapa.zoom);
+      if (Math.hypot(e.clientX - arr.x, e.clientY - arr.y) > 6) arr.movido = true;
+      if (!arr.movido) return;
+      const k = escalaLienzo(cv).k / (2 * mapa.zoom);
       mapa.cx = arr.cx - (e.clientX - arr.x) * k; mapa.cy = arr.cy - (e.clientY - arr.y) * k; pintarMapa();
     });
-    cv.addEventListener('pointerup', () => { arr = null; });
+    cv.addEventListener('pointerup', (e) => { if (arr && !arr.movido) tocarMapa(e.clientX, e.clientY); arr = null; });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); zoomMapa(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     mapa.t = 0;
-    pintarMapa();
+    listaMapa(mapa.i >= 0);
     return true;
+  }
+  // El lienzo se ve escalado (y con object-fit: contain puede quedar con bandas): de px de pantalla a px del lienzo.
+  function escalaLienzo(cv) {
+    const r = cv.getBoundingClientRect(), s = Math.min(r.width / cv.width, r.height / cv.height);
+    return { k: 1 / s, ox: r.left + (r.width - cv.width * s) / 2, oy: r.top + (r.height - cv.height * s) / 2 };
+  }
+  function tocarMapa(cx, cy) {
+    const cv = $('mapa-pix'), v = mapa.vista;
+    if (!cv || !v) return;
+    const { k, ox, oy } = escalaLienzo(cv), px = (cx - ox) * k, py = (cy - oy) * k;
+    const B = mapa.base, wx = (px / v.E + v.x0) / B.esc, wy = (py / v.E + v.y0) / B.esc;
+    // ¿un punto a menos de 16 px del toque? entonces se elige ese
+    let mejor = null, dm = 16;
+    CATS.forEach((c, ci) => mapa.puntos[c.id].forEach((p, i) => {
+      const d = Math.hypot((p.x * B.esc - v.x0) * v.E - px, (p.y * B.esc - v.y0) * v.E - py);
+      if (d < dm) { dm = d; mejor = [ci, i]; }
+    }));
+    if (mejor) { [mapa.cat, mapa.i] = mejor; listaMapa(false); return; }
+    const m = window.CaravanViaje.marcar(wx, wy);
+    mapa.puntos = puntosMapa();
+    mapa.cat = CATS.findIndex((c) => c.id === 'marcas');
+    mapa.i = mapa.puntos.marcas.findIndex((p) => p.id === m.id);
+    listaMapa(false);
+  }
+  const puntoSel = () => { const l = mapa.puntos && mapa.puntos[CATS[mapa.cat].id]; return l && mapa.i >= 0 ? l[mapa.i] : null; };
+  function alternarDestino() {
+    const p = puntoSel(), V2 = window.CaravanViaje, D0 = V2.destino;
+    if (!p) return;
+    if (D0 && (D0.id === p.id)) { V2.quitarDestino(); J.rotulo('Destino quitado', 1600); }
+    else V2.ponerDestino({ x: p.x, y: p.y, r: p.r, nombre: p.nombre, id: p.id, tipo: CATS[mapa.cat].id });
+    listaMapa(false);
+  }
+  // La lista de la categoría elegida, el texto del punto y el mapa centrado en él.
+  function listaMapa(centrar = true) {
+    const ul = $('mapa-lista');
+    if (!ul) return;
+    const cat = CATS[mapa.cat], pts = mapa.puntos[cat.id], D0 = window.CaravanViaje.destino;
+    raiz.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.cat === mapa.cat)));
+    const vacio = { misiones: 'Nada pendiente en carretera.', marcas: 'Toca el mapa para poner una marca (hasta 8).', ciudades: 'Aún no has visto ninguna ciudad.',
+      wtf: 'Ningún campamento de WTF a la vista: están en los espacios Red Natura 2000.', gasolineras: 'Aún no has pasado junto a ninguna gasolinera.', otros: 'Aún no has descubierto otros sitios.' };
+    ul.innerHTML = pts.length ? pts.map((p, i) => `<li><button type="button" data-i="${i}" class="${i === mapa.i ? 'sel' : ''}">${D0 && D0.id === p.id ? '📍 ' : ''}${p.nombre}${p.ficcion ? ' <em>ficción</em>' : ''}<small>${kmTexto(p.km)}</small></button></li>`).join('')
+      : `<li class="mapa-vacio">${vacio[cat.id] || 'Nada por aquí.'}</li>`;
+    ul.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => {
+      if (mapa.i === +b.dataset.i) return alternarDestino();
+      mapa.i = +b.dataset.i; listaMapa(true);
+    }));
+    const p = puntoSel(), sel = ul.querySelector('.sel');
+    if (sel) sel.scrollIntoView({ block: 'nearest' });
+    const ir = $('mapa-ir'), borrar = $('mapa-borrar');
+    ir.hidden = !p; borrar.hidden = !(p && p.marca);
+    ir.textContent = p && D0 && D0.id === p.id ? '✕ Quitar destino' : '📍 Ir aquí';
+    if (p) {
+      const r = D0 && D0.id === p.id && J.enMundo ? window.CaravanViaje.rutaDesde(J.pos.x, J.pos.y) : null;
+      $('mapa-info').textContent = `${textoPunto(p)}${p.km != null ? ` · A ${kmTexto(p.km)} en línea recta` : ''}${r ? ` · Por carretera: ${kmTexto(r.km)}${r.via ? `, por ${r.via}` : ''}` : ''}`;
+      if (centrar) { mapa.cx = p.x * mapa.base.esc; mapa.cy = p.y * mapa.base.esc; mapa.zoom = Math.max(mapa.zoom, 2); }
+    } else $('mapa-info').textContent = D0 ? `📍 Destino: ${D0.nombre}` : 'Elige un punto y pulsa A: el minimapa te marca el camino.';
+    pintarMapa();
   }
   function zoomMapa(d) { mapa.zoom = Math.max(1, Math.min(4, d > 0 ? mapa.zoom * 2 : mapa.zoom / 2)); pintarMapa(); }
   function teclaMapa(n) {
     if (n === 'b' || n === 'menu' || n === 'mapa') return cerrar();
-    const paso = 24 / mapa.zoom;
-    if (n === 'arriba') mapa.cy -= paso; if (n === 'abajo') mapa.cy += paso;
-    if (n === 'izquierda') mapa.cx -= paso; if (n === 'derecha') mapa.cx += paso;
-    if (n === 'a') mapa.zoom = mapa.zoom >= 4 ? 1 : mapa.zoom * 2;
-    pintarMapa();
+    const pts = mapa.puntos[CATS[mapa.cat].id];
+    if (n === 'izquierda' || n === 'derecha') {
+      mapa.cat = (mapa.cat + (n === 'derecha' ? 1 : CATS.length - 1)) % CATS.length;
+      mapa.i = mapa.puntos[CATS[mapa.cat].id].length ? 0 : -1;
+      return listaMapa(true);
+    }
+    if ((n === 'arriba' || n === 'abajo') && pts.length) {
+      mapa.i = (Math.max(0, mapa.i) + (n === 'abajo' ? 1 : pts.length - 1) + (mapa.i < 0 && n === 'abajo' ? -1 : 0)) % pts.length;
+      return listaMapa(true);
+    }
+    if (n === 'a') return alternarDestino();
+    if (n === 'radio') { mapa.zoom = mapa.zoom >= 4 ? 1 : mapa.zoom * 2; pintarMapa(); }
+    return undefined;
   }
   function pintarMapa() {
     const cv = $('mapa-pix');
@@ -475,6 +589,7 @@ window.CaravanPantallas = (() => {
     const vw = cv.width / E, vh = cv.height / E;
     mapa.cx = Math.max(vw / 2, Math.min(B.W - vw / 2, mapa.cx)); mapa.cy = Math.max(vh / 2, Math.min(B.H - vh / 2, mapa.cy));
     const x0 = mapa.cx - vw / 2, y0 = mapa.cy - vh / 2;
+    mapa.vista = { x0, y0, E };
     c.fillStyle = PALETA[0]; c.fillRect(0, 0, cv.width, cv.height);
     c.drawImage(B.cv, x0, y0, vw, vh, 0, 0, cv.width, cv.height);
     // lo que no has visto, tapado (a cuadros en el borde, como un mapa a medio dibujar; la niebla va a 1 km por
@@ -497,8 +612,28 @@ window.CaravanPantallas = (() => {
     for (const l of lugaresDescubiertos()) {
       const [x, y] = aP(l.x, l.y), ic = V2.icono(l.tipo);
       if (ic) c.drawImage(ic, x - 9, y - 9, 18, 18);
-      if (mapa.sel === l.id && Math.floor(mapa.t * 3) % 2) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(x - 11, y - 11, 22, 22); }
     }
+    // el camino al destino (magenta, como en el minimapa), tus marcas, el destino y el punto elegido
+    const D0 = V2.destino;
+    if (D0 && J.enMundo) {
+      const r = V2.rutaDesde(J.pos.x, J.pos.y);
+      if (r) {
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        for (const [ancho, color] of [[5, PALETA[11]], [3, '#ff3df0']]) {
+          c.strokeStyle = color; c.lineWidth = ancho; c.setLineDash(r.recto ? [6, 5] : []);
+          c.beginPath(); r.pts.forEach(([x, y], i) => { const [px, py] = aP(x, y); if (i) c.lineTo(px, py); else c.moveTo(px, py); }); c.stroke();
+        }
+        c.setLineDash([]);
+      }
+    }
+    const chincheta = (x, y, color) => {
+      c.fillStyle = PALETA[11]; c.fillRect(x - 5, y - 15, 11, 11); c.fillRect(x - 1, y - 5, 3, 6);
+      c.fillStyle = color; c.fillRect(x - 4, y - 14, 9, 9); c.fillStyle = '#fff'; c.fillRect(x - 2, y - 12, 3, 3);
+    };
+    for (const m of V2.marcas) if (!D0 || D0.id !== m.id) { const [x, y] = aP(m.x, m.y); chincheta(x, y, '#b48cff'); }
+    if (D0) { const [x, y] = aP(D0.x, D0.y); chincheta(x, y, '#ff3df0'); }
+    const sel = mapa.puntos && mapa.i >= 0 ? mapa.puntos[CATS[mapa.cat].id][mapa.i] : null;
+    if (sel && Math.floor(mapa.t * 3) % 2) { const [x, y] = aP(sel.x, sel.y); c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(x - 11, y - 11, 22, 22); }
     // Bill, la furgo y tú
     const b = V2.bill;
     if (b) { const [x, y] = aP(b.x, b.y), [gx, gy] = aP(b.gs.x, b.gs.y); c.fillStyle = '#f08a24'; c.fillRect(gx - 3, gy - 3, 6, 6); c.fillRect(x - 4, y - 4, 8, 8); escribir(c, 'B', x - 1, y - 2, PALETA[11]); }

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14121a">
 <title>CAR(A)VAN · beta</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%9A%90%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="caravan.css?v=be29ceda22">
+<link rel="stylesheet" href="caravan.css?v=e5927f7661">
 </head>
 <body>
 <main id="puerta" class="puerta">
@@ -36,10 +36,12 @@
       <span id="huella" class="huella" hidden title="Huella de carbono">CO₂ <span class="huella-caja"><span id="huella-barra"></span></span></span>
     </div>
     <div id="alerta" class="alerta" hidden>!</div>
-    <div id="minimapa" class="minimapa" aria-hidden="true">
+    <div id="minimapa" class="minimapa">
+      <span id="minimapa-destino" class="minimapa-destino"></span>
       <span id="minimapa-via" class="minimapa-via"></span>
       <div class="minimapa-disco">
-        <canvas id="minimapa-lienzo" width="300" height="300"></canvas>
+        <button id="minimapa-abrir" class="minimapa-abrir" type="button" title="Mapa (M): elegir destino">🗺</button>
+        <canvas id="minimapa-lienzo" width="300" height="300" aria-hidden="true"></canvas>
         <span class="minimapa-n">N</span>
       </div>
       <span class="minimapa-fuente">© OpenStreetMap · IGN</span>
@@ -54,10 +56,11 @@
       </div>
     </div>
   </div>
-  <p id="ayuda" class="ayuda">Flechas o WASD: mover (en la furgo: ↑ acelera, ↓ frena, ← → gira) · Z / Espacio: hablar (mantén para lanzar) · C: menú · P: pausa y comandos · M: mapa · T: móvil · V: mirar al cielo · B: bici · Q: palanca; con el limpiabajos, mantén Q junto a la furgo para quitar coches · X: bajar de la furgo (en marcha: derrape) · R: radio · N mantenida: dormir (de día, esperas a la noche) · Bolsas de basura: mantén Z para tirarlas delante de un coche; parado, Z a su lado para robarlo · K: ver/ocultar teclas pulsadas · Pelea: Z puño, X patada, ↓+Z gancho, atrás = cubrirse</p>
+  <p id="ayuda" class="ayuda">Flechas o WASD: mover (en la furgo: ↑ acelera, ↓ frena, ← → gira) · Z / Espacio: hablar (mantén para lanzar) · C: menú · P: pausa y comandos · M: mapa (elige destino con A: el minimapa marca el camino) · T: móvil · V: mirar al cielo · B: bici · Q: palanca; con el limpiabajos, mantén Q junto a la furgo para quitar coches · X: bajar de la furgo (en marcha: derrape) · R: radio · N mantenida: dormir (de día, esperas a la noche) · Bolsas de basura: mantén Z para tirarlas delante de un coche; parado, Z a su lado para robarlo · K: ver/ocultar teclas pulsadas · Pelea: Z puño, X patada, ↓+Z gancho, atrás = cubrirse</p>
   <div class="esquina">
     <button id="ps3-boton" class="mini" type="button" hidden title="Conectar un mando de PS3 por USB">🎮 Mando PS3</button>
     <button id="menu-boton" class="mini" type="button" title="Menú: mapa, competencias, móvil, cielo (C, Tab o Select)">☰ Menú</button>
+    <button id="mapa-boton" class="mini" type="button" title="Mapa: navegar por los sitios y elegir destino (M)">🗺 Mapa</button>
     <button id="competencias-boton" class="mini" type="button" title="Competencias">✦ Competencias</button>
     <button id="musica-boton" class="mini" type="button" aria-pressed="true">♪ Música</button>
     <button id="reiniciar" class="mini" type="button" title="Borrar la partida guardada">⟲ Nueva partida</button>
@@ -86,14 +89,14 @@
 <script src="musica.js?v=a4a5ae2020"></script>
 <script src="mando_ps3.js?v=928b70a472"></script>
 <script src="ecosim.js?v=2f9ed91155"></script>
-<script src="viaje.js?v=6f8c491e6c"></script>
+<script src="viaje.js?v=ea1fd5b92b"></script>
 <script src="sensores.js?v=81ccf557c2"></script>
 <script src="competencias.js?v=8df2b98e5c"></script>
 <script src="cielo.js?v=b605292cf8"></script>
-<script src="pantallas.js?v=ce512e9823"></script>
+<script src="pantallas.js?v=62e429fa6f"></script>
 <script src="suenos.js?v=2a2897a83b"></script>
 <script src="recados.js?v=cbc9201b2e"></script>
 <script src="subsuelo.js?v=670bfc1010"></script>
-<script src="motor.js?v=38e9c71a41"></script>
+<script src="motor.js?v=bcefda612e"></script>
 </body>
 </html>
