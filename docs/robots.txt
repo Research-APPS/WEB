@@ -1,3 +1,49 @@
 User-agent: *
 Allow: /
+Disallow: /editor/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /editor/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /editor/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /editor/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /editor/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /editor/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /editor/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /editor/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /editor/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /editor/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /editor/
+
+User-agent: CCBot
+Allow: /
+Disallow: /editor/
+
 Sitemap: https://www.radiomicelio.es/sitemap.xml

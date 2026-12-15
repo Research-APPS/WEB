@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from entities import SITE_URL, SITE_DESCRIPTION, DOMAINS, abs_url
 from project_data import BRANCHES, GROUPS, PROFILES, group_profiles
 from ontology_editor import load_overlay, merge_overlay, overlay_html, PREFIXES
+from conciertos import load_conciertos, concierto_nodes
 
 
 def h(value):
@@ -153,6 +154,10 @@ def project_graph(include_custom=True):
         if key == "banda":
             node["member"] = [ref(entity_id(p)) for p in group_profiles("integrantes")]
             node["rm:formerMember"] = [ref(entity_id(p)) for p in group_profiles("antiguos-integrantes")]
+            node["event"] = [ref(f"/id/concierto/{c['id']}") for c in load_conciertos()]
+            node["genre"] = b["genre"]
+            node["sameAs"] = b["sameAs"]
+            node["image"] = abs_url("/assets/img/og-radio-micelio.png")
         else:
             node["character"] = [ref(entity_id(p)) for p in group_profiles("personajes")]
         graph.append(node)
@@ -182,6 +187,7 @@ def project_graph(include_custom=True):
                 node["url"] = abs_url(item["url"])
             resources_by_id[uri] = node
     graph.extend(resources_by_id.values())
+    graph.extend(concierto_nodes(load_conciertos()))
     for d in DOMAINS:
         node = {"@id": d["entity_id"], "@type": "DefinedTermSet", "name": d["label"], "description": d["description"]}
         if d["current_url"]:
@@ -245,7 +251,8 @@ def build_project(shell, write_text, write_json, docs, crumbs_html, crumbs_jsonl
         page(b["url"], b["label"], b["description"], body,
              nodes=[branch_node, {"@id": abs_url(b["url"]), "@type": "CollectionPage", "name": b["label"],
                                   "about": ref(f"/id/{key}"), "isPartOf": ref("/"),
-                                  "hasPart": [ref(g["url"]) for g in GROUPS.values() if g["branch"] == key]}],
+                                  "hasPart": [ref(g["url"]) for g in GROUPS.values() if g["branch"] == key]}]
+                   + [n for n in graph if key == "banda" and n.get("@type") == "MusicEvent"],
              branch=key, crumbs=[("Radio Micelio", "/"), (b["label"], None)])
     for key, g in GROUPS.items():
         b = BRANCHES[g["branch"]]

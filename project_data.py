@@ -8,7 +8,11 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).parent
 BRANCHES = {
     "banda": {"label": "La banda", "url": "/banda/", "type": "MusicGroup",
-              "description": "La música y las personas que forman Radio Micelio."},
+              "description": "Radio Micelio fusiona grunge, funk y jazz en una historia de antihéroes, naturaleza y "
+                             "resistencia, que lleva al escenario y al cómic.",
+              "genre": ["Grunge", "Funk", "Jazz"],
+              # Perfiles propios comprobados: el canal de YouTube y la ficha de artista en Amazon Music.
+              "sameAs": ["https://www.youtube.com/@radiomicelio", "https://www.amazon.com/music/player/artists/B0D5MHC3D2/radio-micelio"]},
     "comic": {"label": "Cómic", "url": "/comic/", "type": "ComicSeries",
               "description": "Las historias y los personajes del cómic de Radio Micelio."},
 }

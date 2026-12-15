@@ -34,7 +34,7 @@
       "@id": "https://www.radiomicelio.es/id/banda",
       "@type": "MusicGroup",
       "name": "La banda · Radio Micelio",
-      "description": "La música y las personas que forman Radio Micelio.",
+      "description": "Radio Micelio fusiona grunge, funk y jazz en una historia de antihéroes, naturaleza y resistencia, que lleva al escenario y al cómic.",
       "url": "https://www.radiomicelio.es/banda/",
       "rm:inProject": {
         "@id": "https://www.radiomicelio.es/id/radio-micelio"
@@ -72,7 +72,37 @@
         {
           "@id": "https://www.radiomicelio.es/id/tocarlos-el-nino-rave"
         }
-      ]
+      ],
+      "event": [
+        {
+          "@id": "https://www.radiomicelio.es/id/concierto/2026-duality-fest"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/concierto/2026-stoner-club-experience"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/concierto/2026-03-13-sala-vesta"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/concierto/2025-11-29-fun-house"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/concierto/2024-12-21-siroco"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/concierto/2024-03-el-pez-gato"
+        }
+      ],
+      "genre": [
+        "Grunge",
+        "Funk",
+        "Jazz"
+      ],
+      "sameAs": [
+        "https://www.youtube.com/@radiomicelio",
+        "https://www.amazon.com/music/player/artists/B0D5MHC3D2/radio-micelio"
+      ],
+      "image": "https://www.radiomicelio.es/assets/img/og-radio-micelio.png"
     },
     {
       "@id": "https://www.radiomicelio.es/id/comic",
@@ -287,6 +317,348 @@
       "workExample": {
         "@id": "https://www.radiomicelio.es/chess-lab/#game"
       }
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/concierto/2026-duality-fest",
+      "@type": "MusicEvent",
+      "name": "Duality Fest '26",
+      "startDate": "2026",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "performer": [
+        {
+          "@id": "https://www.radiomicelio.es/id/banda",
+          "name": "Radio Micelio"
+        }
+      ],
+      "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2026-duality-fest",
+      "inLanguage": "es",
+      "description": "Radio Micelio en directo en Duality Fest '26, 2026.",
+      "image": [
+        "https://i.ytimg.com/vi/SvCru9qPTGg/hqdefault.jpg",
+        "https://i.ytimg.com/vi/-1768ddVVW8/hqdefault.jpg"
+      ],
+      "recordedIn": [
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-SvCru9qPTGg",
+          "@type": "VideoObject",
+          "name": "Radio Micelio - Duality Fest '26",
+          "description": "Directo de Radio Micelio: Radio Micelio - Duality Fest '26.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/SvCru9qPTGg/hqdefault.jpg",
+          "uploadDate": "2026-12-07",
+          "duration": "PT42M58S",
+          "url": "https://www.youtube.com/watch?v=SvCru9qPTGg",
+          "embedUrl": "https://www.youtube.com/embed/SvCru9qPTGg",
+          "inLanguage": "es"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video--1768ddVVW8",
+          "@type": "VideoObject",
+          "name": "Entrevista para Duality Fest '26",
+          "description": "Entrevista de Radio Micelio: Entrevista para Duality Fest '26.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/-1768ddVVW8/hqdefault.jpg",
+          "uploadDate": "2026-12-04",
+          "duration": "PT5M9S",
+          "url": "https://www.youtube.com/watch?v=-1768ddVVW8",
+          "embedUrl": "https://www.youtube.com/embed/-1768ddVVW8",
+          "inLanguage": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/concierto/2026-stoner-club-experience",
+      "@type": "MusicEvent",
+      "name": "Stoner Club Experience",
+      "startDate": "2026",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "performer": [
+        {
+          "@id": "https://www.radiomicelio.es/id/sismico",
+          "name": "Sísmico"
+        }
+      ],
+      "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2026-stoner-club-experience",
+      "inLanguage": "es",
+      "description": "Sísmico en directo en Stoner Club Experience, 2026.",
+      "image": [
+        "https://i.ytimg.com/vi/m_zO6klW_c0/hqdefault.jpg"
+      ],
+      "recordedIn": [
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-m_zO6klW_c0",
+          "@type": "VideoObject",
+          "name": "Sísmico improvisando en el Stoner Club Experience",
+          "description": "Directo de Radio Micelio: Sísmico improvisando en el Stoner Club Experience.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/m_zO6klW_c0/hqdefault.jpg",
+          "uploadDate": "2026-05-11",
+          "duration": "PT5M33S",
+          "url": "https://www.youtube.com/watch?v=m_zO6klW_c0",
+          "embedUrl": "https://www.youtube.com/embed/m_zO6klW_c0",
+          "inLanguage": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/concierto/2026-03-13-sala-vesta",
+      "@type": "MusicEvent",
+      "name": "Texas Red + Radio Micelio",
+      "startDate": "2026-03-13T21:00",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "performer": [
+        {
+          "@id": "https://www.radiomicelio.es/id/banda",
+          "name": "Radio Micelio"
+        },
+        {
+          "@type": "MusicGroup",
+          "name": "Texas Red"
+        }
+      ],
+      "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2026-03-13-sala-vesta",
+      "inLanguage": "es",
+      "description": "Radio Micelio en directo en Sala Vesta (Madrid), 13 de marzo de 2026.",
+      "location": {
+        "@type": "Place",
+        "name": "Sala Vesta",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Madrid",
+          "streetAddress": "C/ Barquillo, 29",
+          "addressCountry": "ES"
+        }
+      },
+      "image": [
+        "https://i.ytimg.com/vi/-K-aPbOGPb4/hqdefault.jpg",
+        "https://i.ytimg.com/vi/pUO3ho3BHHE/hqdefault.jpg"
+      ],
+      "recordedIn": [
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video--K-aPbOGPb4",
+          "@type": "VideoObject",
+          "name": "Magnosfiera Local - Sala Vesta 2026",
+          "description": "Corto de Radio Micelio: Magnosfiera Local - Sala Vesta 2026.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/-K-aPbOGPb4/hqdefault.jpg",
+          "uploadDate": "2026-03-14",
+          "duration": "PT2M45S",
+          "url": "https://www.youtube.com/watch?v=-K-aPbOGPb4",
+          "embedUrl": "https://www.youtube.com/embed/-K-aPbOGPb4",
+          "inLanguage": "es"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-pUO3ho3BHHE",
+          "@type": "VideoObject",
+          "name": "El Vaquero Atómico - Vesta 2026",
+          "description": "Corto de Radio Micelio: El Vaquero Atómico - Vesta 2026.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/pUO3ho3BHHE/hqdefault.jpg",
+          "uploadDate": "2026-03-14",
+          "duration": "PT59S",
+          "url": "https://www.youtube.com/watch?v=pUO3ho3BHHE",
+          "embedUrl": "https://www.youtube.com/embed/pUO3ho3BHHE",
+          "inLanguage": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Anuncio · Sala Vesta",
+          "url": "https://salavesta.com/events/texas-red-radio-micelio/"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Anuncio · Madrid en Vivo",
+          "url": "https://madridenvivo.com/evento/texas-red-radio-micelio/"
+        }
+      ],
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Entrada anticipada",
+          "price": 8,
+          "priceCurrency": "EUR",
+          "url": "https://salavesta.com/events/texas-red-radio-micelio/"
+        },
+        {
+          "@type": "Offer",
+          "name": "Entrada taquilla",
+          "price": 10,
+          "priceCurrency": "EUR",
+          "url": "https://salavesta.com/events/texas-red-radio-micelio/"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/concierto/2025-11-29-fun-house",
+      "@type": "MusicEvent",
+      "name": "Radio Micelio + Supernova + Modo Serio",
+      "startDate": "2025-11-29",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "performer": [
+        {
+          "@id": "https://www.radiomicelio.es/id/banda",
+          "name": "Radio Micelio"
+        },
+        {
+          "@type": "MusicGroup",
+          "name": "Supernova"
+        },
+        {
+          "@type": "MusicGroup",
+          "name": "Modo Serio"
+        }
+      ],
+      "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2025-11-29-fun-house",
+      "inLanguage": "es",
+      "description": "Presentación del nuevo capítulo del cómic.",
+      "location": {
+        "@type": "Place",
+        "name": "Fun House",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Madrid",
+          "streetAddress": "C/ Palafox, 8",
+          "addressCountry": "ES"
+        }
+      },
+      "image": [
+        "https://i.ytimg.com/vi/E7TZHxqX3ag/hqdefault.jpg",
+        "https://i.ytimg.com/vi/ClQYELlAxD8/hqdefault.jpg"
+      ],
+      "recordedIn": [
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-E7TZHxqX3ag",
+          "@type": "VideoObject",
+          "name": "Directo Fun House '25",
+          "description": "Directo de Radio Micelio: Directo Fun House '25.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/E7TZHxqX3ag/hqdefault.jpg",
+          "uploadDate": "2026-01-22",
+          "duration": "PT45M19S",
+          "url": "https://www.youtube.com/watch?v=E7TZHxqX3ag",
+          "embedUrl": "https://www.youtube.com/embed/E7TZHxqX3ag",
+          "inLanguage": "es"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-ClQYELlAxD8",
+          "@type": "VideoObject",
+          "name": "Kale Barroko - live Fun House 29Nov2025",
+          "description": "Corto de Radio Micelio: Kale Barroko - live Fun House 29Nov2025.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/ClQYELlAxD8/hqdefault.jpg",
+          "uploadDate": "2025-12-02",
+          "duration": "PT53S",
+          "url": "https://www.youtube.com/watch?v=ClQYELlAxD8",
+          "embedUrl": "https://www.youtube.com/embed/ClQYELlAxD8",
+          "inLanguage": "es"
+        }
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Anuncio · Fun House",
+          "url": "https://www.funhousemusicbar.com/conciertos/radio-micelio/"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/concierto/2024-12-21-siroco",
+      "@type": "MusicEvent",
+      "name": "Radio Micelio en Siroco",
+      "startDate": "2024-12-21",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "performer": [
+        {
+          "@id": "https://www.radiomicelio.es/id/banda",
+          "name": "Radio Micelio"
+        }
+      ],
+      "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2024-12-21-siroco",
+      "inLanguage": "es",
+      "description": "Radio Micelio en directo en Siroco (Madrid), 21 de diciembre de 2024.",
+      "location": {
+        "@type": "Place",
+        "name": "Siroco",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Madrid",
+          "addressCountry": "ES"
+        }
+      },
+      "image": [
+        "https://i.ytimg.com/vi/Zm3O8IR8vmw/hqdefault.jpg"
+      ],
+      "recordedIn": [
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-Zm3O8IR8vmw",
+          "@type": "VideoObject",
+          "name": "Directo en Siroco 21 diciembre 2024",
+          "description": "Directo de Radio Micelio: Directo en Siroco 21 diciembre 2024.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/Zm3O8IR8vmw/hqdefault.jpg",
+          "uploadDate": "2024-12-22",
+          "duration": "PT43M28S",
+          "url": "https://www.youtube.com/watch?v=Zm3O8IR8vmw",
+          "embedUrl": "https://www.youtube.com/embed/Zm3O8IR8vmw",
+          "inLanguage": "es"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/concierto/2024-03-el-pez-gato",
+      "@type": "MusicEvent",
+      "name": "Radio Micelio en El Pez Gato",
+      "startDate": "2024-03",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "performer": [
+        {
+          "@id": "https://www.radiomicelio.es/id/banda",
+          "name": "Radio Micelio"
+        }
+      ],
+      "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2024-03-el-pez-gato",
+      "inLanguage": "es",
+      "description": "Radio Micelio en directo en El Pez Gato (Madrid), marzo de 2024.",
+      "location": {
+        "@type": "Place",
+        "name": "El Pez Gato",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Madrid",
+          "streetAddress": "Calle del Pez (Malasaña)",
+          "addressCountry": "ES"
+        }
+      },
+      "image": [
+        "https://i.ytimg.com/vi/9DgbVSRvMP4/hqdefault.jpg",
+        "https://i.ytimg.com/vi/tj_2ZUFo3tY/hqdefault.jpg"
+      ],
+      "recordedIn": [
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-9DgbVSRvMP4",
+          "@type": "VideoObject",
+          "name": "Live El Pez Gato 2024",
+          "description": "Directo de Radio Micelio: Live El Pez Gato 2024.",
+          "thumbnailUrl": "https://i.ytimg.com/vi/9DgbVSRvMP4/hqdefault.jpg",
+          "uploadDate": "2024-12-22",
+          "duration": "PT36M38S",
+          "url": "https://www.youtube.com/watch?v=9DgbVSRvMP4",
+          "embedUrl": "https://www.youtube.com/embed/9DgbVSRvMP4",
+          "inLanguage": "es"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/banda/conciertos/#video-tj_2ZUFo3tY",
+          "@type": "VideoObject",
+          "name": "El Vaquero Atómico (live)",
+          "description": "Corto de Radio Micelio: El Vaquero Atómico (live).",
+          "thumbnailUrl": "https://i.ytimg.com/vi/tj_2ZUFo3tY/hqdefault.jpg",
+          "uploadDate": "2024-05-23",
+          "duration": "PT4M0S",
+          "url": "https://www.youtube.com/watch?v=tj_2ZUFo3tY",
+          "embedUrl": "https://www.youtube.com/embed/tj_2ZUFo3tY",
+          "inLanguage": "es"
+        }
+      ]
     },
     {
       "@id": "https://www.radiomicelio.es/id/microfonia",

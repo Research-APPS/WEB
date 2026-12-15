@@ -1,0 +1,189 @@
+[
+  {
+    "id": "2026-duality-fest",
+    "fecha": "2026",
+    "titulo": "Duality Fest '26",
+    "sala": "",
+    "ciudad": "",
+    "cartel": [],
+    "quien": "banda",
+    "nota": "",
+    "videos": [
+      {
+        "id": "SvCru9qPTGg",
+        "titulo": "Radio Micelio - Duality Fest '26",
+        "tipo": "directo",
+        "subido": "2026-12-07",
+        "segundos": 2578
+      },
+      {
+        "id": "-1768ddVVW8",
+        "titulo": "Entrevista para Duality Fest '26",
+        "tipo": "entrevista",
+        "subido": "2026-12-04",
+        "segundos": 309
+      }
+    ],
+    "anuncios": [],
+    "fuente": "Títulos de los vídeos del canal @radiomicelio",
+    "orden": "2026-12-07"
+  },
+  {
+    "id": "2026-stoner-club-experience",
+    "fecha": "2026",
+    "titulo": "Stoner Club Experience",
+    "sala": "",
+    "ciudad": "",
+    "cartel": [],
+    "quien": "sismico",
+    "nota": "",
+    "videos": [
+      {
+        "id": "m_zO6klW_c0",
+        "titulo": "Sísmico improvisando en el Stoner Club Experience",
+        "tipo": "directo",
+        "subido": "2026-05-11",
+        "segundos": 333
+      }
+    ],
+    "anuncios": [],
+    "fuente": "Título del vídeo del canal @radiomicelio",
+    "orden": "2026-05-11"
+  },
+  {
+    "id": "2026-03-13-sala-vesta",
+    "fecha": "2026-03-13",
+    "hora": "21:00",
+    "titulo": "Texas Red + Radio Micelio",
+    "sala": "Sala Vesta",
+    "direccion": "C/ Barquillo, 29",
+    "ciudad": "Madrid",
+    "pais": "ES",
+    "cartel": [
+      "Texas Red"
+    ],
+    "quien": "banda",
+    "precio": {
+      "anticipada": 8,
+      "taquilla": 10
+    },
+    "nota": "",
+    "videos": [
+      {
+        "id": "-K-aPbOGPb4",
+        "titulo": "Magnosfiera Local - Sala Vesta 2026",
+        "tipo": "corto",
+        "subido": "2026-03-14",
+        "segundos": 165
+      },
+      {
+        "id": "pUO3ho3BHHE",
+        "titulo": "El Vaquero Atómico - Vesta 2026",
+        "tipo": "corto",
+        "subido": "2026-03-14",
+        "segundos": 59
+      }
+    ],
+    "anuncios": [
+      {
+        "sitio": "Sala Vesta",
+        "url": "https://salavesta.com/events/texas-red-radio-micelio/"
+      },
+      {
+        "sitio": "Madrid en Vivo",
+        "url": "https://madridenvivo.com/evento/texas-red-radio-micelio/"
+      }
+    ],
+    "fuente": "Anuncios de la sala y de Madrid en Vivo; vídeos del canal @radiomicelio"
+  },
+  {
+    "id": "2025-11-29-fun-house",
+    "fecha": "2025-11-29",
+    "titulo": "Radio Micelio + Supernova + Modo Serio",
+    "sala": "Fun House",
+    "direccion": "C/ Palafox, 8",
+    "ciudad": "Madrid",
+    "pais": "ES",
+    "cartel": [
+      "Supernova",
+      "Modo Serio"
+    ],
+    "quien": "banda",
+    "nota": "Presentación del nuevo capítulo del cómic.",
+    "videos": [
+      {
+        "id": "E7TZHxqX3ag",
+        "titulo": "Directo Fun House '25",
+        "tipo": "directo",
+        "subido": "2026-01-22",
+        "segundos": 2719
+      },
+      {
+        "id": "ClQYELlAxD8",
+        "titulo": "Kale Barroko - live Fun House 29Nov2025",
+        "tipo": "corto",
+        "subido": "2025-12-02",
+        "segundos": 53
+      }
+    ],
+    "anuncios": [
+      {
+        "sitio": "Fun House",
+        "url": "https://www.funhousemusicbar.com/conciertos/radio-micelio/"
+      }
+    ],
+    "fuente": "Anuncio de la sala; vídeos del canal @radiomicelio"
+  },
+  {
+    "id": "2024-12-21-siroco",
+    "fecha": "2024-12-21",
+    "titulo": "Radio Micelio en Siroco",
+    "sala": "Siroco",
+    "ciudad": "Madrid",
+    "pais": "ES",
+    "cartel": [],
+    "quien": "banda",
+    "nota": "",
+    "videos": [
+      {
+        "id": "Zm3O8IR8vmw",
+        "titulo": "Directo en Siroco 21 diciembre 2024",
+        "tipo": "directo",
+        "subido": "2024-12-22",
+        "segundos": 2608
+      }
+    ],
+    "anuncios": [],
+    "fuente": "Título del vídeo del canal @radiomicelio"
+  },
+  {
+    "id": "2024-03-el-pez-gato",
+    "fecha": "2024-03",
+    "titulo": "Radio Micelio en El Pez Gato",
+    "sala": "El Pez Gato",
+    "direccion": "Calle del Pez (Malasaña)",
+    "ciudad": "Madrid",
+    "pais": "ES",
+    "cartel": [],
+    "quien": "banda",
+    "nota": "",
+    "videos": [
+      {
+        "id": "9DgbVSRvMP4",
+        "titulo": "Live El Pez Gato 2024",
+        "tipo": "directo",
+        "subido": "2024-12-22",
+        "segundos": 2198
+      },
+      {
+        "id": "tj_2ZUFo3tY",
+        "titulo": "El Vaquero Atómico (live)",
+        "tipo": "corto",
+        "subido": "2024-05-23",
+        "segundos": 240
+      }
+    ],
+    "anuncios": [],
+    "fuente": "Título y descripción de los vídeos del canal @radiomicelio («Directo marzo 2024 en El Pez Gato»)"
+  }
+]

@@ -38,6 +38,8 @@ from entities import (
 from project_data import BRANCHES, GROUPS, PROFILES, group_profiles
 from project_pages import EN_CONSTRUCCION, build_project, project_graph
 from comic_pages import COMIC_CSS, build_comics, comic_cards, load_comics
+from conciertos import fecha_texto as conciertos_fecha
+from conciertos import CONCIERTOS_CSS, PAGE as CONCIERTOS_PAGE, build_conciertos, conciertos_html, load_conciertos, resumen as conciertos_resumen
 from utilidades_pages import build_utilidades, utilidades_css
 from juego_pages import build_juego
 from informatica_pages import build_informatica
@@ -472,6 +474,10 @@ def build_sidebar_html(active_section=None, active_path=None):
                 current = ' aria-current="page"' if on else ''
                 content += f'<a class="side-person{" active-onto" if on else ""}" href="{profile["url"]}"{current}>{escape(profile["nombre"])}</a>'
             content += '</nav></details>'
+        if branch == "banda":
+            on = active_path == CONCIERTOS_PAGE
+            content += (f'<a class="side-person side-gigs{" active-onto" if on else ""}" href="{CONCIERTOS_PAGE}"'
+                        f'{" aria-current=\"page\"" if on else ""}>Conciertos</a>')
         sections.append(content)
     return f'''<aside class="sidebar" id="sidebar"><div class="sidebar-inner">
       <a class="side-home" href="/">RADIO MICELIO <span>Inicio ↗</span></a>
@@ -480,6 +486,28 @@ def build_sidebar_html(active_section=None, active_path=None):
         <nav aria-label="Otros espacios">{_space_links(active_path)}</nav>
       </details><a class="side-ontology" href="/ontologia/">Ontología del proyecto ↗</a>
     </div></aside>'''
+
+
+OG_IMAGE = "/assets/img/og-radio-micelio.png"   # 1200 × 630, en assets_src
+
+
+def social_meta(*, title, canonical, image=None, indexable=True):
+    """Lo que leen buscadores, redes y asistentes además del título y la descripción: imagen para compartir, idioma,
+    nombre del sitio y qué se puede mostrar en los resultados."""
+    url = image or OG_IMAGE
+    url = url if url.startswith("http") else SITE_URL + url
+    own = url == SITE_URL + OG_IMAGE
+    lines = ['<meta property="og:site_name" content="Radio Micelio">', '<meta property="og:locale" content="es_ES">',
+             f'<meta property="og:image" content="{escape(url, quote=True)}">',
+             f'<meta property="og:image:alt" content="{escape(title, quote=True)}">',
+             f'<meta name="twitter:image" content="{escape(url, quote=True)}">',
+             '<meta name="twitter:card" content="summary_large_image">',
+             '<meta name="theme-color" content="#111014">']
+    if own:
+        lines[3:3] = ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">']
+    if indexable:
+        lines.append('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">')
+    return "\n".join(lines)
 
 
 def page_shell(
@@ -494,8 +522,10 @@ def page_shell(
     active_path=None,
     body_class="",
     extra_head="",
+    image=None,
 ):
     jsonld = jsonld_dumps(jsonld_obj)
+    social = social_meta(title=title, canonical=canonical, image=image, indexable='name="robots"' not in extra_head)
     title, description = escape(title, quote=True), escape(description, quote=True)
     nav_html = "".join(
         f'<a href="{s["href"]}" class="{"active" if s["href"] == active_nav else ""}">{s["label"]}</a>'
@@ -515,8 +545,11 @@ def page_shell(
 <meta property="og:description" content="{description}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{description}">
+{social}
 <link rel="icon" href="{FAVICON_HREF}">
+<link rel="alternate" type="text/markdown" title="Radio Micelio para asistentes de IA" href="/llms.txt">
 <link rel="stylesheet" href="/assets/style.css">
 {extra_head}
 <script type="application/ld+json">
@@ -1764,13 +1797,24 @@ def build_404():
     write_text(DOCS / "404.html", html)
 
 
-def build_sitemap():
-    urls = sorted({match.group(1) for path in DOCS.rglob("*.html")
-                   if path.name != "404.html" and path.relative_to(DOCS).parts[0] != "editor"
-                   for match in re.finditer(r'<link rel="canonical" href="([^"<>]+)"', path.read_text(encoding="utf-8"))})
+SITEMAP_HUELLAS = ROOT / "sitemap_huellas.json"   # url → [huella del HTML, último día en que cambió]
 
+
+def build_sitemap():
+    """sitemap.xml con la fecha en que cada página cambió de verdad (no la del día de generar): se guarda la huella
+    de cada página en sitemap_huellas.json y solo se actualiza la fecha si su HTML es distinto."""
+    pages = {}
+    for path in sorted(DOCS.rglob("*.html")):
+        if path.name == "404.html" or path.relative_to(DOCS).parts[0] == "editor":
+            continue
+        html = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'<link rel="canonical" href="([^"<>]+)"', html):
+            pages[match.group(1)] = hashlib.sha256(html.encode("utf-8")).hexdigest()[:16]
     today = datetime.now(timezone.utc).date().isoformat()
-    entries = "\n".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
+    old = json.loads(SITEMAP_HUELLAS.read_text(encoding="utf-8")) if SITEMAP_HUELLAS.is_file() else {}
+    new = {u: [hsh, old[u][1] if u in old and old[u][0] == hsh else today] for u, hsh in sorted(pages.items())}
+    SITEMAP_HUELLAS.write_text(json.dumps(new, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    entries = "\n".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, (_, d) in new.items())
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1780,11 +1824,56 @@ def build_sitemap():
     write_text(DOCS / "sitemap.xml", xml)
 
 
+AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
+               "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot")
+
+
 def build_robots():
+    """Todo el sitio abierto a buscadores y a asistentes de IA (también para citarlo), salvo el editor local."""
+    ai = "".join(f"User-agent: {bot}\nAllow: /\nDisallow: /editor/\n\n" for bot in AI_CRAWLERS)
     write_text(
         DOCS / "robots.txt",
-        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nDisallow: /editor/\n\n{ai}Sitemap: {SITE_URL}/sitemap.xml\n",
     )
+
+
+def build_llms(comics):
+    """/llms.txt (llmstxt.org): qué es Radio Micelio, en texto llano y con enlaces, para que un asistente lo cite bien."""
+    def url(path):
+        return SITE_URL + path
+    band = [p for p in group_profiles("integrantes")]
+    former = [p for p in group_profiles("antiguos-integrantes")]
+    gigs = load_conciertos()
+    lines = ["# Radio Micelio", "",
+             f"> {SITE_DESCRIPTION} {BRANCHES['banda']['description']}", "",
+             "Radio Micelio es a la vez una banda de música y un cómic: los integrantes de la banda son también "
+             "personajes de la historia. Autoría pública: Sísmico.", "",
+             "## La banda", "",
+             f"- [La banda]({url('/banda/')}): {BRANCHES['banda']['description']}",
+             f"- [Integrantes]({url('/banda/integrantes/')}): " + ", ".join(f"{p['nombre']} ({p['descripcion'].rstrip('.')})" for p in band) + ".",
+             f"- [Antiguos integrantes]({url('/banda/antiguos-integrantes/')}): " + ", ".join(p["nombre"] for p in former) + ".",
+             f"- [Canal de YouTube @radiomicelio](https://www.youtube.com/@radiomicelio): directos y vídeos de la banda.", ""]
+    if gigs:
+        lines += ["## Conciertos", "", conciertos_resumen(gigs), ""]
+        for c in gigs:
+            where = " · ".join(x for x in (c.get("sala"), c.get("ciudad")) if x)
+            extra = f" Con {', '.join(c['cartel'])}." if c.get("cartel") else ""
+            lines.append(f"- [{c['titulo']}]({url(CONCIERTOS_PAGE)}#concierto-{c['id']}): {conciertos_fecha(c['fecha'])}"
+                         + (f", {where}" if where else "") + "." + extra + (f" {c['nota']}" if c.get("nota") else ""))
+        lines.append("")
+    lines += ["## El cómic", "",
+              f"- [Cómic]({url('/comic/')}): {BRANCHES['comic']['description']}",
+              f"- [Personajes]({url('/comic/personajes/')}): " + ", ".join(p["nombre"] for p in group_profiles("personajes")) + "."]
+    lines += [f"- [{c['work']['title']}]({url(c['work']['canonical_path'])}): capítulo del cómic, {len(c['pages'])} páginas."
+              for c in comics]
+    lines += ["", "## Datos abiertos", "",
+              f"- [Ontología del proyecto]({url('/ontologia/')}): grafo JSON-LD con la banda, los personajes, los conciertos y sus relaciones.",
+              f"- [ontology.jsonld]({url('/ontology.jsonld')}): el grafo completo en JSON-LD.",
+              f"- [Mapa del sitio]({url('/sitemap.xml')})", "",
+              "## Optional", "",
+              f"- [Utilidades]({url('/utilidades/')}): herramientas de dibujo y perspectiva.",
+              f"- [Arcade]({url('/arcade/')}): juegos clásicos en el navegador.", ""]
+    write_text(DOCS / "llms.txt", "\n".join(lines))
 
 
 def build():
@@ -1803,7 +1892,7 @@ def build():
                 p.rmdir()
     DOCS.mkdir(parents=True, exist_ok=True)
 
-    write_text(DOCS / "assets" / "style.css", STYLE_CSS + (ROOT / "assets_src" / "project.css").read_text(encoding="utf-8") + COMIC_CSS + utilidades_css())
+    write_text(DOCS / "assets" / "style.css", STYLE_CSS + (ROOT / "assets_src" / "project.css").read_text(encoding="utf-8") + COMIC_CSS + CONCIERTOS_CSS + utilidades_css())
     write_text(DOCS / "assets" / "app.js", APP_JS)
     write_text(DOCS / "assets" / "graph.js", GRAPH_JS)
     write_text(DOCS / "CNAME", "www.radiomicelio.es\n")
@@ -1840,11 +1929,13 @@ def build():
     build_404()
     build_graph_data()
     build_ontology_jsonld()
-    build_project(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, branch_extra={"comic": comic_cards(comics)})
+    build_project(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, branch_extra={"comic": comic_cards(comics), "banda": conciertos_html(load_conciertos())})
     build_comics(comics, page_shell, write_text, DOCS, crumbs_html, crumbs_jsonld)
+    build_conciertos(page_shell, write_text, DOCS, crumbs_html, crumbs_jsonld)
     build_juego(DOCS, write_text)  # ruta oculta con clave: sin canonical, fuera del sitemap
     build_sitemap()
     build_robots()
+    build_llms(comics)
 
     n_html = sum(1 for _ in DOCS.rglob("*.html"))
     print(f"OK: {n_html} páginas HTML + data.json + ontology.jsonld + airam H−1 en {DOCS}")
