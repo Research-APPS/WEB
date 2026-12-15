@@ -80,6 +80,8 @@ window.CARAVAN = {
       { id: "ir-navalmoral", pueblo: "Navalmoral de la Mata", radio: 650, texto: "InventRolla · Sucursal de Navalmoral." },
       { id: "ir-talavera", pueblo: "Talavera de la Reina", radio: 650, texto: "InventRolla · Sucursal de Talavera." },
       { id: "ir-getafe", pueblo: "Getafe", radio: 650, texto: "InventRolla · Sucursal de Getafe." },
+      // El taller de Bill el Púas (recados.js → taller): en Mérida, la ciudad grande más cercana a Badajoz.
+      { id: "taller-bill", tipo: "taller", pueblo: "Mérida", radio: 450, texto: "Taller de Bill el Púas · Mérida. Grúas, chapa y camperizaciones." },
     ],
   },
   // Conducir por la hierba la mata (y sube la huella de carbono).
@@ -178,6 +180,82 @@ window.CARAVAN = {
     { texto: "Próxima fase: la Industria Musitóxica" },
   ],
 
+  // Recados y hartómetro (recados.js). {corto} = nombre del protagonista; {paga} = lo que te da.
+  // Vives con el tío Pedro desde los 11 años y ahora tienes 31: te manda recados y te obliga a traerle la furgo para
+  // sentirla cerca. Cada encargo de quien te manda cosas sube su hartómetro (0–100). Con el del tío Pedro lleno ya no
+  // aguantas más: camperizas la furgo en el taller de Bill el Púas y te vas a vivir en ella. Dormir en ella baja todos.
+  recados: {
+    hartometro: {
+      pedro: { nombre: "Tío Pedro", npcs: ["tio-pedro"], baja: 0 },     // no se te pasa mientras vivas con él
+      inventrolla: { nombre: "InventRolla", npcs: ["op-ir-"], baja: 1, lleno: "No puedes ni ver a InventRolla. Hoy no: duerme o deja pasar unas horas." },
+      wtf: { nombre: "WTF", npcs: [], baja: 1, lleno: "Hoy no puedes ni ver una bolsa de basura. Mañana será otro día." },
+    },
+    // Lo que sube cada encargo (además de los de cada recado).
+    sube: { tarea1: 15, tarea2: 15, tarea3: 15, turno: 20, voluntariado: 10, furgoSms: 5 },
+    dormir: { baja: 50, psico: 25 },
+    pedro: [
+      {
+        id: "cerveza", harto: 20, paga: 8,
+        encargo: ["¿{corto}? Ven, ven. Me he quedado sin cerveza.", "Baja a la tienda del barrio, la de al lado del río, y tráeme un pack. Que lo apunten en mi cuenta."],
+        objetivo: "Recado del tío Pedro: un pack de cervezas (ultramarinos del barrio)",
+        npc: "tendera",
+        recoger: ["¿Para Pedro? Lo de siempre: el pack de seis.", "Te lo apunto en su cuenta, que ya va por la tercera página."],
+        recordar: ["¿Y mi cerveza? La tienda está bajando, al lado del río."],
+        entregar: ["¡Esa es! Fresquita… bueno, del tiempo.", "Toma, {paga} € por las molestias. ¿Ves qué fácil?"],
+      },
+      {
+        id: "veterinario", harto: 25, paga: 15, perro: true,
+        encargo: ["Al perro le toca la vacuna. Llévalo a la clínica veterinaria, al lado de la tienda.", "Te sigue solo, no le hace falta correa. Pero no me lo pierdas, ¿eh?"],
+        objetivo: "Recado del tío Pedro: lleva al perro a la clínica veterinaria (barrio)",
+        npc: "veterinaria",
+        sinPerro: ["¿Vienes por el perro de Pedro? Pues tráelo, que por teléfono no le puedo vacunar."],
+        recoger: ["A ver, chiquitín… Vacuna puesta. Ni se ha enterado.", "Dile a Pedro que la factura va con lo de la última vez."],
+        recordar: ["¿Ya está vacunado? Pues a qué esperas. La clínica, al lado de la tienda."],
+        entregar: ["Ven aquí, bonito… Huele a clínica. Bien hecho, {corto}.", "Toma {paga} €. Y no le des cerveza, que luego se pone tonto."],
+      },
+    ],
+    // El tío Pedro no ve, pero siente la furgo: si pasa mucho tiempo lejos de su casa, te obliga a traérsela.
+    furgoCasa: {
+      horas: 6, cada: 2, harto: 15, paga: 5, radio: 7,
+      sms: "{corto}, no siento la furgo. Traemela a casa, que la quiero cerca.",
+      insiste: "La furgo. A casa. YA.",
+      objetivo: "El tío Pedro quiere sentir la furgo: apárcala junto a su casa y habla con él",
+      recordar: ["No la siento, {corto}. Tráela aquí, junto a la casa. Quiero oírla."],
+      entregar: ["Shhh… calla. ¿La oyes? Ese ronroneo… Es ella.", "Ay, qué tranquilo me quedo cuando la tengo cerca.", "Toma {paga} € para gasoil. Y vuelve pronto, ¿eh?"],
+    },
+    harto: [
+      "(Vives en esta casa desde los 11 años. Ahora tienes 31.)",
+      "(Veinte años de recados, de cervezas y de «cuida la furgo».)",
+      "(No puedes más. La furgo podría ser tu casa… si la camperizas.)",
+      "(Bill el Púas tiene un taller en Mérida. Ahorra y ve a verle.)",
+    ],
+    objetivoHarto: "Ya no aguantas más: camperiza la furgo en el taller de Bill el Púas (Mérida)",
+    objetivoIrse: "Dile al tío Pedro que te vas a vivir a la furgo",
+    pregunta: "¿Le dices al tío Pedro que te vas a vivir a la furgo?",
+    noTeVas: ["Nada, tío. Cosas mías."],
+    despedida: [
+      "…",
+      "Me lo veía venir. Llegaste aquí con 11 años y una mochila más grande que tú.",
+      "Y ahora tienes 31 y una furgo con cama. Bueno. Es tuya. Ya era tuya.",
+      "Duerme dentro con la radio puesta. Esa furgo sueña cosas raras.",
+      "Y pásate de vez en cuando… que quiero sentirla cerca.",
+    ],
+    visita: ["¡{corto}! ¿Has venido con la furgo? Sí, la siento… Qué alegría.", "¿Duermes bien ahí dentro? Yo la echo de menos. A ella, ¿eh? A ti también un poco."],
+    descanso: ["Hoy no tengo recados, {corto}. Siéntate un rato… o vete, que ya te veo con prisa."],
+    // Taller de Bill el Púas en Mérida (viaje.js → mapaTaller): la camperización.
+    taller: {
+      precio: 120, minutos: 180,
+      saludo: ["¡Hombre, la furgo arcoíris! ¿Qué le hacemos hoy?"],
+      oferta: "Camperizarla: cama, cortinas, hornillo y una nevera de camping. {precio} €, y te la dejo como una casa.",
+      pregunta: "¿Camperizas la furgo por {precio} €?",
+      sinDinero: ["Son {precio} €, y no fío: que yo no soy los ultramarinos.", "Llevas {dinero} €. Vuelve cuando lo tengas."],
+      sinFurgo: ["¿Y la furgo? Sin furgo no hay camperización. Déjala en la explanada de fuera."],
+      hecho: ["Tres horas de taladro y tapicería.", "Ya tiene cama, cortinas, hornillo y nevera. Ahora es una casa con ruedas.", "Para dormir: menú (C) → 🛏 Dormir en la furgo."],
+      yaEsta: ["Tu furgo ya es una casa con ruedas. Si quieres más, vuelve en la próxima fase."],
+      noQuiere: ["Tú mismo. Aquí estaré, entre grúas."],
+    },
+  },
+
   // Los agentes del INABA: arlequines locos con un chip de la IMT en el cuello.
   // Cada agente tiene su paleta fija (rombos y gorro) y es siempre el mismo en toda la partida: las patrullas los
   // asignan por turno (motor.js → agenteINABA) y el número se guarda.
@@ -228,10 +306,10 @@ window.CARAVAN = {
         "T--------------|||-----------------T",
         "TS...........S-|||-...............ST",
         "T.........T...-|||-..............T.T",
-        "T..T..........-|||-...---------....T",
-        "T........F....-|||-...---------....T",
-        "T.............-|||-...----O----....T",
-        "T.............-|||-...---------....T",
+        "T.LLLLL.LLLLL.-|||-...---------....T",
+        "T.LLLLL.LLLLL.-|||-...---------....T",
+        "T.LLDLL.LLDLL.-|||-...----O----....T",
+        "T...-.....-...-|||-...---------....T",
         "T....T........-|||-...-------S-....T",
         "T..........T..-|||-...---------....T",
         "T.............-|||-.............F..T",
@@ -246,6 +324,8 @@ window.CARAVAN = {
       ],
       puertas: [
         { x: 26, y: 6, a: "diputacion", ax: 5, ay: 7, dir: "arriba" },
+        { x: 4, y: 17, a: "tienda", ax: 5, ay: 5, dir: "arriba" },
+        { x: 10, y: 17, a: "veterinario", ax: 5, ay: 5, dir: "arriba" },
       ],
       salidas: [
         { lado: "abajo", desde: 15, hasta: 17, a: "centro" },
@@ -263,6 +343,8 @@ window.CARAVAN = {
         { x: 1, y: 13, texto: "← Ciudad Cúpula\nCERRADO: aire no apto sin protección." },
         { x: 34, y: 13, texto: "InventRolla →\nSolo personal con contrato." },
         { x: 4, y: 5, texto: "Casa del tío Pedro.\nEstá cerrada: él está ahí fuera." },
+        { x: 3, y: 17, texto: "ULTRAMARINOS DEL BARRIO\nPan, latas, pilas y cerveza. Se fía a los de siempre." },
+        { x: 9, y: 17, texto: "CLÍNICA VETERINARIA\nVacunas, chips y lo que haga falta." },
         { x: 35, y: 9, texto: "Barrera de InventRolla. Solo personal con contrato." },
         { x: 35, y: 10, texto: "Barrera de InventRolla. Solo personal con contrato." },
         { x: 35, y: 11, texto: "Barrera de InventRolla. Solo personal con contrato." },
@@ -279,6 +361,14 @@ window.CARAVAN = {
               "Tendrás que heredarla tú. Toma las llaves.",
               "Está aparcada en la carretera. Cuídala… y escucha su radio.",
             ] },
+            // El plus por el trabajo: el limpiabajos (motor.js → soplo). Los recados, el hartómetro y la despedida los
+            // lleva recados.js; estos diálogos son lo que dice cuando no hay recado de por medio.
+            { si: "contrato,!limpiabajos", hace: "limpiabajos", lineas: [
+              "¿Trabajo en InventRolla? ¿Tú? Ah, que es para colarte. Eso ya me cuadra más.",
+              "Pues toma, un regalo: le instalé a la furgo un limpiabajos. Un petardazo de aire por debajo del chasis.",
+              "Era para quitar el barro de los caminos. Pero si te encajonan, mantén la Q junto a la furgo y… ¡fuera coches!",
+              "Tranquilo, que a la furgo no le pasa nada. Está hecha a prueba de mí.",
+            ] },
             { si: "contrato", lineas: ["¿Trabajo en InventRolla? ¿Tú? Ah, que es para colarte. Eso ya me cuadra más."] },
             { lineas: ["Dicen que por ahí hay un sitio que el ser humano no ha estropeado.", "Ve a buscarlo, {corto}. Y no pises la hierba con la furgo."] },
           ],
@@ -293,7 +383,11 @@ window.CARAVAN = {
           ] }],
         },
         {
-          id: "conejo", nombre: "Conejo blanco", x: 10, y: 18, dir: "izquierda", conejo: true, vaga: 3,
+          id: "perro", nombre: "Perro del tío Pedro", x: 6, y: 7, dir: "abajo", perro: true,
+          dialogos: [{ lineas: ["El perro del tío Pedro te huele los zapatos y mueve el rabo."] }],
+        },
+        {
+          id: "conejo", nombre: "Conejo blanco", x: 8, y: 21, dir: "izquierda", conejo: true, vaga: 3,
           dialogos: [{ lineas: ["El conejo te mira, mueve la nariz y sigue a lo suyo."] }],
         },
       ],
@@ -573,6 +667,59 @@ window.CARAVAN = {
           dialogos: [{ lineas: ["Esos charcos no se limpian solos. Bueno, tú sí los limpias solo."] }],
         },
       ],
+    },
+
+    tienda: {
+      nombre: "Badajoz · Ultramarinos",
+      filas: [
+        "WWWWWWWWWWWW",
+        "W_CC_CC_CC_W",
+        "W__________W",
+        "W___KKKK___W",
+        "W__________W",
+        "W__________W",
+        "WWWWWEWWWWWW",
+      ],
+      puertas: [{ x: 5, y: 6, a: "barrio", ax: 4, ay: 18, dir: "abajo" }],
+      carteles: [
+        { x: 2, y: 1, texto: "Latas de lentejas, de fabada y de algo que pone «guiso»." },
+        { x: 3, y: 1, texto: "Latas de lentejas, de fabada y de algo que pone «guiso»." },
+        { x: 5, y: 1, texto: "Pan de molde, pilas y velas. Por si se va la luz, que se va." },
+        { x: 6, y: 1, texto: "Pan de molde, pilas y velas. Por si se va la luz, que se va." },
+        { x: 8, y: 1, texto: "La nevera de las cervezas. Zumba más que la furgo." },
+        { x: 9, y: 1, texto: "La nevera de las cervezas. Zumba más que la furgo." },
+      ],
+      npcs: [{
+        id: "tendera", nombre: "Tendera", x: 5, y: 2, dir: "abajo",
+        aspecto: { pelo: "#2a1a12", largo: true, piel: "#d9a37a", camisa: "#c0392b", pantalon: "#2e2e36" },
+        dialogos: [{ lineas: ["Pan, latas, pilas y cerveza. Lo de siempre.", "¿Qué tal tu tío? Dile que su cuenta ya va por la tercera página."] }],
+      }],
+    },
+
+    veterinario: {
+      nombre: "Badajoz · Clínica veterinaria",
+      filas: [
+        "WWWWWWWWWWWW",
+        "W_c____MM__W",
+        "W______MM__W",
+        "W__________W",
+        "W_hh_______W",
+        "W__________W",
+        "WWWWWEWWWWWW",
+      ],
+      puertas: [{ x: 5, y: 6, a: "barrio", ax: 10, ay: 18, dir: "abajo" }],
+      carteles: [
+        { x: 2, y: 1, texto: "Una cesta con una manta de cuadros. Huele a perro mojado." },
+        { x: 7, y: 1, texto: "La camilla de acero. Fría hasta para los perros." },
+        { x: 8, y: 1, texto: "La camilla de acero. Fría hasta para los perros." },
+        { x: 7, y: 2, texto: "La camilla de acero. Fría hasta para los perros." },
+        { x: 8, y: 2, texto: "La camilla de acero. Fría hasta para los perros." },
+      ],
+      npcs: [{
+        id: "veterinaria", nombre: "Veterinaria", x: 6, y: 2, dir: "abajo",
+        aspecto: { pelo: "#c9a26a", largo: true, piel: "#f1c79a", camisa: "#5fb8c9", pantalon: "#e8edf2" },
+        dialogos: [{ lineas: ["Consulta abierta. Si traes un bicho, que venga con correa.", "Y si es un conejo de ojos verdes… mejor llévalo a los de WTF."] }],
+      }],
     },
 
     casa_maite: {

@@ -6,7 +6,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from juego_pages import ARCHIVOS, CLAVE, RUTA, SRC, huella
+from juego_pages import ARCHIVOS, CLAVE, COMIC, RUTA, SRC, huella, suenos
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -768,6 +768,83 @@ class CompetenciasTests(unittest.TestCase):
         doc = json.loads((DOCS / "tecnologia" / "competencias" / "ontology.jsonld").read_text(encoding="utf-8"))
         self.assertEqual(sum(1 for g in doc["@graph"] if g["@id"].rsplit("/", 1)[1] in self.ids), len(self.ids))
         self.assertIn('href="/tecnologia/competencias/"', (DOCS / "tecnologia" / "index.html").read_text(encoding="utf-8"))
+
+
+class RecadosTests(unittest.TestCase):
+    """Recados del tío Pedro, hartómetro, limpiabajos, taller de Bill y sueños (recados.js)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = datos()
+        cls.r = cls.d["recados"]
+
+    def npcs(self):
+        return {n["id"]: mid for mid, m in self.d["mapas"].items() for n in m.get("npcs", [])}
+
+    def test_recados_con_quien_y_textos(self):
+        npcs = self.npcs()
+        self.assertEqual(npcs.get("tio-pedro"), "barrio")
+        self.assertEqual(npcs.get("perro"), "barrio")
+        for r in self.r["pedro"]:
+            self.assertIn(r["npc"], npcs, r["id"])
+            for campo in ("encargo", "recoger", "recordar", "entregar", "objetivo"):
+                self.assertTrue(r[campo], f"{r['id']}: {campo}")
+            self.assertGreater(r["harto"], 0)
+            self.assertGreater(r["paga"], 0)
+            if r.get("perro"):
+                self.assertTrue(r["sinPerro"], r["id"])
+        # se puede llegar a la tienda y a la clínica desde el barrio, y volver
+        destinos = {p.get("a") for p in self.d["mapas"]["barrio"]["puertas"]}
+        self.assertLessEqual({npcs["tendera"], npcs["veterinaria"]}, destinos)
+
+    def test_hartometro(self):
+        h = self.r["hartometro"]
+        self.assertEqual(set(h), {"pedro", "inventrolla", "wtf"})
+        self.assertEqual(h["pedro"]["baja"], 0)          # mientras vives con él no se te pasa
+        self.assertIn("tio-pedro", h["pedro"]["npcs"])
+        for clave in ("tarea1", "tarea2", "tarea3", "turno", "voluntariado", "furgoSms"):
+            self.assertGreater(self.r["sube"][clave], 0, clave)
+        js = (SRC / "viaje.js").read_text(encoding="utf-8")
+        self.assertIn("J.harto('inventrolla', 'turno')", js)
+        self.assertIn("J.harto('wtf', 'voluntariado')", js)
+        # «desde los 11 años; ahora tiene 31», como pidió el autor
+        texto = " ".join(self.r["harto"] + self.r["despedida"])
+        self.assertIn("11 años", texto)
+        self.assertIn("31", texto)
+
+    def test_limpiabajos_con_el_contrato(self):
+        pedro = [n for n in self.d["mapas"]["barrio"]["npcs"] if n["id"] == "tio-pedro"][0]
+        dlg = [d for d in pedro["dialogos"] if "limpiabajos" in (d.get("hace") or "")]
+        self.assertEqual(len(dlg), 1)
+        self.assertIn("contrato", dlg[0]["si"])
+        html = (SRC / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="quitar"', html)
+        self.assertIn('data-tecla="palanca"', html)
+
+    def test_taller_de_bill(self):
+        talleres = [z for z in self.d["mundo"]["restringidos"] if z.get("tipo") == "taller"]
+        self.assertEqual(len(talleres), 1)
+        self.assertEqual(talleres[0]["pueblo"], "Mérida")
+        js = (SRC / "viaje.js").read_text(encoding="utf-8")
+        self.assertIn("id: 'bill-taller'", js)
+        self.assertGreater(self.r["taller"]["precio"], 0)
+
+    def test_suenos_son_el_texto_del_comic(self):
+        """Lo que cuentan los personajes en sueños es el texto publicado del cómic, tal cual."""
+        lista = suenos()
+        self.assertTrue(lista)
+        publicados = {}
+        for f in COMIC.glob("*.json"):
+            d = json.loads(f.read_text(encoding="utf-8"))
+            for pg in d["pages"]:
+                for t in pg.get("text", []):
+                    publicados.setdefault((d["work"]["title"], pg["number"]), []).append(" ".join(sp["text"] for sp in t.get("spans", [])).strip())
+        for s in lista:
+            self.assertEqual(s["lineas"], [l for l in publicados[(s["obra"], s["pagina"])] if l], s["pagina"])
+            self.assertTrue(s["personaje"])
+        texto = (DOCS / RUTA / "suenos.js").read_text(encoding="utf-8")
+        self.assertIn("window.CaravanSuenos", texto)
+        self.assertIn('"suenos.js?v=', (DOCS / RUTA / "index.html").read_text(encoding="utf-8"))
 
 
 class HitosTests(unittest.TestCase):

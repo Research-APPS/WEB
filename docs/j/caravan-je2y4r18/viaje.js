@@ -296,6 +296,7 @@ window.CaravanViaje = (() => {
           const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
           let libre = true;
           disco(x, y, rz + T, (tx, ty) => { if ([AUTOVIA, NACIONAL, AGUA].includes(leer(tx, ty))) libre = false; });
+          if (recintos.some((r) => Math.hypot(r.x - x, r.y - y) < r.r + rz + 3 * T)) libre = false;   // sin pisar otro recinto
           if (libre) c = { x, y };
         }
       }
@@ -303,7 +304,8 @@ window.CaravanViaje = (() => {
       const rec = { ...z, x: c.x, y: c.y, r: z.radio * k, tipo: z.tipo || 'fabrica' };
       // explanada alrededor (en la IMT, la plaza de Castilla): se llega hasta la valla sin chocar con casas
       disco(rec.x, rec.y, rec.r + 2.2 * T, (x, y) => { if (leer(x, y) === EDIFICIO || leer(x, y) === CAMPO) poner(x, y, CALLE); });
-      disco(rec.x, rec.y, rec.r, (x, y) => poner(x, y, rec.tipo === 'imt' ? IMT : FABRICA));
+      // el taller de Bill: la nave en medio (FABRICA, no se entra con la furgo) y una explanada de asfalto delante
+      disco(rec.x, rec.y, Math.max(rec.r, T * 0.75), (x, y) => poner(x, y, rec.tipo === 'imt' ? IMT : FABRICA));
       if (rec.tipo !== 'imt') {
         // la puerta de la nave, en la valla sur: se entra a pie
         const gx = Math.floor(rec.x / T);
@@ -345,7 +347,7 @@ window.CaravanViaje = (() => {
     const echar = (x, y) => {
       const cod = leer(Math.floor(x / T), Math.floor(y / T));
       if (cod !== CAMPO && cod !== CALLE) return;
-      const nave = recintos.some((r) => r.tipo !== 'imt' && Math.hypot(r.x - x, r.y - y) < r.r + 30000 * k);
+      const nave = recintos.some((r) => r.tipo === 'fabrica' && Math.hypot(r.x - x, r.y - y) < r.r + 30000 * k);
       const tipo = nave && rnd() < 0.45 ? (rnd() < 0.6 ? 7 : 6) : Math.floor(rnd() * 6);
       const b = { id: basura.length, x, y, tipo, umbral: rnd() };
       basura.push(b);
@@ -371,7 +373,7 @@ window.CaravanViaje = (() => {
     const lugares = [
       ...(datos.lugares || []).map((l) => ({ ...l, x: l.x * k, y: l.y * k })),
       ...espacios.map((e) => ({ id: `natura-${e.id}`, tipo: 'natura', nombre: e.nombre, codigo: e.codigo, wikidata: e.wikidata, x: e.px, y: e.py })),
-      ...recintos.filter((r) => r.tipo !== 'imt').map((r) => ({ id: r.id, tipo: 'inventrolla', nombre: r.texto.split('.')[0], x: r.x, y: r.y, ficcion: true, r: r.r })),
+      ...recintos.filter((r) => r.tipo !== 'imt').map((r) => ({ id: r.id, tipo: r.tipo === 'taller' ? 'taller' : 'inventrolla', nombre: r.texto.split('.')[0], x: r.x, y: r.y, ficcion: true, r: r.r })),
     ];
 
     const mapa = {
@@ -383,7 +385,7 @@ window.CaravanViaje = (() => {
     for (const rec of recintos) {
       if (!rec.puerta) continue;
       mapa.puertas.push({ x: rec.puerta.x, y: rec.puerta.y, a: `inv-${rec.id}`, ax: 9, ay: 11, dir: 'arriba' });
-      extra[`inv-${rec.id}`] = mapaInventRolla(rec, cfg);
+      extra[`inv-${rec.id}`] = rec.tipo === 'taller' ? mapaTaller(rec, cfg) : mapaInventRolla(rec, cfg);
     }
     const [s, w, n] = datos.caja;
     const mundo = { cfg, k, cols, filas, g, leer, carreteras, rios, pueblos, recintos, sitios, zonas, senales, mapa,
@@ -567,9 +569,9 @@ window.CaravanViaje = (() => {
 
   // ------------------------------------------------------------------ sitios por descubrir
 
-  const ICONO = { poligono: '🏭', parque: '🌲', mina: '⛏', bar: '🍺', natura: '🌳', inventrolla: '⚙', basscolgado: '🏚', sierralab: '📡' };
+  const ICONO = { poligono: '🏭', parque: '🌲', mina: '⛏', bar: '🍺', natura: '🌳', inventrolla: '⚙', taller: '🔧', basscolgado: '🏚', sierralab: '📡' };
   const CLASE = { poligono: 'polígono industrial', parque: 'parque natural', mina: 'minería', bar: 'Bar España', natura: 'Red Natura 2000',
-    inventrolla: 'InventRolla', basscolgado: 'España vaciada', sierralab: 'SierraLAB' };
+    inventrolla: 'InventRolla', taller: 'Taller de Bill', basscolgado: 'España vaciada', sierralab: 'SierraLAB' };
   const radioLugar = (l) => (l.r || 0) + 60;
 
   function textoLugar(l) {
@@ -580,6 +582,7 @@ window.CaravanViaje = (() => {
       case 'bar': return `${l.nombre}${l.municipio ? ` (${l.municipio})` : ''}. Un bar que se llama así, según OpenStreetMap (${l.osm}).`;
       case 'natura': return `${l.nombre} (${l.codigo}). Red Natura 2000; hay campamento de WTF junto al aparcamiento.`;
       case 'inventrolla': return `${l.nombre}. Sucursal de InventRolla (ficción; sitio provisional). Se entra a pie por la puerta sur.`;
+      case 'taller': return `${l.nombre}. El taller de Bill el Púas (ficción; sitio provisional): camperizaciones. Se entra a pie por la puerta sur.`;
       case 'basscolgado': return `${l.nombre}: ${l.pob} habitantes según la etiqueta population de OpenStreetMap, el municipio con menos del mapa. Dicen que aquí vive Basscolgado (ficción).`;
       case 'sierralab': return `${l.nombre}: ${String(l.ele).replace('.0', '')} m según OpenStreetMap (${l.osm}), la cumbre más alta de Cáceres y Badajoz en el mapa. SierraLAB está por aquí (ficción: sitio provisional).`;
       default: return l.nombre;
@@ -1106,7 +1109,7 @@ window.CaravanViaje = (() => {
   // Dónde cae (en metros, para las regiones) el mapa interior en el que estás.
   function sitioDe(m) {
     if (m.espacio) { const e = M.espacios.find((q) => q.id === m.espacio); if (e) return metros(e.px, e.py); }
-    if (m.inventrolla) { const r = M.recintos.find((q) => q.id === m.inventrolla); if (r) return metros(r.x, r.y); }
+    if (m.inventrolla || m.taller) { const r = M.recintos.find((q) => q.id === (m.inventrolla || m.taller)); if (r) return metros(r.x, r.y); }
     const casa = M.pueblos.find((p) => p.nombre === (M.cfg.casa || 'Badajoz'));
     return casa ? metros(casa.x, casa.y) : [0, 0];
   }
@@ -1165,10 +1168,12 @@ window.CaravanViaje = (() => {
     if (cartel.wtf === 'recepcion') {
       const lineas = informeRegion(xm, ym);
       if (J.minutos - (M.voluntario[m.espacio] ?? -1e9) < 360) { J.dialogo([...lineas, '«Hoy ya has echado una mano. Vuelve otro día.»'], VETERINARIA); return true; }
+      if (J.harta('wtf')) return true;
       J.dialogo([...lineas, '«¿Te apuntas a un turno de voluntariado? Limpieza del arroyo y censo de aves: tres horas. No pagamos, pero hay bocadillo.»'], VETERINARIA, () => {
         J.fundido(180, () => {
           M.voluntario[m.espacio] = J.minutos;
           Ec.voluntariadoWTF(xm, ym);
+          J.harto('wtf', 'voluntariado');
           J.experiencia('voluntariado_wtf', `${Math.floor(J.minutos / 360)}`);
           J.dialogo(['Tres horas de limpieza y censo. Bolsas llenas, manos negras, bocadillo de tortilla.',
             `Reputación con WTF: ${Math.round(Ec.estado.rep.wtf)}. La zona lo irá notando (los cambios llegan poco a poco).`]);
@@ -1186,10 +1191,12 @@ window.CaravanViaje = (() => {
       return true;
     }
     if (cartel.turno) {
+      if (J.harta('inventrolla')) return true;
       J.dialogo(['«¿Un turno? Cuatro horas vigilando el grupo, repostando y moviendo bidones. Se cobra al salir.»'], OPERARIA, () => {
         J.fundido(240, () => {
           Ec.turnoInventRolla(xm, ym);
           J.cobrar(PAGA_TURNO);
+          J.harto('inventrolla', 'turno');
           J.experiencia('turno_inventrolla', `${Math.floor(J.minutos / 240)}`);
           J.dialogo([`Cuatro horas de turno. Cobras ${PAGA_TURNO} € en mano.`,
             'El grupo electrógeno no ha parado ni un segundo; los bidones vacíos, al contenedor de atrás… que no es de nadie.',
@@ -1308,6 +1315,42 @@ window.CaravanViaje = (() => {
           'Un motor diésel mueve un alternador. Gasóleo entra, electricidad sale… y humo, mucho humo.',
           'Si se para, se para todo: luces, ordenadores, la máquina de café. Así que no se para nunca.',
         ] }],
+      }],
+    };
+  }
+
+  // Taller de Bill el Púas: la nave con el elevador, el mostrador y Bill (la camperización la lleva recados.js).
+  function mapaTaller(rec, cfg) {
+    const filas = [
+      'WWWWWWWWWWWWWWWWWWWW',
+      'W__CC______________W',
+      'W__________MM______W',
+      'W__________MM___CC_W',
+      'W__________________W',
+      'W__KKKK____________W',
+      'W__________________W',
+      'W__________________W',
+      'W__________________W',
+      'WWWWWWWWWEWWWWWWWWWW',
+    ];
+    return {
+      nombre: rec.texto.split('.')[0], exterior: false, taller: rec.id,
+      filas, objetos: [],
+      carteles: [
+        { x: 3, y: 1, texto: 'Ruedas apiladas, una caja de herramientas y un calendario de 2011 que nadie ha cambiado.' },
+        { x: 4, y: 1, texto: 'Ruedas apiladas, una caja de herramientas y un calendario de 2011 que nadie ha cambiado.' },
+        { x: 11, y: 2, texto: 'El elevador. Aquí se le ven las tripas a cualquier furgo.' },
+        { x: 12, y: 2, texto: 'El elevador. Aquí se le ven las tripas a cualquier furgo.' },
+        { x: 11, y: 3, texto: 'El elevador. Aquí se le ven las tripas a cualquier furgo.' },
+        { x: 12, y: 3, texto: 'El elevador. Aquí se le ven las tripas a cualquier furgo.' },
+        { x: 17, y: 3, texto: 'Colchones enrollados, cortinas y hornillos de camping. Bill camperiza.' },
+        { x: 18, y: 3, texto: 'Colchones enrollados, cortinas y hornillos de camping. Bill camperiza.' },
+      ],
+      puertas: [{ x: 9, y: 9, a: cfg.id, ax: rec.puerta.x, ay: rec.puerta.y + 1, dir: 'abajo' }],
+      salidas: [],
+      npcs: [{
+        id: 'bill-taller', nombre: BILL.nombre, x: 4, y: 4, dir: 'abajo', aspecto: BILL.aspecto,
+        dialogos: [{ lineas: ['¡Hombre, la furgo arcoíris! Aquí no se fía, pero se hace de todo.'] }],
       }],
     };
   }
@@ -1859,7 +1902,7 @@ window.CaravanViaje = (() => {
   function dibujarRecinto(c, r, x, y, reloj) {
     c.save();
     c.setLineDash([3, 2]); c.lineWidth = 2;
-    c.strokeStyle = r.tipo === 'imt' ? '#e53935' : '#ffcc00';
+    c.strokeStyle = r.tipo === 'imt' ? '#e53935' : r.tipo === 'taller' ? '#f08a24' : '#ffcc00';
     c.beginPath(); c.arc(x, y, r.r, 0, Math.PI * 2); c.stroke();
     c.setLineDash([]);
     if (r.tipo === 'imt') {
@@ -1876,6 +1919,17 @@ window.CaravanViaje = (() => {
       c.fillStyle = '#1b2233'; c.fillRect(x - 9, y + 6, 18, 10);
       c.fillStyle = `rgba(80,200,255,${0.35 + brillo * 0.4})`; c.fillRect(x - 8, y + 7, 16, 3);
       c.fillStyle = '#e53935'; c.font = 'bold 6px monospace'; c.textAlign = 'center'; c.fillText('IMT', x, y + 15);
+    } else if (r.tipo === 'taller') {
+      // la nave de Bill: tejado de chapa, portón y su grúa naranja aparcada al lado
+      c.fillStyle = '#7a8088'; c.fillRect(x - 11, y - 8, 22, 14);
+      c.fillStyle = '#9aa0aa'; for (let i = 0; i < 6; i++) c.fillRect(x - 11 + i * 4, y - 8, 2, 14);
+      c.fillStyle = '#f08a24'; c.font = 'bold 5px monospace'; c.textAlign = 'center'; c.fillText('BILL', x, y - 1);
+      c.fillStyle = '#f08a24'; c.fillRect(x + 13, y - 2, 9, 5); c.fillStyle = '#33333d'; c.fillRect(x + 19, y - 6, 2, 5);
+      if (r.puerta) {
+        const px = r.puerta.x * T - r.x + x, py = r.puerta.y * T - r.y + y;
+        c.fillStyle = '#4a4842'; c.fillRect(px + 2, py + 4, 12, 12);
+        c.fillStyle = '#c9ccd6'; for (let i = 0; i < 4; i++) c.fillRect(px + 3, py + 6 + i * 3, 10, 1);
+      }
     } else {
       c.fillStyle = '#3c3a34'; c.fillRect(x - 10, y - 7, 20, 13);
       c.fillStyle = '#ffcc00'; for (let i = 0; i < 5; i++) c.fillRect(x - 10 + i * 4, y - 7, 2, 2);
@@ -1926,6 +1980,7 @@ window.CaravanViaje = (() => {
     bar: ['#ffd54a', '#f2ead8', '.bbbb..', '.aaaa..', '.aaaaaa', '.aaaa.a', '.aaaaaa', '.aaaa..', '.aaaa..'],
     natura: ['#7bd66b', '#14121a', '..aaa..', '.aaaaa.', 'aabaaba', 'aaaaaaa', '.aabaa.', '..aaa..', '...a...'],
     inventrolla: ['#ffcc00', '#3c3a34', '.a.a.a.', 'aaaaaaa', 'abbbbba', 'abaaaba', 'abbbbba', 'aaaaaaa', '.a.a.a.'],
+    taller: ['#f08a24', '#c9ccd6', '.bb....', 'b..b...', '.bbbb..', '...bbb.', '....bbb', '.....bb', '.......'],
     basscolgado: ['#b45a3c', '#d8d2c4', '...a...', '..aaa..', '.aaaaa.', 'aaaaaaa', '.bbbbb.', '.b.b.b.', '.bbbbb.'],
     sierralab: ['#57c7ff', '#9aa0aa', '...a...', '..a.a..', '...a...', '...b...', '..b.b..', '.b...b.', 'b.....b'],
   };
@@ -1949,7 +2004,7 @@ window.CaravanViaje = (() => {
       dibujarEspacio(c, e, e.px - cx, e.py - cy, reloj);
     }
     for (const l of M.lugares) {
-      if (l.tipo === 'natura' || l.tipo === 'inventrolla' || !M.J || !M.J.tiene(`poi-${l.id}`)) continue;
+      if (l.tipo === 'natura' || l.tipo === 'inventrolla' || l.tipo === 'taller' || !M.J || !M.J.tiene(`poi-${l.id}`)) continue;
       if (l.x < cx - 20 || l.x > cx + W + 20 || l.y < cy - 20 || l.y > cy + H + 20) continue;
       const ic = icono(l.tipo);
       if (ic) { c.fillStyle = '#14121a'; c.fillRect(Math.round(l.x - cx), Math.round(l.y - cy + 4), 1, 8); c.drawImage(ic, Math.round(l.x - cx - 4), Math.round(l.y - cy - 5)); }
@@ -2107,7 +2162,7 @@ window.CaravanViaje = (() => {
     }
     // sitios descubiertos
     for (const l of M.lugares) {
-      if (l.tipo === 'natura' || l.tipo === 'inventrolla' || !M.J || !M.J.tiene(`poi-${l.id}`)) continue;
+      if (l.tipo === 'natura' || l.tipo === 'inventrolla' || l.tipo === 'taller' || !M.J || !M.J.tiene(`poi-${l.id}`)) continue;
       const [x, y] = aMini(l.x, l.y);
       if (Math.hypot(x - R, y - R) > R - 10) continue;
       const ic = icono(l.tipo);
@@ -2117,7 +2172,7 @@ window.CaravanViaje = (() => {
     for (const r of M.recintos) {
       let [x, y] = aMini(r.x, r.y), fuera;
       [x, y, fuera] = alBorde(x, y);
-      const col = r.tipo === 'imt' ? '#ff4d3d' : '#ffcc00';
+      const col = r.tipo === 'imt' ? '#ff4d3d' : r.tipo === 'taller' ? '#f08a24' : '#ffcc00';
       if (r.tipo === 'imt' && !fuera) {
         c.strokeStyle = `rgba(255,77,61,${0.6 - (reloj % 1) * 0.6})`; c.lineWidth = 3;
         c.beginPath(); c.arc(x, y, 6 + (reloj % 1) * 14, 0, Math.PI * 2); c.stroke();
@@ -2125,7 +2180,7 @@ window.CaravanViaje = (() => {
       c.fillStyle = '#14121a'; c.fillRect(x - 6, y - 6, 12, 12);
       c.fillStyle = col; c.fillRect(x - 4.5, y - 4.5, 9, 9);
       c.fillStyle = '#14121a'; c.font = 'bold 8px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(r.tipo === 'imt' ? 'I' : 'R', x, y + 0.5);
+      c.fillText(r.tipo === 'imt' ? 'I' : r.tipo === 'taller' ? 'B' : 'R', x, y + 0.5);
     }
     // espacios naturales con WTF: un punto verde (solo los que caen dentro del minimapa)
     for (const e of M.espacios) {

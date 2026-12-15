@@ -111,6 +111,7 @@ window.CaravanPantallas = (() => {
     { id: 'competencias', txt: '✦ Competencias', tecla: '' },
     { id: 'movil', txt: '📱 Móvil', tecla: 'T' },
     { id: 'cielo', txt: '☀ Mirar al cielo', tecla: 'V' },
+    { id: 'dormir', txt: '🛏 Dormir en la furgo', tecla: '' },
     { id: 'comandos', txt: '⌨ Comandos', tecla: '' },
   ];
   let sel = 0, menuPausa = false;
@@ -120,9 +121,16 @@ window.CaravanPantallas = (() => {
     montar('menu', `<div class="menu-caja" role="menu"><h2>${pausa ? 'PAUSA' : 'CAR(A)VAN'}</h2>
       <p class="menu-hora">${C() && C().t !== null ? `${C().fecha()} · ${C().hora()}` : ''}</p>
       ${OPCIONES.map((o, i) => `<button type="button" role="menuitem" data-op="${o.id}" class="${i === sel ? 'sel' : ''}">${o.txt}${o.tecla ? `<kbd>${o.tecla}</kbd>` : ''}</button>`).join('')}
+      ${hartometro()}
       ${p && p.record ? `<p class="menu-record">Récord de esquiva: ${p.record.toLocaleString('es-ES')}</p>` : ''}</div>`);
     raiz.querySelectorAll('[data-op]').forEach((b) => b.addEventListener('click', () => elegir(b.dataset.op)));
     return true;
+  }
+  // El hartómetro de quien te manda cosas (recados.js): solo los que ya te tienen harto.
+  function hartometro() {
+    const hs = J && J.hartos ? J.hartos().filter((h) => h.valor >= 1) : [];
+    if (!hs.length) return '';
+    return `<p class="menu-harto">😤 Hartómetro: ${hs.map((h) => `${h.nombre} <span class="harto-caja"><span style="width:${Math.round(h.valor)}%"></span></span> ${Math.round(h.valor)} %`).join(' · ')}</p>`;
   }
   function teclaMenu(n) {
     if (n === 'b' || n === 'menu' || n === 'pausa') return cerrar();
@@ -135,6 +143,7 @@ window.CaravanPantallas = (() => {
   }
   function elegir(id) {
     if (id === 'volver') return cerrar();
+    if (id === 'dormir') { cerrar(); if (J && J.dormir) J.dormir(); return; }
     if (id === 'competencias') {
       cerrar();
       const Cons = window.CaravanCompetencias;
@@ -153,6 +162,8 @@ window.CaravanPantallas = (() => {
     ['Bici: montar y bajar (desde la furgo, sales en bici)', 'B', '▢', 'B a pie'],
     ['Radio de la furgo', 'R', 'L1 o R1', '📻'],
     ['Palanca: sales, das la vuelta a la furgo y apartas los coches que te encajonan', 'Q', '△', '🔧'],
+    ['Limpiabajos (desde el contrato con InventRolla): mantén Q junto a la furgo y los coches salen volando', 'Q mantenida o botón «Q quitar»', '△ mantenido', 'Q quitar'],
+    ['Dormir en la furgo (camperizada en el taller de Bill)', 'Menú → 🛏 Dormir', 'Select → 🛏 Dormir', '☰ Menú → 🛏 Dormir'],
     ['Recoger basura desde la furgo (al lado y despacio: sale un recuadro con «A»)', 'Z o Espacio', 'X (✕)', 'A'],
     ['Rescatar un animal desmayado: A a su lado (en brazos) y A junto a la furgo (al transportín)', 'Z', 'X (✕)', 'A'],
     ['Menú', 'C o Tab', 'Select', '☰ Menú'],

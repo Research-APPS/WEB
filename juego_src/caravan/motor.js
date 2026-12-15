@@ -149,7 +149,7 @@
     window.addEventListener('keyup', (e) => { Teclas.teclado(e, TECLAS[e.key], false); const n = TECLAS[e.key]; if (n) teclado[n] = false; });
     window.addEventListener('blur', () => { for (const k in teclado) teclado[k] = false; });
 
-    document.querySelectorAll('.tactil button').forEach((btn) => {
+    document.querySelectorAll('.tactil button, #quitar').forEach((btn) => {
       const n = btn.dataset.tecla;
       const on = (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); btn.classList.add('pulsado'); pulsar(tactil, n, true); Teclas.tactil(btn, n, true); };
       const off = () => { btn.classList.remove('pulsado'); tactil[n] = false; Teclas.tactil(btn, n, false); };
@@ -274,6 +274,9 @@
   const PRECIO_MEDICO = 60, DINERO_INICIAL = 100;
   // Palanca del maletero: la vuelta corriendo alrededor de la furgo, el polvo y lo que sale volando.
   let palanca = null, palancaEspera = 0, polvo = [], volando = [];
+  // Limpiabajos (el plus del tío Pedro al conseguir el contrato): mientras mantienes Q junto a la furgo, petardazos de
+  // aire por debajo del chasis que empujan a los coches de alrededor. Y el perro del tío Pedro cuando te sigue.
+  let soplo = null, ondas = [], perro = null, psicoSueno = false, quitarVisto = null;
   let coches = [], drones = [], cruce = null, temblor = 0, chispas = [], radioIdx = 0, pitido = 0, escaneado = false;
   const marcas = {};          // mapa → derrapes en el asfalto   // contaminado: huella de gasoil que aún no ha matado conejos
   const cam = { x: 0, y: 0 };
@@ -465,16 +468,20 @@
       Object.assign(jugador, { x: destino.x, y: destino.y, px: destino.x * T, py: destino.y * T, dir: destino.dir, paso: null });
     }
     if (!mapa.exterior) enBici = false;
-    npcs = (mapa.npcs || []).map((n) => ({
-      ...n, x0: n.x, y0: n.y, px: n.x * T, py: n.y * T, paso: null, pie: 0, espera: 1 + Math.random() * 2,
-      estado: 'patrulla', idx: 1, sospecha: 0, icono: null, iconoT: 0,
-    }));
+    npcs = (mapa.npcs || []).filter((n) => !(n.perro && perroFuera())).map(copiaNpc);
+    if (perroFuera() && !destino.furgo) colocarPerro();
     humo = []; ceniza = []; carga = null; proyectil = null;
     soltarConejos();
     moverCamara(0, true);
     iniciarTrafico();
     actualizarHud();
   }
+
+  const copiaNpc = (n) => ({
+    ...n, x0: n.x, y0: n.y, px: n.x * T, py: n.y * T, paso: null, pie: 0, espera: 1 + Math.random() * 2,
+    estado: 'patrulla', idx: 1, sospecha: 0, icono: null, iconoT: 0,
+  });
+  const perroFuera = () => !!(window.CaravanRecados && window.CaravanRecados.perroFuera);
 
   const ancho = () => mapa.filas[0].length;
   const alto = () => mapa.filas.length;
@@ -503,6 +510,10 @@
     tarjeta: 'Conseguido: la tarjeta de fichar de Fermín',
     recomendacion: 'Conseguido: recomendación de Fermín',
     contrato: '¡Contrato con InventRolla! La barrera se abrirá',
+    limpiabajos: '💥 Limpiabajos: mantén Q (o el botón «Q quitar») junto a la furgo',
+    quiero_irme: '😤 Camperiza la furgo en el taller de Bill el Púas (Mérida)',
+    camper: '🚐 Furgo camperizada: ya se puede dormir en ella',
+    independiente: '🚐 Ahora vives en la furgo. Para dormir: menú (C) → 🛏 Dormir',
     sismico: 'Has hablado con Sísmico',
     tarea1_hecha: 'Tarea hecha: el pasillo B está limpio',
     cafe: 'Tienes el café del encargado',
@@ -531,6 +542,7 @@
     }
     if (nuevos.includes('fuga')) setTimeout(escapar, 50);
     for (const f of nuevos) if (f.startsWith('wtf-charla-')) experiencia('wtf_charla', f);
+    for (const f of nuevos) if (['tarea1', 'tarea2', 'tarea3'].includes(f) && window.CaravanRecados) window.CaravanRecados.harto(recadosAPI, 'inventrolla', f);
     // las tareas para InventRolla en Badajoz también cuentan para el mundo (ecosim.js): más industria en la zona
     const V = window.CaravanViaje, Eco = window.CaravanEco;
     for (const f of nuevos) if (['tarea1_hecha', 'tarea2_hecha'].includes(f) && V && V.datos && Eco) Eco.turnoInventRolla(...V.sitioDe({}));
@@ -555,6 +567,8 @@
     document.body.classList.toggle('conduciendo', modo === 'furgo');
     const obj = mapa.nivel ? { texto: 'Llega a la salida (E) sin que te pillen' } : D.objetivos.find((o) => cumple(o.si));
     $('objetivo').textContent = obj ? obj.texto : '';
+    const enc = !mapa.nivel && window.CaravanRecados ? window.CaravanRecados.objetivo(recadosAPI) : '';
+    $('encargo').textContent = enc; $('encargo').hidden = !enc;
     $('huella').hidden = huella <= 0 && modo !== 'furgo';
     $('huella-barra').style.width = `${Math.min(100, huella / D.limiteHuella * 100)}%`;
     $('huella').classList.toggle('peligro', huella > D.limiteHuella * 0.75);
@@ -610,6 +624,7 @@
       dinero, psico: Math.round(psico), agentes: agentesN, brazos: enBrazos || undefined,
       eco: window.CaravanEco ? window.CaravanEco.guardar() : undefined,
       viaje: window.CaravanViaje && window.CaravanViaje.guardar ? window.CaravanViaje.guardar() : undefined,
+      recados: window.CaravanRecados ? window.CaravanRecados.guardar() : undefined,
     };
     const txt = JSON.stringify(p);
     if (txt === ultimaGuardada) return;
@@ -630,6 +645,7 @@
     if (window.CaravanViaje && window.CaravanViaje.cargar) window.CaravanViaje.cargar(p.viaje);
     dinero = p.dinero ?? DINERO_INICIAL; psico = p.psico || 0; agentesN = p.agentes || 0; enBrazos = p.brazos || null;
     if (window.CaravanEco) window.CaravanEco.cargar(p.eco);
+    if (window.CaravanRecados) window.CaravanRecados.cargar(p.recados);
     Object.assign(pisado, p.pisado); Object.assign(sueltos, p.sueltos); Object.assign(conejosVivos, p.conejos);
     if (p.furgo.lugar && D.mapas[p.furgo.mapa].mundo) Object.assign(p.furgo, window.CaravanViaje.salidaDe(p.furgo.lugar) || {});
     Object.assign(furgo, p.furgo, { v: 0 });
@@ -827,8 +843,16 @@
     const aPie = modo !== 'furgo';                 // si te bajas en este fotograma, la B ya está gastada
     if (modo === 'furgo' && !detencion && Entrada.pulsa('bici')) bajarEnBici();
     palancaEspera = Math.max(0, palancaEspera - dt);
-    if (modo === 'furgo' && !palanca && !detencion && Entrada.pulsa('palanca')) sacarPalanca();
+    if (flags.has('limpiabajos')) {
+      if (!detencion && !emergencia && Entrada.mantiene('palanca') && junto()) actualizarSoplo(dt);
+      else {
+        if (soplo && !Entrada.mantiene('palanca')) soplo = null;
+        if (Entrada.pulsa('palanca') && !junto()) rotulo(furgoAqui() ? '💥 El limpiabajos va en la furgo: acércate a ella.' : '💥 La furgo no está aquí.', 2000);
+      }
+    } else if (modo === 'furgo' && !palanca && !detencion && Entrada.pulsa('palanca')) sacarPalanca();
     else if (aPie && !palanca && Entrada.pulsa('palanca')) rotulo('🔧 La palanca está en el maletero: súbete a la furgo y pulsa Q cuando te encajonen.', 2200);
+    for (const o of ondas) o.t += dt;
+    ondas = ondas.filter((o) => o.t < 0.5);
     if (palanca) actualizarPalanca(dt);
     else if (modo === 'furgo') conducir(dt);
     moverVolando(dt);
@@ -850,6 +874,8 @@
     } else if (!quieto && aPie && modo !== 'furgo') andarJugador(dt);
     moverINABA(dt);
     vigilar(dt);
+    moverPerro(dt);
+    if (window.CaravanRecados) window.CaravanRecados.actualizar(dt, recadosAPI);
     moverCamara(dt);
     comprobarHuella();
   }
@@ -981,6 +1007,133 @@
     if (P.t >= sale + vuelta + entra) { palanca = null; palancaEspera = 1.5; }
   }
   const lim01 = (v) => Math.max(0, Math.min(1, v));
+
+  // ------------------------------------------------------------------ limpiabajos: mantén Q junto a la furgo
+
+  // ¿Estás junto a la furgo? Dentro de ella, o a pie (o en bici) a menos de 3 casillas y media.
+  function junto() {
+    if (!furgoAqui() || dialogo || escena || transicion) return false;
+    if (modo === 'furgo') return true;
+    return Math.hypot(jugador.px + 8 - furgo.x, jugador.py + 8 - furgo.y) < T * 3.5;
+  }
+
+  const SOPLO = { cada: 0.32, radio: 84, fuerza: 300, extra: 330 };
+  function actualizarSoplo(dt) {
+    if (!soplo) {
+      soplo = { t: 0, siguiente: 0 };
+      if (!flags.has('soplo_usado')) { flags.add('soplo_usado'); rotulo('💥 ¡Limpiabajos del tío Pedro! Mientras mantengas Q, ¡fuera coches!', 2600); }
+    }
+    soplo.t += dt;
+    if (modo === 'furgo') { furgo.v *= Math.exp(-6 * dt); }
+    // humo blanco y chispas por debajo del chasis mientras dura
+    for (let i = 0; i < 2; i++) {
+      const a = Math.random() * Math.PI * 2;
+      polvo.push({ x: furgo.x + Math.cos(a) * 10, y: furgo.y + Math.sin(a) * 6 + 3, vx: Math.cos(a) * 70, vy: Math.sin(a) * 50,
+        t: 0, vida: 0.5 + Math.random() * 0.4, tam: 3 + Math.random() * 4 });
+    }
+    if (soplo.t < soplo.siguiente) return;
+    soplo.siguiente = soplo.t + SOPLO.cada;
+    ondas.push({ x: furgo.x, y: furgo.y, t: 0 });
+    temblor = Math.max(temblor, 2.2); vibrar(0.5, 90);
+    if (window.CaravanMusica && window.CaravanMusica.efecto) window.CaravanMusica.efecto('golpe');
+    for (let i = 0; i < 6; i++) chispas.push({ x: furgo.x, y: furgo.y + 2, vx: (Math.random() - 0.5) * 200, vy: (Math.random() - 0.5) * 140, t: 0 });
+    let dados = 0;
+    for (const o of apartables()) {
+      const dx = o.x - furgo.x, dy = o.y - furgo.y, d = Math.hypot(dx, dy);
+      if (d > SOPLO.radio || d < 0.01) continue;
+      const f = SOPLO.fuerza + SOPLO.extra * (1 - d / SOPLO.radio);
+      if (o.vuelo) { o.vuelo.vx += dx / d * f * 0.5; o.vuelo.vy += dy / d * f * 0.5; }
+      else lanzar_(o, dx / d * f, dy / d * f);
+      dados += 1;
+    }
+    if (dados) golpeSeco(furgo.x, furgo.y - 6, dados > 1 ? '¡BUUUM!' : '¡FSSSH!');
+  }
+
+  // El botón «Q quitar» aparece en pantalla junto a la furgo (en el móvil, el 🔧 de los botones cambia a «Q»).
+  function botonQuitar() {
+    const visto = flags.has('limpiabajos') && junto() && !detencion && !emergencia;
+    if (visto === quitarVisto) return;
+    quitarVisto = visto;
+    $('quitar').hidden = !visto;
+    const b = document.querySelector('.b-palanca');
+    if (b) { b.innerHTML = flags.has('limpiabajos') ? 'Q<small>quitar</small>' : '🔧'; b.classList.toggle('listo', visto); }
+  }
+
+  // ------------------------------------------------------------------ el perro del tío Pedro (recado del veterinario)
+
+  // Aparece a tu lado (o detrás de ti) al empezar el recado, al cambiar de mapa y al bajar de la furgo.
+  function colocarPerro() {
+    const [dx, dy] = DIRS[jugador.dir] || [0, 1];
+    const sitios = [[-dx, -dy], [1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]];
+    for (const [ox, oy] of sitios) {
+      const x = jugador.x + ox, y = jugador.y + oy;
+      if ((ox || oy) && !(pasa(tile(x, y), null) && !vivos().some((n) => n.x === x && n.y === y) && !bajoFurgo(x * T + 8, y * T + 8))) continue;
+      perro = { x, y, px: x * T, py: y * T, dir: jugador.dir, paso: null, pie: 0, meta: null };
+      return;
+    }
+  }
+
+  // Sigue tus pasos: va a la casilla de la que sales. Si se queda lejos (puertas, la furgo), aparece a tu lado.
+  function moverPerro(dt) {
+    if (!perroFuera()) { perro = null; return; }
+    if (modo === 'furgo') return;                        // va en el asiento de al lado
+    if (!perro) colocarPerro();
+    if (!perro) return;
+    if (jugador.paso) perro.meta = { x: jugador.paso.ox, y: jugador.paso.oy };
+    if (avanzarPaso(perro, dt) || perro.paso) return;
+    const lejos = Math.abs(perro.x - jugador.x) + Math.abs(perro.y - jugador.y);
+    if (lejos > 3) { colocarPerro(); return; }
+    const m = perro.meta;
+    if (!m || (m.x === perro.x && m.y === perro.y) || (m.x === jugador.x && m.y === jugador.y)) return;
+    const dir = Object.keys(DIRS).find((k) => perro.x + DIRS[k][0] === m.x && perro.y + DIRS[k][1] === m.y);
+    if (dir) andar(perro, dir, (enBici ? PASO_BICI : PASO_PIE) * 0.95);
+    else { perro.x = m.x; perro.y = m.y; perro.px = m.x * T; perro.py = m.y * T; }
+  }
+
+  const perroCerca = () => !!(perro && modo !== 'furgo' && Math.abs(perro.x - jugador.x) + Math.abs(perro.y - jugador.y) <= 3);
+
+  // Al entregarlo, vuelve a su sitio junto al tío Pedro.
+  function soltarPerro() {
+    perro = null;
+    const n = (mapa.npcs || []).find((q) => q.perro);
+    if (n && !npcs.some((q) => q.perro) && !(jugador.x === n.x && jugador.y === n.y)) npcs.push(copiaNpc(n));
+  }
+  function llevarPerro() {
+    npcs = npcs.filter((n) => !n.perro);
+    colocarPerro();
+    rotulo('🐕 El perro te sigue. A la clínica veterinaria, al lado de la tienda.', 2600);
+  }
+
+  // ¿Está la furgo junto a la casa del tío Pedro? ¿Y en la explanada del taller de Bill?
+  function furgoEnCasa() {
+    const R = window.CaravanRecados;
+    if (!R) return false;
+    const c = R.casa();
+    return furgo.mapa === c.mapa && Math.hypot(furgo.x - (c.x * T + 8), furgo.y - (c.y * T + 8)) < c.radio * T;
+  }
+  function furgoEnTaller() {
+    const V = window.CaravanViaje, M = V && V.datos;
+    if (!M || !D.mundo || furgo.mapa !== D.mundo.id) return false;
+    const r = M.recintos.find((q) => q.tipo === 'taller');
+    return !!r && Math.hypot(furgo.x - r.x, furgo.y - r.y) < r.r + T * 5;
+  }
+
+  // 🛏 Dormir en la furgo (menú): solo camperizada, parada, a tu lado y fuera de líos. De noche, hasta las 8; de día,
+  // una siesta de cuatro horas. Luego, el sueño (recados.js).
+  function dormir() {
+    if (!flags.has('camper')) { rotulo('🛏 Para dormir en la furgo hay que camperizarla (taller de Bill el Púas, Mérida).', 3200); return; }
+    if (!flags.has('independiente')) { rotulo('🛏 Aún vives en casa del tío Pedro. Primero díselo a él.', 3000); return; }
+    if (!furgoAqui() || !junto()) { rotulo('🛏 Ve a la furgo para dormir.', 2200); return; }
+    if (Math.abs(furgo.v) > 5 || detencion || emergencia || (inaba && inaba.persigue)) { rotulo('🛏 Ahora no se puede dormir.', 2000); return; }
+    const C = window.CaravanCielo;
+    let minutos = 240;
+    if (C && C.t !== null) {
+      const l = C.local(), m = l.h * 60 + l.min;
+      if (m >= 20 * 60 || m < 8 * 60) minutos = (8 * 60 - m + 1440) % 1440 || 1440;
+    }
+    furgo.v = 0;
+    transicion = { fase: 'espera', t: 0, dur: 2.2, minutos, texto: 'Zzz…', alLlegar: () => window.CaravanRecados.dormir(recadosAPI) };
+  }
 
   function lanzar_(o, vx, vy, cadena = 0) {
     if (o.ang === undefined) o.ang = angCoche(o);
@@ -1130,8 +1283,8 @@
     const fuerza_ = Math.min(1, psico / 10);
     lienzo.style.filter = `hue-rotate(${Math.round((psicoT * 70) % 360)}deg) saturate(${(1 + 1.2 * fuerza_).toFixed(2)}) contrast(${(1 + 0.15 * fuerza_).toFixed(2)})`;
     lienzo.style.transform = `rotate(${(Math.sin(psicoT * 1.3) * 0.9 * fuerza_).toFixed(2)}deg) scale(${(1 + 0.02 * fuerza_ * (1 + Math.sin(psicoT * 2.1))).toFixed(3)})`;
-    if (Math.floor(psicoT / 12) !== Math.floor((psicoT - dt) / 12) && psico > 5) rotulo(`🌈 ${DELIRIOS[Math.floor(psicoT / 12) % DELIRIOS.length]}`, 2600);
-    if (psico <= 0) { lienzo.style.filter = ''; lienzo.style.transform = ''; rotulo('Se te pasa el colocón de la vitamina especial. Uf.', 2600); }
+    if (!psicoSueno && Math.floor(psicoT / 12) !== Math.floor((psicoT - dt) / 12) && psico > 5) rotulo(`🌈 ${DELIRIOS[Math.floor(psicoT / 12) % DELIRIOS.length]}`, 2600);
+    if (psico <= 0) { lienzo.style.filter = ''; lienzo.style.transform = ''; rotulo(psicoSueno ? 'Se te pasa el sueño. Los colores vuelven a su sitio.' : 'Se te pasa el colocón de la vitamina especial. Uf.', 2600); psicoSueno = false; }
   }
 
   // Analizar el bosque en un campamento de WTF: árboles, agua o aves. Lo que ves se apunta en la libreta.
@@ -1268,6 +1421,7 @@
   function hablar(npc) {
     if (!npc.paso) npc.dir = OPUESTA[jugador.dir];
     if (npc.escena) { abrirAventura(npc.escena); return; }
+    if (window.CaravanRecados && window.CaravanRecados.hablar(npc, recadosAPI)) return;
     const d = npc.dialogos.find((o) => cumple(o.si)) || npc.dialogos[npc.dialogos.length - 1];
     abrirDialogo(d.lineas, npc, () => {
       ganar(d.hace);
@@ -1608,12 +1762,41 @@
     get dinero() { return dinero; },
     cobrar(n) { dinero += n; actualizarHud(); },
     sacarAnimal: (a) => sacarAnimalEnBrazos(a),
+    harto: (q, n) => window.CaravanRecados && window.CaravanRecados.harto(recadosAPI, q, n),
+    harta: (q) => !!(window.CaravanRecados && window.CaravanRecados.harta(recadosAPI, q)),
     humoEn: (x, y, r) => humoEn(x, y, r),
     get enBrazos() { return enBrazos; },
   };
 
+  // Lo que recados.js necesita del juego (recados del tío Pedro, hartómetro, taller de Bill, dormir).
+  const recadosAPI = {
+    get corto() { return corto; },
+    get nombre() { return nombre; },
+    get minutos() { return window.CaravanCielo && window.CaravanCielo.t !== null ? window.CaravanCielo.t / 60000 : reloj; },
+    get dinero() { return dinero; },
+    cobrar(n) { dinero += n; actualizarHud(); },
+    tiene: (f) => flags.has(f),
+    cumple: (c) => cumple(c),
+    ganar: (f) => ganar(f),
+    dialogo: (lineas, quien, fin) => abrirDialogo(lineas, quien, fin),
+    pregunta: (lineas, quien, pregunta, si, no) => abrirPregunta(lineas, quien, pregunta, si, no),
+    rotulo: (t, ms) => rotulo(t, ms),
+    sms: (de, texto) => window.CaravanPantallas && window.CaravanPantallas.sms(de, texto),
+    hud: () => actualizarHud(),
+    fundido(minutos, fin, texto) { transicion = { fase: 'espera', t: 0, dur: 2.2, minutos, alLlegar: fin, texto }; },
+    escena: (tipo, op, fin) => abrirEscena(tipo, op, fin),
+    psico(n) { psico = Math.max(psico, n); psicoSueno = true; },
+    furgoEnCasa: () => furgoEnCasa(),
+    furgoEnTaller: () => furgoEnTaller(),
+    perroCerca: () => perroCerca(),
+    llevarPerro: () => llevarPerro(),
+    soltarPerro: () => soltarPerro(),
+  };
+
   // Lo que el menú, el mapa, el móvil y el cielo necesitan saber del juego.
   const pantallasAPI = {
+    dormir: () => dormir(),
+    hartos: () => (window.CaravanRecados ? window.CaravanRecados.todos() : []),
     get pos() { return posicion(); },
     get mapa() { return mapa; },
     get huella() { return huella; },
@@ -1686,6 +1869,7 @@
     const horiz = Math.abs(s.x * T + 8 - furgo.x) > Math.abs(s.y * T + 8 - furgo.y);
     const dir = horiz ? (s.x * T + 8 > furgo.x ? 'derecha' : 'izquierda') : (s.y * T + 8 > furgo.y ? 'abajo' : 'arriba');
     Object.assign(jugador, { x: s.x, y: s.y, px: s.x * T, py: s.y * T, dir, paso: null, quieto: true, avisoRio: false });
+    if (perroFuera()) colocarPerro();
     if (mapa.mundo) {
       enBici = flags.has('bici');
       rotulo(enBici ? '🚲 Bajas la bici del portabicis. En bici cruzas los ríos; la furgo se queda aquí (o llama a Bill desde una gasolinera).'
@@ -2289,9 +2473,13 @@
 
   // ------------------------------------------------------------------ diálogo (HTML encima del lienzo)
 
-  function abrirDialogo(lineas, quien = null, alTerminar = null) {
+  function abrirDialogo(lineas, quien = null, alTerminar = null, pregunta = null) {
     const txt = lineas.map((l) => l.replaceAll('{nombre}', nombre).replaceAll('{corto}', corto));
-    dialogo = { lineas: txt, i: 0, chars: 0, quien, alTerminar, pintado: -1 };
+    dialogo = { lineas: txt, i: 0, chars: 0, quien, alTerminar, pintado: -1, pregunta };
+    // el hartómetro de quien te manda cosas, debajo de su nombre
+    const hb = quien && window.CaravanRecados ? window.CaravanRecados.barra(quien) : null;
+    $('dialogo-harto').hidden = !hb;
+    if (hb) { $('harto-barra').style.width = `${Math.round(hb.valor)}%`; $('dialogo-harto').title = `Hartómetro · ${hb.nombre}: ${Math.round(hb.valor)} %`; $('dialogo-harto').classList.toggle('lleno', hb.valor >= 100); }
     $('dialogo').hidden = false;
     const retrato = $('retrato').parentElement;
     retrato.hidden = !quien;
@@ -2301,12 +2489,24 @@
       rc.clearRect(0, 0, 20, 20);
       if (quien.animal && window.CaravanViaje) window.CaravanViaje.dibujarAnimal(rc, { tipo: quien.animal, dir: 'derecha', estado: 'sano' }, 2, 2);
       else if (quien.conejo) dibujarConejo(rc, 2, 3, 'abajo', 0, false);
+      else if (quien.perro) dibujarPerro(rc, 2, 3, 'derecha', 0, false);
       else dibujarPersona(rc, quien.aspecto, 2, 4, 'abajo', 0, false);   // con sitio para el gorro de bufón
     }
   }
 
+  // Una pregunta de sí o no al final de unas líneas: A (Z) dice que sí, B (X) que no.
+  function abrirPregunta(lineas, quien, pregunta, si, no) {
+    abrirDialogo([...lineas, `${pregunta}\n\nA (Z): sí · B (X): no`], quien, null, { si, no });
+  }
+
   function actualizarDialogo(dt) {
     const d = dialogo, linea = d.lineas[d.i];
+    if (d.pregunta && d.i === d.lineas.length - 1 && d.chars >= linea.length && (Entrada.pulsa('a') || Entrada.pulsa('b'))) {
+      const si = Entrada.pulsa('a');
+      dialogo = null; $('dialogo').hidden = true;
+      (si ? d.pregunta.si : d.pregunta.no)();
+      return;
+    }
     if (Entrada.pulsa('a') || Entrada.pulsa('b')) {
       if (d.chars < linea.length) d.chars = linea.length;
       else if (++d.i >= d.lineas.length) {
@@ -2336,6 +2536,7 @@
   // ------------------------------------------------------------------ dibujo
 
   function dibujar() {
+    botonQuitar();
     if (window.CaravanViaje) {
       const enMundo = !!(mapa && mapa.mundo);
       document.body.classList.toggle('en-mundo', enMundo);
@@ -2366,11 +2567,13 @@
     const ents = npcs.map((n) => ({ y: n.py + 16, f: () => {
       if (n.ko) { dibujarKo(n, n.px - cx, n.py - cy); return; }
       if (n.conejo) dibujarConejo(ctx, n.px - cx, n.py - cy, n.dir, n.paso ? n.pie + 1 : 0, true);
+      else if (n.perro) dibujarPerro(ctx, n.px - cx, n.py - cy, n.dir, n.paso ? n.pie + 1 : 0, true);
       else dibujarPersona(ctx, n.aspecto, n.px - cx, n.py - cy - 2, n.dir, n.paso ? n.pie + 1 : 0, true);
       dibujarIcono(n, n.px - cx, n.py - cy);
     } }));
     for (const c of conejos) ents.push({ y: c.py + 16, f: () => dibujarConejo(ctx, c.px - cx, c.py - cy, c.dir, c.paso ? c.pie + 1 : 0, true, true) });
     if (furgoAqui()) ents.push({ y: furgo.y + 6, f: () => dibujarFurgo(furgo.x - cx, furgo.y - cy, furgo.ang) });
+    if (perro && modo !== 'furgo') ents.push({ y: perro.py + 16, f: () => dibujarPerro(ctx, perro.px - cx, perro.py - cy, perro.dir, perro.paso ? perro.pie + 1 : 0, true) });
     for (const c of coches) if (!c.oculto && visible(c.x, c.y)) ents.push({ y: c.y + 4, f: () => dibujarCoche(c, c.x - cx, c.y - cy) });
     // atropellado: en el suelo (en carretera, por encima del tráfico, que se dibuja aparte)
     const dibujarAtropello = () => {
@@ -2423,6 +2626,11 @@
       ctx.fillRect(Math.round(q.x - cx - s / 2), Math.round(q.y - cy - s / 2), s, s);
     }
     if (palanca && palanca.pos) dibujarPalanca(cx, cy);
+    for (const o of ondas) {                         // las ondas del limpiabajos
+      const k = o.t / 0.5;
+      ctx.strokeStyle = `rgba(255,236,170,${0.8 * (1 - k)})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(Math.round(o.x - cx), Math.round(o.y - cy), 6 + k * SOPLO.radio, 4 + k * SOPLO.radio * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
+    }
     for (const d of drones) dibujarDron(d, d.x - cx, d.y - cy);
     if (emergencia && emergencia.fase === 'dron' && emergencia.dx !== undefined) dibujarDronSalud(emergencia.dx - cx, emergencia.dy - cy, reloj);
     for (const g of globos) dibujarGlobo(g, cx, cy);
@@ -2869,6 +3077,23 @@
     r(c, x + f(2, 2), y + 10, 2, 2, '#ffffff');
   }
 
+  // El perro del tío Pedro: canela, orejas caídas y rabo que se mueve.
+  function dibujarPerro(c, x, y, dir, fase, sombra) {
+    x = Math.round(x); y = Math.round(y) - (fase ? 1 : 0);
+    const izq = dir === 'izquierda';
+    const f = (dx, w) => (izq ? 16 - dx - w : dx);
+    if (sombra) r(c, x + 2, y + 14 + (fase ? 1 : 0), 12, 2, 'rgba(0,0,0,.25)');
+    const pelo = '#c8843a', oscuro = '#8a5426';
+    r(c, x + f(3, 9), y + 8, 9, 4, pelo);                                   // cuerpo
+    r(c, x + f(3, 1), y + 12, 1, 2, oscuro); r(c, x + f(6, 1), y + 12 - (fase === 1 ? 1 : 0), 1, 2, oscuro);
+    r(c, x + f(9, 1), y + 12 - (fase === 2 ? 1 : 0), 1, 2, oscuro); r(c, x + f(11, 1), y + 12, 1, 2, oscuro);
+    r(c, x + f(10, 5), y + 4, 5, 5, pelo);                                  // cabeza
+    r(c, x + f(10, 1), y + 4, 1, 4, oscuro);                                // oreja caída
+    r(c, x + f(14, 1), y + 6, 1, 1, '#1d1b24');                             // hocico
+    r(c, x + f(12, 1), y + 5, 1, 1, '#1d1b24');                             // ojo
+    r(c, x + f(1, 2), y + 6 + ((performance.now() / 120) | 0) % 2, 2, 2, pelo); // rabo
+  }
+
   // Coches del tráfico, vistos desde arriba (morro a la derecha): grises, negros de la IMT, reparto y patrulla.
   function crearSpriteCoche(tipo) {
     const cv = document.createElement('canvas');
@@ -3033,6 +3258,11 @@
       guardar: () => guardarPartida(),
       musica: () => window.CaravanMusica && window.CaravanMusica.sonando,
       dirDe: (id) => (npcs.find((n) => n.id === id) || {}).dir,
+      // recados, hartómetro, perro, botón «Q quitar» y dormir
+      recados: () => ({ ...window.CaravanRecados.guardar(), perro: perro && { x: perro.x, y: perro.y }, encargo: $('encargo').textContent,
+        quitar: !$('quitar').hidden, dinero, npcs: npcs.map((n) => n.id) }),
+      dormir: () => dormir(),
+      pasar: (min) => window.CaravanCielo && window.CaravanCielo.pasar(min),
       // Hitos de prueba: la partida tal cual está guardada, y cargar otra (null = desde cero) recargando la página.
       partida: () => leerPartida(),
       cargarPartida: (p) => {

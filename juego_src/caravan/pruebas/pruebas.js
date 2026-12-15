@@ -85,7 +85,7 @@
       jugador: { dir: 'abajo', ...p.jugador }, furgo: { ...D.furgoInicio, ...(p.furgo || {}) },
       flags: (p.flags || '').split(',').filter(Boolean), huella: p.huella || 0, contaminado: 0,
       lanzables: p.lanzables || 0, pisado: {}, sueltos: {}, conejos: {}, radio: 0, competencias: p.competencias,
-      reloj: p.reloj, movil: p.movil, dinero: p.dinero, viaje: p.viaje,
+      reloj: p.reloj, movil: p.movil, dinero: p.dinero, viaje: p.viaje, recados: p.recados,
     };
   }
 

@@ -26,10 +26,12 @@
     <canvas id="lienzo" width="240" height="176" aria-label="Mapa del juego"></canvas>
     <div id="rotulo" class="rotulo" aria-live="polite"></div>
     <div id="teclas" class="teclas" aria-hidden="true"></div>
+    <button id="quitar" class="quitar" type="button" data-tecla="palanca" hidden title="Mantén pulsado: apartar los coches que te encajonan">Q <small>quitar</small></button>
     <div id="sms-aviso" class="sms-aviso" aria-live="polite"></div>
     <div class="hud">
       <span id="hora" class="hora" title="Hora del juego (V: mirar al cielo)"></span>
       <span id="objetivo" class="objetivo"></span>
+      <span id="encargo" class="encargo" hidden></span>
       <span id="inventario" class="inventario" hidden></span>
       <span id="huella" class="huella" hidden title="Huella de carbono">CO₂ <span class="huella-caja"><span id="huella-barra"></span></span></span>
     </div>
@@ -48,10 +50,11 @@
       <div class="dialogo-retrato">
         <canvas id="retrato" width="20" height="20"></canvas>
         <span id="dialogo-nombre" class="dialogo-nombre"></span>
+        <span id="dialogo-harto" class="dialogo-harto" hidden title="Hartómetro">😤<span class="harto-caja"><span id="harto-barra"></span></span></span>
       </div>
     </div>
   </div>
-  <p id="ayuda" class="ayuda">Flechas o WASD: mover (en la furgo: ↑ acelera, ↓ frena, ← → gira) · Z / Espacio: hablar (mantén para lanzar) · C: menú · P: pausa y comandos · M: mapa · T: móvil · V: mirar al cielo · B: bici · Q: palanca (furgo encajonada) · X: bajar de la furgo (en marcha: derrape) · R: radio · K: ver/ocultar teclas pulsadas · Pelea: Z puño, X patada, ↓+Z gancho, atrás = cubrirse</p>
+  <p id="ayuda" class="ayuda">Flechas o WASD: mover (en la furgo: ↑ acelera, ↓ frena, ← → gira) · Z / Espacio: hablar (mantén para lanzar) · C: menú · P: pausa y comandos · M: mapa · T: móvil · V: mirar al cielo · B: bici · Q: palanca; con el limpiabajos, mantén Q junto a la furgo para quitar coches · X: bajar de la furgo (en marcha: derrape) · R: radio · K: ver/ocultar teclas pulsadas · Pelea: Z puño, X patada, ↓+Z gancho, atrás = cubrirse</p>
   <div class="esquina">
     <button id="ps3-boton" class="mini" type="button" hidden title="Conectar un mando de PS3 por USB">🎮 Mando PS3</button>
     <button id="menu-boton" class="mini" type="button" title="Menú: mapa, competencias, móvil, cielo (C, Tab o Select)">☰ Menú</button>
@@ -65,7 +68,7 @@
     </div>
     <div class="botones">
       <button data-tecla="radio" class="b-radio" title="Radio">📻</button>
-      <button data-tecla="palanca" class="b-palanca" title="Palanca: apartar coches">🔧</button>
+      <button data-tecla="palanca" class="b-palanca" title="Palanca o limpiabajos: apartar coches">🔧</button>
       <button data-tecla="b" class="b-b">B</button>
       <button data-tecla="a" class="b-a">A</button>
     </div>
@@ -87,6 +90,8 @@
 <script src="competencias.js"></script>
 <script src="cielo.js"></script>
 <script src="pantallas.js"></script>
+<script src="suenos.js"></script>
+<script src="recados.js"></script>
 <script src="motor.js"></script>
 </body>
 </html>

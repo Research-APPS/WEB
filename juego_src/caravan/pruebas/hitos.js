@@ -262,6 +262,55 @@
         ['guardar', 'Recarga: la experiencia y las competencias siguen ahí'],
       ],
     },
+    // Z · recados del tío Pedro, hartómetro, limpiabajos, taller de Bill y sueños (recados.js)
+    {
+      id: 'limpiabajos', titulo: 'Z1 · Limpiabajos: mantén Q junto a la furgo', parte: 'Recados y hartómetro',
+      partida: { mapa: 'barrio', modo: 'pie', flags: TRABAJO, jugador: { x: 5, y: 8, dir: 'arriba' } },
+      comprobar: [
+        ['regalo', 'Con el contrato, el tío Pedro te regala el limpiabajos (sale el aviso 💥)'],
+        ['boton', 'Junto a la furgo (dentro o a pie, a unas 3 casillas) aparece el botón «Q quitar»; lejos, desaparece'],
+        ['mantener', 'Mantén Q (o el botón con el ratón): ondas, humo y chispas bajo la furgo cada tercio de segundo'],
+        ['coches', 'Los coches de alrededor salen volando, rebotan y vuelven a su carril o quedan tirados'],
+        ['movil', 'Móvil: el botón 🔧 pasa a «Q quitar» en naranja junto a la furgo, también a pie'],
+        ['mando', 'Mando: △ mantenido hace lo mismo'],
+      ],
+    },
+    {
+      id: 'recados', titulo: 'Z2 · Recados del tío Pedro: cerveza y veterinario', parte: 'Recados y hartómetro',
+      partida: { mapa: 'barrio', modo: 'pie', flags: 'llaves,conducido', jugador: { x: 5, y: 8, dir: 'arriba' }, dinero: 100 },
+      comprobar: [
+        ['encargo', 'Hablando con él, te pide cerveza: sale el encargo 📝 debajo del objetivo'],
+        ['harto', 'Debajo de su nombre, en el diálogo, el hartómetro 😤 sube un poco'],
+        ['tienda', 'Ultramarinos (abajo a la izquierda): la tendera te da el pack; vuelves y te paga 8 €'],
+        ['descanso', 'Recién entregado, una hora de juego sin recados («Hoy no tengo recados»)'],
+        ['perro', 'El siguiente: el perro te sigue por el barrio, por las puertas y en la furgo'],
+        ['vacuna', 'En la clínica veterinaria (al lado de la tienda), sin el perro no; con él, vacuna puesta'],
+        ['vuelta', 'Al devolvérselo te paga 15 € y el perro vuelve a su sitio junto al tío'],
+      ],
+    },
+    {
+      id: 'furgo-casa', titulo: 'Z3 · El tío Pedro quiere sentir la furgo', parte: 'Recados y hartómetro',
+      partida: { mapa: 'centro', modo: 'furgo', flags: 'llaves,conducido', jugador: { x: 20, y: 15 }, furgo: furgo('centro', 300, 248),
+        recados: { furgo: { activo: true, lejos: 0, sms: 0 } } },
+      comprobar: [
+        ['objetivo', 'Sale el encargo 📱 «apárcala junto a su casa»'],
+        ['sms', 'Cada 2 horas de juego, SMS del tío Pedro («La furgo. A casa. YA.») y el hartómetro sube'],
+        ['lejos', 'Si le hablas sin la furgo cerca, te dice que no la siente'],
+        ['cerca', 'Aparcada delante de su casa (en la avenida del barrio vale): «¿La oyes?», 5 € y sube el hartómetro'],
+        ['solo', 'Si la furgo pasa 6 horas de juego fuera del barrio, el SMS llega solo'],
+      ],
+    },
+    {
+      id: 'harto-pedro', titulo: 'Z4 · Hartómetro lleno: irse de casa', parte: 'Recados y hartómetro',
+      partida: { mapa: 'barrio', modo: 'pie', flags: 'llaves,conducido', jugador: { x: 5, y: 8, dir: 'arriba' }, dinero: 200,
+        recados: { harto: { pedro: 100 } } },
+      comprobar: [
+        ['pensar', 'Al hablarle, Tocarlos piensa: «desde los 11 años… ahora tienes 31»'],
+        ['objetivo', 'Encargo 😤: camperizar la furgo en el taller de Bill (Mérida)'],
+        ['menu', 'Menú (C): abajo sale el hartómetro de cada uno'],
+        ['bloqueo', 'Con el de InventRolla lleno, en la nave no te dejan hacer turnos (lo mismo con el voluntariado de WTF)'],
+      ],
+    },
   ];
 
   // Un hito por cada campamento de WTF (los espacios de la Red Natura 2000 de mundo/a5.json): aparece en el panel
@@ -286,7 +335,26 @@
     const gasRapida = V.gasolineras.find(lejos), gasLenta = V.gasolineras.find((gs) => !lejos(gs));
     const enCabina = (gs) => ({ x: Math.floor(gs.cabina.x / T), y: Math.floor(gs.cabina.y / T) + 1 });
     const todos = V.lugares.map((l) => `poi-${l.id}`).join(',');
+    const taller = V.recintos.find((r) => r.tipo === 'taller');
     const viaje = [
+      ...(taller ? [{ id: 'taller-bill', titulo: 'Z5 · Taller de Bill el Púas: camperizar la furgo', parte: 'Recados y hartómetro',
+        partida: { mapa: 'espana', modo: 'furgo', flags: 'llaves,conducido,quiero_irme', dinero: 200, jugador: { x: 1, y: 1 },
+          furgo: { mapa: 'espana', lugar: taller.id }, reloj: hoyA(12), recados: { harto: { pedro: 100 } } },
+        comprobar: [['nave', 'En las afueras de Mérida, la nave gris con «BILL» y su grúa naranja; B naranja en el minimapa'],
+          ['puerta', 'Aparcas y entras a pie por la puerta sur'],
+          ['sin-furgo', 'Sin la furgo en la explanada, Bill no la camperiza'],
+          ['precio', 'Con menos de 120 €, no fía; con 120 € o más, pregunta (A: sí, B: no)'],
+          ['hecho', 'Fundido de 3 horas: cama, cortinas, hornillo y nevera'],
+          ['irse', 'De vuelta en el barrio, el tío Pedro te pregunta qué te pasa: si dices que sí, despedida y vives en la furgo']] }] : []),
+      { id: 'dormir', titulo: 'Z6 · Dormir en la furgo: el sueño', parte: 'Recados y hartómetro',
+        partida: { mapa: 'barrio', modo: 'pie', flags: 'llaves,conducido,camper,independiente', jugador: { x: 9, y: 8 }, reloj: hoyA(23),
+          recados: { harto: { pedro: 40, inventrolla: 80, wtf: 0 } } },
+        comprobar: [['menu', 'Menú (C) → 🛏 Dormir en la furgo (junto a ella y parada)'],
+          ['fundido', 'Fundido «Zzz…» hasta las 8 de la mañana (de día, siesta de 4 horas)'],
+          ['sueno', 'Colores que giran, setas, y un personaje del cómic que cuenta una página, con su texto tal cual y la página al final'],
+          ['otro', 'La siguiente vez que duermes, cuenta otra página (otro personaje)'],
+          ['despertar', 'Al despertar: los hartómetros bajan y la pantalla sigue psicodélica un rato'],
+          ['sin-camper', 'Sin camperizar o sin haberte ido de casa del tío, no deja dormir (lo dice un rótulo)']] },
       { id: 'carriles-autovia', titulo: 'V1 · Autovía de 3 carriles (A-5 en Madrid)', parte: 'Carriles y tráfico',
         partida: { mapa: 'espana', modo: 'furgo', flags: 'llaves,conducido', jugador: { x: 1, y: 1 }, furgo: { mapa: 'espana', lugar: 'via:A-5:3' }, reloj: hoyA(12) },
         comprobar: [

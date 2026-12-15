@@ -23,7 +23,9 @@ NIVELES = ROOT / "content" / "juego" / "niveles"
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "motor.js")
+# El cómic publicado (lo vuelca Comic Stage): de él salen los sueños de la furgo.
+COMIC = ROOT / "content" / "comic"
 
 
 def huella(texto: str) -> str:
@@ -35,6 +37,27 @@ def juego_html() -> str:
     return (f'<section class="roster-section" id="videojuego"><div class="section-heading"><h2>Videojuego</h2></div>'
             f'<a class="spotlight" href="/{RUTA}/"><div><h2>CAR(A)VAN</h2>'
             f'<p>La contraseña la tendrás si compras el cómic.</p></div><span aria-hidden="true">↗</span></a></section>')
+
+
+def suenos() -> list[dict]:
+    """Lo que te cuentan los personajes cuando duermes en la furgo (recados.js): una página del cómic publicado cada
+    vez, con su texto tal cual. La cuenta un personaje que sale en esa página (el que menos ha hablado hasta ahí)."""
+    out, usos = [], {}
+    for f in sorted(COMIC.glob("*.json")) if COMIC.is_dir() else []:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        obra, ruta = d["work"]["title"], d["work"]["canonical_path"]
+        personajes = {e["id"]: e["name"] for e in d.get("entities", []) if e.get("type") == "personajes"}
+        for pagina in d.get("pages", []):
+            lineas = [" ".join(s["text"] for s in t.get("spans", [])).strip() for t in pagina.get("text", [])]
+            lineas = [l for l in lineas if l]
+            quienes = list(dict.fromkeys(z["entity"] for z in pagina.get("zones", []) if z.get("entity") in personajes))
+            if not lineas or not quienes:
+                continue
+            quien = min(quienes, key=lambda q: (usos.get(q, 0), quienes.index(q)))
+            usos[quien] = usos.get(quien, 0) + 1
+            out.append({"personaje": personajes[quien], "id": quien, "obra": obra, "pagina": pagina["number"],
+                        "ruta": ruta, "lineas": lineas})
+    return out
 
 
 def build_juego(docs: Path, write_text) -> Path:
@@ -69,6 +92,11 @@ def build_juego(docs: Path, write_text) -> Path:
              f"window.CaravanNiveles = {json.dumps(niveles, ensure_ascii=False)};\n")
     versiones["niveles.js"] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
     write_text(dst / "niveles.js", texto)
+    # Sueños: el texto del cómic publicado, para que lo cuenten los personajes (window.CaravanSuenos).
+    texto = ("// Sueños de la furgo: páginas del cómic publicado (content/comic/). Lo genera build_site.py: no se edita a mano.\n"
+             f"window.CaravanSuenos = {json.dumps(suenos(), ensure_ascii=False)};\n")
+    versiones["suenos.js"] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
+    write_text(dst / "suenos.js", texto)
     html = (SRC / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
     html = html.replace("__MUSICA_V__", musica.hexdigest()[:10]).replace("__MUNDO_V__", mundo.hexdigest()[:10])
     html = html.replace("__COMPETENCIAS_V__", hashlib.sha256(competencias.encode("utf-8")).hexdigest()[:10])

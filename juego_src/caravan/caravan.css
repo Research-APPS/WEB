@@ -156,10 +156,11 @@ body.en-escena .rotulo { top: 6px; bottom: auto; z-index: 8; }
 .joystick.activo .joy-base { border-color: #ffd54a; }
 body.apaisado .joystick { pointer-events: auto; opacity: .85; width: 140px; height: 140px; }
 body.apaisado .joystick.activo { opacity: 1; }
-.b-radio { display: none; width: 46px !important; height: 46px !important; font-size: 18px !important; align-self: flex-end; }
-body.conduciendo .b-radio { display: block; }
-.b-palanca { display: none; width: 46px !important; height: 46px !important; font-size: 18px !important; align-self: flex-end; }
-body.conduciendo .b-palanca { display: block; }
+/* 📻 y 🔧 / «Q quitar» guardan su sitio aunque no se vean: así, al aparecer, no tapan la pantalla (ajustar() mide el hueco) */
+.b-radio { visibility: hidden; width: 46px !important; height: 46px !important; font-size: 18px !important; align-self: flex-end; }
+body.conduciendo .b-radio { visibility: visible; }
+.b-palanca { visibility: hidden; width: 46px !important; height: 46px !important; font-size: 18px !important; align-self: flex-end; }
+body.conduciendo .b-palanca { visibility: visible; }
 
 /* ?mando: panel para ver qué botones y ejes llegan */
 .prueba-mando { position: fixed; left: 6px; bottom: 6px; z-index: 30; margin: 0; padding: 6px 8px; max-width: 95vw;
@@ -336,3 +337,33 @@ body.en-pantalla .tactil, body.en-pantalla .esquina { visibility: hidden; }
   background: linear-gradient(90deg, #ffcc00, #f2ead8 50%, #4caf3a); border: 1px solid #f2ead844; }
 .obs-eje span { position: absolute; top: -3px; width: 3px; height: 14px; margin-left: -1px; background: #14121a; border: 1px solid #f2ead8; }
 .obs-nota { font-size: 11px; opacity: .75; }
+
+/* Limpiabajos: el botón «Q quitar» junto a la furgo (mantenerlo pulsado). En el móvil lo hace el botón 🔧 → «Q». */
+.quitar { position: absolute; right: 8px; bottom: 34%; z-index: 4; padding: 6px 10px; border-radius: 10px;
+  background: #ff8a3dcc; color: #14121a; border: 2px solid #14121a; font: 700 15px/1 monospace; cursor: pointer;
+  touch-action: none; user-select: none; box-shadow: 0 2px 0 #14121a; }
+.quitar small { font-size: 10px; font-weight: 400; }
+.quitar.pulsado { background: #ffd54a; transform: translateY(2px); box-shadow: none; }
+.quitar[hidden] { display: none; }
+@media (pointer: coarse) { .quitar { display: none; } }
+.b-palanca.listo { visibility: visible; background: #ff8a3d !important; color: #14121a !important; }
+.b-palanca small { display: block; font-size: 8px; line-height: 1; }
+
+/* Encargo pendiente (recados del tío Pedro, la furgo a casa…): debajo del objetivo */
+.encargo { background: #14121acc; border: 1px dashed #ff8a3d99; border-radius: 4px; padding: 2px 8px;
+  font-size: clamp(9px, 1.6vw, 12px); text-align: right; }
+.encargo[hidden] { display: none; }
+
+/* Hartómetro: en el diálogo, debajo del nombre de quien te manda cosas, y en el menú */
+.dialogo-harto { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 11px; padding: 2px; background: #6b4a24; }
+.dialogo-harto[hidden] { display: none; }
+.harto-caja { display: inline-block; width: 56px; height: 6px; background: #333; border: 1px solid #888; vertical-align: middle; }
+.harto-caja > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd54a, #ff8a3d, #e53935); }
+.dialogo-harto.lleno .harto-caja { animation: parpadeo 0.8s steps(2) infinite; }
+.menu-harto { margin: 6px 0 2px; text-align: center; font-size: 12px; }
+
+/* Sueño en la furgo: el texto del cómic, línea a línea */
+.escena-ui.sueno-ui { cursor: pointer; }
+.sueno-texto { margin: 0; padding: 6px 10px; min-height: 3.2em; background: #14121ae6; border: 2px solid #c9a6ff; border-radius: 6px;
+  font-size: clamp(11px, 1.9vw, 15px); line-height: 1.35; }
+.sueno-pie { margin: 0; text-align: right; font-size: 10px; opacity: .7; }
