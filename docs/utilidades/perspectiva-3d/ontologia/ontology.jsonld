@@ -21,7 +21,8 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "featureList": "Vista 3D en perspectiva cónica e isométrica; alzado, perfil, planta y zaga en un lateral redimensionable; caché en el navegador con vaciado.",
+      "description": "Utilidad para definir un volumen con alzado, perfil, planta y zaga, y verlo en isométrica o en perspectiva cónica. El sólido de partida es un cubo de un metro cúbico. La grilla se tiende entre sus esquinas.",
+      "featureList": "Vista 3D en perspectiva cónica e isométrica; alzado, perfil, planta y zaga en un lateral redimensionable; cubo de un metro cúbico editable por aristas; grilla entre las esquinas, que no sigue la arista de pliegue; caché en el navegador con vaciado.",
       "about": [
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
@@ -49,6 +50,24 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vertice"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista-de-pliegue"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/grilla"
         }
       ],
       "isPartOf": {
@@ -59,7 +78,7 @@
       "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema",
       "@type": "DefinedTermSet",
       "name": "Perspectiva 3D",
-      "description": "Vistas con las que se define un volumen en el modelado industrial: ortográficas y de volumen.",
+      "description": "Vistas con las que se define un volumen, y el cubo de un metro cúbico sobre el que se miden. La grilla se tiende entre las esquinas y no sigue la arista de pliegue.",
       "inLanguage": "es",
       "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/ontologia/",
       "hasDefinedTerm": [
@@ -89,6 +108,24 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vertice"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista-de-pliegue"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/grilla"
         }
       ]
     },
@@ -138,6 +175,9 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-tridimensionales"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
         }
       ]
     },
@@ -188,6 +228,9 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes"
         }
       ]
     },
@@ -203,7 +246,7 @@
         "Vista lateral",
         "Alzado lateral"
       ],
-      "description": "Vista ortográfica del costado izquierdo. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.",
+      "description": "Vista ortográfica desde la izquierda de quien mira el alzado; en el plano va a la derecha del alzado, como en el sistema diédrico europeo. En un vehículo que da el morro al alzado, es su costado derecho. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.",
       "inLanguage": "es",
       "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/perfil/",
       "inDefinedTermSet": {
@@ -228,7 +271,7 @@
         }
       ],
       "skos:definition": {
-        "@value": "Vista ortográfica del costado izquierdo. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.",
+        "@value": "Vista ortográfica desde la izquierda de quien mira el alzado; en el plano va a la derecha del alzado, como en el sistema diédrico europeo. En un vehículo que da el morro al alzado, es su costado derecho. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.",
         "@language": "es"
       },
       "skos:broader": {
@@ -243,6 +286,9 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes"
         }
       ]
     },
@@ -258,7 +304,7 @@
         "Vista superior",
         "Planta superior"
       ],
-      "description": "Vista ortográfica desde arriba. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.",
+      "description": "Vista ortográfica desde arriba. Va debajo del alzado y alineada con él: el ancho en horizontal y el lado del alzado abajo. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.",
       "inLanguage": "es",
       "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/planta/",
       "inDefinedTermSet": {
@@ -283,7 +329,7 @@
         }
       ],
       "skos:definition": {
-        "@value": "Vista ortográfica desde arriba. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.",
+        "@value": "Vista ortográfica desde arriba. Va debajo del alzado y alineada con él: el ancho en horizontal y el lado del alzado abajo. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.",
         "@language": "es"
       },
       "skos:broader": {
@@ -295,6 +341,9 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes"
         }
       ]
     },
@@ -347,6 +396,9 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes"
         }
       ]
     },
@@ -546,6 +598,316 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/zaga"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Ejes",
+      "alternateName": [
+        "Axes",
+        "Triedro",
+        "Ejes del cubo"
+      ],
+      "description": "Triedro del cubo. X es la longitud, con el morro hacia el positivo. Y es la izquierda. Z es el alto. El alzado mira Y y Z, el perfil mira X y Z, y la planta mira X e Y.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/ejes/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Ejes",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Axes",
+          "@language": "en"
+        },
+        {
+          "@value": "Triedro",
+          "@language": "es"
+        },
+        {
+          "@value": "Ejes del cubo",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Triedro del cubo. X es la longitud, con el morro hacia el positivo. Y es la izquierda. Z es el alto. El alzado mira Y y Z, el perfil mira X y Z, y la planta mira X e Y.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/alzado"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/perfil"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/planta"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/zaga"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Cubo",
+      "alternateName": [
+        "Cube",
+        "Sólido de partida",
+        "Metro cúbico"
+      ],
+      "description": "Sólido de partida de la utilidad. Mide un metro cúbico, está centrado en el origen y tiene los vértices en ±0,5: ocho esquinas, doce aristas y seis caras de cuatro esquinas. Alargar una arista mueve sus dos extremos a lo largo de esa arista y deja el punto medio quieto; los índices no cambian.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/cubo/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Cubo",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Cube",
+          "@language": "en"
+        },
+        {
+          "@value": "Sólido de partida",
+          "@language": "es"
+        },
+        {
+          "@value": "Metro cúbico",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Sólido de partida de la utilidad. Mide un metro cúbico, está centrado en el origen y tiene los vértices en ±0,5: ocho esquinas, doce aristas y seis caras de cuatro esquinas. Alargar una arista mueve sus dos extremos a lo largo de esa arista y deja el punto medio quieto; los índices no cambian.",
+        "@language": "es"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vertice",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Vértice",
+      "alternateName": [
+        "Vertex",
+        "Esquina",
+        "Punto estructural"
+      ],
+      "description": "Esquina del cubo. Hay ocho, y son los únicos puntos estructurales: cada cara usa cuatro, y la grilla se tiende entre ellos.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/vertice/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Vértice",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Vertex",
+          "@language": "en"
+        },
+        {
+          "@value": "Esquina",
+          "@language": "es"
+        },
+        {
+          "@value": "Punto estructural",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Esquina del cubo. Hay ocho, y son los únicos puntos estructurales: cada cara usa cuatro, y la grilla se tiende entre ellos.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/grilla"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Arista",
+      "alternateName": [
+        "Edge",
+        "Lado del cubo"
+      ],
+      "description": "Segmento que une dos vértices del cubo. Hay doce. Se arrastra en las vistas o se escribe su medida en metros. La medida nueva conserva la dirección y el punto medio.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/arista/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Arista",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Edge",
+          "@language": "en"
+        },
+        {
+          "@value": "Lado del cubo",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Segmento que une dos vértices del cubo. Hay doce. Se arrastra en las vistas o se escribe su medida en metros. La medida nueva conserva la dirección y el punto medio.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vertice"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista-de-pliegue",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Arista de pliegue",
+      "alternateName": [
+        "Fold edge",
+        "Diagonal de la cara",
+        "Arista inventada"
+      ],
+      "description": "Diagonal que el dibujo inventa cuando una cara deja de ser plana: va de la primera esquina de esa cara a la tercera, y parte la cara en dos triángulos para poder pintarla. La grilla no la sigue. Cruza esa diagonal y sigue uniendo las cuatro esquinas.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/arista-de-pliegue/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Arista de pliegue",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Fold edge",
+          "@language": "en"
+        },
+        {
+          "@value": "Diagonal de la cara",
+          "@language": "es"
+        },
+        {
+          "@value": "Arista inventada",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Diagonal que el dibujo inventa cuando una cara deja de ser plana: va de la primera esquina de esa cara a la tercera, y parte la cara en dos triángulos para poder pintarla. La grilla no la sigue. Cruza esa diagonal y sigue uniendo las cuatro esquinas.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/grilla"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vertice"
+        }
+      ]
+    },
+    {
+      "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/grilla",
+      "@type": [
+        "DefinedTerm",
+        "skos:Concept"
+      ],
+      "name": "Grilla",
+      "alternateName": [
+        "Grid",
+        "Retícula",
+        "Cuadrícula"
+      ],
+      "description": "Retícula tendida entre las cuatro esquinas de cada cara. El paso es fijo según la unidad: un kilómetro, un metro, diez centímetros o un milímetro. De cada par de lados opuestos manda el más largo. No recorre la arista de pliegue.",
+      "inLanguage": "es",
+      "url": "https://www.radiomicelio.es/utilidades/perspectiva-3d/grilla/",
+      "inDefinedTermSet": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema"
+      },
+      "skos:prefLabel": {
+        "@value": "Grilla",
+        "@language": "es"
+      },
+      "skos:altLabel": [
+        {
+          "@value": "Grid",
+          "@language": "en"
+        },
+        {
+          "@value": "Retícula",
+          "@language": "es"
+        },
+        {
+          "@value": "Cuadrícula",
+          "@language": "es"
+        }
+      ],
+      "skos:definition": {
+        "@value": "Retícula tendida entre las cuatro esquinas de cada cara. El paso es fijo según la unidad: un kilómetro, un metro, diez centímetros o un milímetro. De cada par de lados opuestos manda el más largo. No recorre la arista de pliegue.",
+        "@language": "es"
+      },
+      "skos:broader": {
+        "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+      },
+      "skos:related": [
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vertice"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista-de-pliegue"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista"
         }
       ]
     }

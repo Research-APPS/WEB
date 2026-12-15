@@ -1,13 +1,20 @@
 /* Perspectiva 3D.
    Volumen de ejemplo en metros: X longitud (el morro es +X), Y hacia la
    izquierda, Z alto. Cada cara es { pts, color, glow }.
-   Sin dependencias: el mismo encuadre puede dibujar otra malla más adelante. */
+   Sin dependencias: el mismo encuadre puede dibujar otra malla más adelante.
+
+   FUENTE ÚNICA. Este archivo, utilidades.css, utilidades_data.py (la ontología) y
+   content/perspectiva-3d/cubo-grilla.json son el original de la herramienta. Comic Stage
+   (rm_prod, teatro-comic/comic-stage) no tiene su propia versión: copia la página generada
+   en docs/ con `python manage.py traer_utilidades`. Cualquier mejora del navegador se
+   hace aquí, se genera con build_site.py y se lleva a rm_prod con ese comando; nunca
+   se edita la copia de rm_prod. Ver AGENTS.md. */
 (function () {
   const app = document.getElementById("p3d-app");
   if (!app) return;
 
   const KEY = "rm-util-perspectiva-3d";
-  const VIEWS = ["alzado", "perfil", "planta", "zaga"];
+  const VIEWS = ["alzado", "planta", "perfil", "zaga"];
   const stage = document.getElementById("p3d-stage");
   const side = document.getElementById("p3d-side");
   const mainCap = document.getElementById("p3d-main-cap");
@@ -195,6 +202,7 @@
   }
 
   function selectedObject() {
+    if (editable && selectedId !== "cubo" && scene.length === 1) selectedId = scene[0].id;  // con el cubo, siempre él
     for (let i = 0; i < scene.length; i++) if (scene[i].id === selectedId) return scene[i];
     return null;
   }
@@ -203,14 +211,60 @@
     verts = cubeCopy(saved);
     edges = CUBE_EDGES;
     editable = true;
-    mesh = CUBE_FACES.map((idx) => ({
+    mesh = CUBE_FACES.map((idx, i) => ({
       idx: idx,
       pts: idx.map((i) => verts[i]),
-      color: BODY,
+      color: faceColor(i),
       object: "cubo",
     }));
     scene = [{ id: "cubo", name: "Cubo", faces: mesh }];
     selectedId = "cubo";
+  }
+
+  /* Colores y marcas que puede poner otra herramienta (3D Mesh, en rm_prod, usa el cubo como habitación): seis colores,
+     uno por cara en el orden de CUBE_FACES (y de cubo-grilla.json), y puntos con nombre, en metros. Sin ellos, todo igual. */
+  function hexColor(hex) {
+    return /^#[0-9a-f]{6}$/i.test(hex || "") ? [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)) : null;
+  }
+
+  function faceColor(i) {
+    const list = state && Array.isArray(state.faceColors) ? state.faceColors : null;
+    return (list && hexColor(list[i])) || BODY;
+  }
+
+  function validFaceColors(raw) {
+    return Array.isArray(raw) && raw.length === CUBE_FACES.length && raw.every((c) => hexColor(c)) ? raw.slice() : null;
+  }
+
+  function validMarks(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.slice(0, 50).filter((m) => m && Array.isArray(m.p) && m.p.length === 3 &&
+      m.p.every((n) => Number.isFinite(+n) && Math.abs(+n) <= 40)).map((m) => ({
+      p: m.p.map(Number),
+      color: hexColor(m.color) ? m.color : "#ffffff",
+      label: String(m.label || "").slice(0, 16),
+    }));
+  }
+
+  function drawMarks(ctx, cam, w, h) {
+    for (const m of state.marks || []) {
+      const q = project(m.p, cam, w, h);
+      if (!q) continue;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = m.color;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(0,0,0,.75)";
+      ctx.stroke();
+      if (m.label) {
+        ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = m.color;
+        ctx.fillText(m.label, q.x + 7, q.y - 5);
+      }
+    }
   }
 
   function useExample() {
@@ -219,7 +273,7 @@
     editable = false;
     mesh = exampleMesh;
     scene = catalog;
-    selectedId = null;
+    selectedId = catalog.length ? catalog[0].id : null;   // las vistas empiezan con la carrocería, no vacías
   }
 
   const LIGHT = norm([0.35, 0.55, 0.8]);
@@ -236,6 +290,7 @@
     zoom: 1.12,
     fov: 0.56,
     grid: false,
+    axes: true,
     unit: "m",
   };
 
@@ -301,7 +356,10 @@
         avatar: !!raw.avatar,
         eye: loadPan(raw.eye),
         grid: !!raw.grid,
+        axes: raw.axes !== false,
         unit: UNIT[raw.unit] ? raw.unit : "m",
+        faceColors: validFaceColors(raw.faceColors),
+        marks: validMarks(raw.marks),
       };
     } catch (e) {
       return blank();
@@ -482,7 +540,9 @@
     const d = 8;
     if (kind === "alzado") return add(at, [d, 0, 0]);
     if (kind === "zaga") return add(at, [-d, 0, 0]);
-    if (kind === "perfil") return add(at, [0, d, 0]);
+    // Como en el sistema diédrico europeo: el perfil es la vista desde la izquierda de quien mira el alzado (en el
+    // plano va a la derecha del alzado). Quien mira el alzado está en +X mirando hacia −X: su izquierda es −Y.
+    if (kind === "perfil") return add(at, [0, -d, 0]);
     return add(at, [0, 0, d]);
   }
 
@@ -580,13 +640,59 @@
     return !!(list && list.indexOf(id) !== -1);
   }
 
+  // Los rótulos de una vista lateral ocupan tres esquinas: arriba a la izquierda, el nombre de la vista (en la página);
+  // arriba a la derecha, el del objeto o la medida (en el lienzo); abajo a la izquierda, los ejes. Devuelve sus cajas en
+  // px ({w, h}, 0 si no hay) para encuadrar el volumen sin que lo tapen.
+  let labelCtx = null;
+  function labelCorners(kind, w, h) {
+    const cap = side && side.querySelector('[data-view="' + kind + '"] .p3d-cap');
+    const tl = cap && cap.offsetParent
+      ? { w: cap.offsetLeft + cap.offsetWidth, h: cap.offsetTop + cap.offsetHeight }
+      : { w: 0, h: 0 };
+    let lines = [];
+    if (state.grid) lines = measureLines(kind, w, h);
+    else if (w >= 240 && h >= 120 && selectedObject()) lines = [selectedObject().name];
+    let tr = { w: 0, h: 0 };
+    if (lines.length) {
+      labelCtx = labelCtx || document.createElement("canvas").getContext("2d");
+      labelCtx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      const max = state.grid ? Math.max(48, w - 128) : w;
+      const widest = Math.max(...lines.map((line) => Math.min(max, labelCtx.measureText(line).width)));
+      tr = { w: widest + 12, h: 8 + lines.length * 15 };
+    }
+    const bl = w >= 120 && h >= 80 ? { w: 50, h: 46 } : { w: 0, h: 0 };
+    return { tl: tl, tr: tr, bl: bl };
+  }
+
+  // El hueco donde va el volumen: o se dejan libres franjas enteras (arriba, abajo) o solo las columnas de las esquinas;
+  // gana la combinación en la que el volumen sale más grande. Así los rótulos nunca tapan un vértice ni una arista.
+  function fitSide(kind, w, h, rw, rh) {
+    const m = 10, gap = 6, c = labelCorners(kind, w, h);
+    const top = Math.max(c.tl.h, c.tr.h) + gap, bottom = c.bl.h ? c.bl.h + gap : m;
+    const options = [
+      { top: top, bottom: bottom, left: m, right: m },
+      { top: top, bottom: m, left: c.bl.w ? c.bl.w + gap : m, right: m },
+      { top: m, bottom: bottom, left: Math.max(m, c.tl.w + gap), right: Math.max(m, c.tr.w + gap) },
+      { top: m, bottom: m, left: Math.max(m, c.tl.w + gap, c.bl.w + gap), right: Math.max(m, c.tr.w + gap) },
+    ];
+    let best = null;
+    options.forEach((o) => {
+      const sw = Math.max(20, w - o.left - o.right), sh = Math.max(20, h - o.top - o.bottom);
+      const scale = Math.min(Math.min(sw, sh) * 0.94 / 2.6, (sw * 0.94) / rw, (sh * 0.94) / rh);
+      if (!best || scale > best.scale + 1e-6) best = { scale: scale, area: o };
+    });
+    return best;
+  }
+
   function cameraFor(kind, w, h) {
     const persp = kind === "main" && state.mode === "conica";
     if (freeze && freeze.kind === kind) return freeze.cam;
     const picked = kind === "main" ? null : selectedObject();
     const at = picked ? centerOf(picked) : aim();
     const eye = kind === "main" ? eyeOf(6) : orthoEye(kind, at);
-    const up = kind === "planta" ? [0, -1, 0] : kind === "main" ? cameraUp() : [0, 0, 1];
+    // La planta va debajo del alzado y alineada con él: el ancho (Y) en horizontal, como en el alzado, y lo que da al
+    // alzado (+X) abajo.
+    const up = kind === "planta" ? [-1, 0, 0] : kind === "main" ? cameraUp() : [0, 0, 1];
     const cam = lookAt(eye, at, up);
     cam.persp = persp;
     if (!persp) {
@@ -597,7 +703,18 @@
         const span = frame.radius * 2;
         cam.scale = Math.min((w * 0.78) / span, (h * 0.72) / span) / state.zoom;
       } else {
-        cam.scale = Math.min(w, h) * 0.86 / 2.6;
+        // Cada vista enseña 2,6 m alrededor de su centro. Si el modelo no cabe (una habitación de varios metros), se
+        // aleja lo justo para verlo entero; si cabe, no cambia nada.
+        // Se encuadra en lo que dejan libre los rótulos (el nombre de la vista, el del objeto o la medida, los ejes):
+        // así nunca tapan un vértice ni una arista que haya que arrastrar.
+        const b = modelBounds();
+        const [ha, va] = viewAxes(kind);
+        const reach = (i) => Math.max(2 * Math.max(Math.abs(b.max[i] - at[i]), Math.abs(b.min[i] - at[i])) * 1.04, 1e-3);
+        const fit = fitSide(kind, w, h, reach(ha), reach(va)), safe = fit.area;
+        cam.scale = fit.scale;
+        // El centro de la vista pasa al centro de ese hueco (x crece a la derecha, y hacia arriba).
+        cam.midX -= (safe.left - safe.right) / 2 / cam.scale;
+        cam.midY += (safe.top - safe.bottom) / 2 / cam.scale;
       }
     } else if (state.avatar && state.eye) {
       const placed = lookAt(state.eye, add(state.eye, gazeForward()), cameraUp());
@@ -713,6 +830,7 @@
   function viewAxes(kind) {
     if (kind === "perfil") return [0, 2];
     if (kind === "alzado" || kind === "zaga") return [1, 2];
+    if (kind === "planta") return [1, 0];  // ancho en horizontal (alineada con el alzado), largo en vertical
     return [0, 1];
   }
 
@@ -1040,8 +1158,9 @@
     return text.slice(0, end) + "…";
   }
 
-  function drawMeasureLabel(ctx, w, h, kind) {
-    if (w < 240 || h < 120) return;
+  // Las líneas de la medida que se escriben arriba a la derecha de una vista (vacío si la vista es muy pequeña).
+  function measureLines(kind, w, h) {
+    if (w < 240 || h < 120) return [];
     const obj = selectedObject();
     const box = obj ? boundsOf(obj.faces) : modelBounds();
     const axes = viewAxes(kind);
@@ -1049,10 +1168,16 @@
     const dv = Math.abs(box.max[axes[1]] - box.min[axes[1]]);
     const viewName = kind === "main" || kind === "planta" ? "planta" : kind;
     const measure = viewName + " " + formatMeters(du) + " × " + formatMeters(dv);
-    let lines = obj
+    if (w < 280 || h < 190) return [measure];
+    return obj
       ? [obj.name, measure, formatMeters2(du * dv), "grilla cada " + formatGridStep()]
       : ["grilla cada " + formatGridStep()];
-    if (w < 280 || h < 190) lines = [measure];
+  }
+
+  function drawMeasureLabel(ctx, w, h, kind) {
+    const lines = measureLines(kind, w, h);
+    if (!lines.length) return;
+    const obj = selectedObject();
     ctx.save();
     ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "right";
@@ -1181,12 +1306,20 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#10141a";
     ctx.fillRect(0, 0, w, h);
-    if (kind !== "main" && !selectedObject()) return;
+    if (kind !== "main" && !selectedObject()) {
+      ctx.fillStyle = "#7d8794";
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Toca un objeto en la vista 3D para verlo aquí", w / 2, h / 2);
+      return;
+    }
     const cam = cameraFor(kind, w, h);
     const arrow = kind === "main" && hinted ? buildArrow(cam, w, h, hinted) : null;
     if (kind === "main" && !state.grid) drawGrid(ctx, cam, w, h);
     else if (kind !== "main" && !state.grid) drawGround(ctx, cam, w, h, kind);
     if (arrow) drawViewArrow(ctx, arrow, true);
+    if (kind === "main" && state.axes && !state.avatar) drawSceneAxes(ctx, cam, w, h);
 
     const drawn = [];
     for (let i = 0; i < mesh.length; i++) {
@@ -1254,8 +1387,170 @@
     if (arrow) drawViewArrow(ctx, arrow, false);
     if (editable && kind === "main" && (hot || pinned)) drawHot3d(ctx, cam, w, h);
     if (editable && kind !== "main") drawHandles(ctx, cam, w, h, kind);
+    if (state.shape === "cubo") drawMarks(ctx, cam, w, h);
     if (state.grid) drawMeasureLabel(ctx, w, h, kind);
     else if (kind !== "main" && w >= 240 && h >= 120) drawObjectName(ctx, w);
+    drawGizmo(ctx, cam, w, h, kind);
+  }
+
+  /* Ejes X, Y, Z: rojo, verde, azul (como en Blender). X es la longitud (el morro), Y la izquierda, Z el alto. */
+  const AXES = [
+    { id: "x", label: "X", dir: [1, 0, 0], color: "#ff5a6a", dim: "rgba(255,90,106,.42)" },
+    { id: "y", label: "Y", dir: [0, 1, 0], color: "#7fd36b", dim: "rgba(127,211,107,.42)" },
+    { id: "z", label: "Z", dir: [0, 0, 1], color: "#5aa6ff", dim: "rgba(90,166,255,.42)" },
+  ];
+  let gizmoHits = [];
+
+  function arrowHead(ctx, from, to, size, color) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const l = Math.hypot(dx, dy);
+    if (l < 1e-3) return;
+    const ux = dx / l;
+    const uy = dy / l;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(to.x, to.y);
+    ctx.lineTo(to.x - ux * size - uy * size * 0.5, to.y - uy * size + ux * size * 0.5);
+    ctx.lineTo(to.x - ux * size + uy * size * 0.5, to.y - uy * size - ux * size * 0.5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Flechas de los ejes desde el origen (el centro del cubo de partida): la parte positiva sólida, la negativa a trazos.
+  function drawSceneAxes(ctx, cam, w, h) {
+    if (!frame) measureFrame();
+    const L = Math.max(1.2, frame.reach * 1.8);
+    const o = project([0, 0, 0], cam, w, h);
+    if (!o) return;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.font = "700 13px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    AXES.forEach((axis) => {
+      const tip = project(mul(axis.dir, L), cam, w, h);
+      const back = project(mul(axis.dir, -L * 0.5), cam, w, h);
+      if (back) {
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = axis.dim;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y);
+        ctx.lineTo(back.x, back.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (!tip) return;
+      ctx.strokeStyle = axis.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.stroke();
+      arrowHead(ctx, o, tip, 10, axis.color);
+      const dx = tip.x - o.x;
+      const dy = tip.y - o.y;
+      const l = Math.hypot(dx, dy) || 1;
+      ctx.fillStyle = axis.color;
+      ctx.fillText(axis.label, tip.x + (dx / l) * 12, tip.y + (dy / l) * 12);
+    });
+    ctx.fillStyle = "#e7eef6";
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Gizmo de orientación: los tres ejes vistos desde la cámara. En la vista 3D, un clic en una bola mira desde ese eje.
+  function drawGizmo(ctx, cam, w, h, kind) {
+    const main = kind === "main";
+    if (!main && (w < 120 || h < 80)) return;
+    const R = main ? 40 : 15;
+    const cx = main ? w - R - 18 : R + 12;
+    const cy = h - R - (main ? 30 : 10);
+    const ends = [];
+    AXES.forEach((axis) => {
+      const sx = dot(axis.dir, cam.x);
+      const sy = dot(axis.dir, cam.y);
+      const sz = dot(axis.dir, cam.z);
+      ends.push({ axis: axis, sign: 1, x: cx + sx * R, y: cy - sy * R, depth: sz });
+      ends.push({ axis: axis, sign: -1, x: cx - sx * R, y: cy + sy * R, depth: -sz });
+    });
+    ends.sort((a, b) => a.depth - b.depth);   // lo de atrás primero
+    ctx.save();
+    if (main) {
+      ctx.fillStyle = "rgba(231,238,246,.06)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.lineCap = "round";
+    ctx.font = (main ? "700 11px " : "700 9px ") + "-apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const ball = main ? 9.5 : 5;
+    gizmoHits = main ? [] : gizmoHits;
+    ends.forEach((end) => {
+      const flat = Math.hypot(end.x - cx, end.y - cy) < 2;   // el eje mira hacia la cámara
+      if (end.sign > 0) {
+        ctx.strokeStyle = end.axis.color;
+        ctx.lineWidth = main ? 2.2 : 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+        ctx.fillStyle = end.axis.color;
+        ctx.beginPath();
+        ctx.arc(end.x, end.y, ball, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#10141a";
+        ctx.fillText(end.axis.label, end.x, end.y + 0.5);
+      } else if (main || flat) {
+        ctx.fillStyle = "rgba(16,20,26,.9)";
+        ctx.strokeStyle = end.axis.dim;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(end.x, end.y, ball - 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (main) gizmoHits.push({ x: end.x, y: end.y, r: ball + 3, axis: end.axis.id, sign: end.sign });
+    });
+    ctx.restore();
+  }
+
+  // Mirar desde un eje: +X de frente al morro, +Y desde la izquierda, +Z desde arriba. Con un giro corto.
+  let gizmoAnim = 0;
+  function lookFromAxis(axis, sign) {
+    const target = axis === "z"
+      ? { yaw: state.yaw, pitch: sign * (Math.PI / 2 - 0.001) }
+      : { yaw: axis === "x" ? (sign > 0 ? 0 : Math.PI) : sign * Math.PI / 2, pitch: 0 };
+    if (state.mode !== "conica") setMode("conica", false);
+    let dyaw = (target.yaw - state.yaw) % (Math.PI * 2);
+    if (dyaw > Math.PI) dyaw -= Math.PI * 2;
+    if (dyaw < -Math.PI) dyaw += Math.PI * 2;
+    const from = { yaw: state.yaw, pitch: state.pitch };
+    const start = performance.now();
+    cancelAnimationFrame(gizmoAnim);
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 260);
+      const e = 1 - Math.pow(1 - t, 3);
+      state.yaw = from.yaw + dyaw * e;
+      state.pitch = from.pitch + (target.pitch - from.pitch) * e;
+      renderAll();
+      if (t < 1) gizmoAnim = requestAnimationFrame(step);
+      else saveState();
+    };
+    gizmoAnim = requestAnimationFrame(step);
+  }
+
+  function gizmoAt(x, y) {
+    for (let i = gizmoHits.length - 1; i >= 0; i--) {   // lo de delante gana
+      const g = gizmoHits[i];
+      if (Math.hypot(x - g.x, y - g.y) <= g.r) return g;
+    }
+    return null;
   }
 
   function drawObjectName(ctx, w) {
@@ -1457,6 +1752,63 @@
     syncLen();
     syncLens();
     syncAvatar();
+    tellSelection();
+  }
+
+  /* Dentro de un marco (3D Mesh, en rm_prod, usa este cubo como habitación): se le cuenta a la página de fuera qué se
+     señala con el puntero (un punto, una arista o una cara) y qué está elegido, para que lo marque en su espacio; y
+     desde fuera se puede elegir (RMPerspectiva.select), como si se hubiera pinchado aquí. Sola, no cuenta nada. */
+  const framed = window.parent !== window;
+  let toldHover = "null";
+  let toldSelection = "null";
+
+  function selectionOf(sel) {
+    return sel ? { edge: !!sel.edge, indices: (sel.indices || []).slice(), edges: (sel.edges || []).slice() } : null;
+  }
+
+  function tell(type, data) {
+    try { window.parent.postMessage(Object.assign({ type: type }, data), location.origin); } catch (e) {}
+  }
+
+  function tellSelection() {
+    if (!framed) return;
+    const now = JSON.stringify(editable ? selectionOf(pinned) : null);
+    if (now === toldSelection) return;
+    toldSelection = now;
+    tell("p3d-select", { selection: JSON.parse(now) });
+  }
+
+  // Mientras se arrastra (aún sin guardar), la forma en vivo, una vez por fotograma de pantalla.
+  let vertsFrame = 0;
+  function tellVerts() {
+    if (!framed || vertsFrame) return;
+    vertsFrame = requestAnimationFrame(() => {
+      vertsFrame = 0;
+      if (editable && verts) tell("p3d-verts", { verts: verts.map((v) => v.slice()) });
+    });
+  }
+
+  function faceAt(kind, x, y) {
+    const cam = lastCams[kind];
+    if (!cam || !editable) return null;
+    let best = null;
+    for (let i = 0; i < mesh.length; i++) {
+      const pts = mesh[i].pts.map((p) => project(p, cam, cam.viewW, cam.viewH));
+      if (pts.some((p) => !p) || !inside(x, y, pts)) continue;
+      const depth = pts.reduce((sum, p) => sum + p.depth, 0) / pts.length;
+      if (!best || depth < best.depth) best = { face: i, depth: depth };
+    }
+    return best ? best.face : null;
+  }
+
+  function tellHover(kind, x, y, pick) {
+    if (!framed) return;
+    const data = pick ? { face: null, selection: selectionOf(pick) } : { face: x == null ? null : faceAt(kind, x, y), selection: null };
+    if (x != null) data.view = kind;  // desde qué vista (la página que la enmarca puede decirlo al resaltar)
+    const now = JSON.stringify(data);
+    if (now === toldHover) return;
+    toldHover = now;
+    tell("p3d-hover", data);
   }
 
   function syncCaption() {
@@ -1663,12 +2015,22 @@
       }
       return;
     }
+    const onGizmo = pointers.size === 0 ? gizmoAt(...localPoint(mainCanvas, ev)) : null;
+    if (onGizmo) {
+      lookFromAxis(onGizmo.axis, onGizmo.sign);
+      return;
+    }
     pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     orbit = { x: ev.clientX, y: ev.clientY, yaw: state.yaw, pitch: state.pitch, pinch: null };
   });
   mainCanvas.addEventListener("pointermove", (ev) => {
     const prev = pointers.get(ev.pointerId);
-    if (!prev) return;
+    if (!prev) {
+      if (!state.avatar) mainCanvas.style.cursor = gizmoAt(...localPoint(mainCanvas, ev)) ? "pointer" : "";
+      const pt = localPoint(mainCanvas, ev);
+      tellHover("main", pt[0], pt[1], null);
+      return;
+    }
     if (prev.look || state.avatar) {
       if (document.pointerLockElement === mainCanvas) return;
       state.yaw -= (ev.clientX - prev.x) * 0.008;
@@ -1707,7 +2069,8 @@
         const pickedCell = state.grid ? hitCell("main", pt[0], pt[1]) : null;
         const hit = pickObject(pt[0], pt[1]);
         cell = pickedCell;
-        selectedId = pickedCell && pickedCell.object ? pickedCell.object : (hit ? hit.id : null);
+        // El cubo es el único objeto: un clic fuera no lo quita de las vistas (si no, quedan vacías y sin pista).
+        selectedId = pickedCell && pickedCell.object ? pickedCell.object : (hit ? hit.id : (editable ? selectedId : null));
         pinned = null;
         hot = null;
         renderAll();
@@ -1777,7 +2140,7 @@
     canvas.addEventListener("pointerdown", (ev) => {
       if (ev.button !== 0) return;
       const pt = localPoint(canvas, ev);
-      const pick = editable ? hitPick(kind, pt[0], pt[1]) : null;
+      const pick = editable && selectedObject() ? hitPick(kind, pt[0], pt[1]) : null;  // nada invisible se arrastra
       if (!pick) {
         cell = state.grid ? hitCell(kind, pt[0], pt[1]) : null;
         if (pinned || hot || !cell) {
@@ -1813,12 +2176,14 @@
         });
         canvas.style.cursor = "grabbing";
         renderAll();
+        tellVerts();
         return;
       }
       const pt = localPoint(canvas, ev);
       const pick = editable && !edit ? hitPick(kind, pt[0], pt[1]) : null;
       canvas.style.cursor = pick ? "grab" : (state.grid && hitCell(kind, pt[0], pt[1]) ? "pointer" : "default");
       if (!editable || edit) return;
+      tellHover(kind, pt[0], pt[1], pick);
       if (JSON.stringify(hot) !== JSON.stringify(pick)) {
         hot = pick;
         renderCanvas(canvas, kind);
@@ -1836,6 +2201,7 @@
       renderAll();
     }
     canvas.addEventListener("pointerup", endEdit);
+    canvas.addEventListener("pointerleave", () => tellHover(kind, null, null, null));
     canvas.addEventListener("pointercancel", endEdit);
   });
 
@@ -1875,6 +2241,20 @@
       btn.setAttribute("aria-pressed", String(btn.dataset.unit === state.unit));
     });
   }
+
+  const axesBtn = document.getElementById("p3d-axes-toggle");
+  function syncAxes() {
+    if (axesBtn) axesBtn.setAttribute("aria-pressed", String(!!state.axes));
+  }
+  if (axesBtn) {
+    axesBtn.addEventListener("click", () => {
+      state.axes = !state.axes;
+      syncAxes();
+      saveState();
+      renderAll();
+    });
+  }
+  syncAxes();
 
   const gridBtn = document.getElementById("p3d-grid");
   if (gridBtn) {
@@ -2107,8 +2487,58 @@
   });
   window.addEventListener("blur", () => { held.clear(); paintKeys(); });
 
+  // Otra página ha cambiado el cubo guardado (otra pestaña con Perspectiva 3D, o 3D Mesh en rm_prod, que usa este cubo
+  // como habitación): el cubo pasa de su forma actual a la nueva en una transición corta, sin recargar la página, sin
+  // mover la cámara ni el scroll. No se vuelve a guardar (ya está guardado: lo ha escrito la otra página).
+  let morph = 0;
+  window.addEventListener("storage", (ev) => {
+    if (ev.key !== KEY || !ev.newValue) return;
+    let raw;
+    try { raw = JSON.parse(ev.newValue); } catch (e) { return; }
+    // Colores de las caras y marcas: se aplican tal cual (sin transición).
+    const colors = validFaceColors(raw.faceColors);
+    const marks = validMarks(raw.marks);
+    if (JSON.stringify(colors) !== JSON.stringify(state.faceColors || null) || JSON.stringify(marks) !== JSON.stringify(state.marks || [])) {
+      state.faceColors = colors;
+      state.marks = marks;
+      if (editable) mesh.forEach((face, i) => { face.color = faceColor(i); });
+      renderAll();
+    }
+    const next = raw && raw.shape === "cubo" ? validVerts(raw.verts) : null;
+    if (!next) return;
+    if (!editable || !verts) {  // estaba en el ejemplo: pasa al cubo nuevo
+      state.verts = next;
+      setShape("cubo", true);
+      return;
+    }
+    if (next.every((p, i) => p.every((n, k) => Math.abs(n - verts[i][k]) < 1e-6))) return;
+    const from = verts.map((v) => v.slice());
+    const start = performance.now();
+    cancelAnimationFrame(morph);
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 260);
+      const k = t * t * (3 - 2 * t);  // suave al empezar y al acabar
+      for (let i = 0; i < verts.length; i++) {
+        for (let j = 0; j < 3; j++) verts[i][j] = from[i][j] + (next[i][j] - from[i][j]) * k;
+      }
+      measureFrame();
+      renderAll();
+      if (t < 1) morph = requestAnimationFrame(step);
+      else state.verts = verts.map((v) => v.slice());
+    };
+    morph = requestAnimationFrame(step);
+  });
+
+  mainCanvas.addEventListener("pointerleave", () => tellHover("main", null, null, null));
+
   window.RMPerspectiva = {
     axes: { x: "longitud", y: "izquierda", z: "alto" },
     flush: doFlush,
+    // Elegir desde fuera: {edge: false, indices: [vértice]} o {edge: true, edges: [arista], indices: [sus dos vértices]}; null, nada.
+    select(sel) {
+      if (!editable) return;
+      pinned = sel ? { kind: "fuera", edge: !!sel.edge, edges: (sel.edges || []).slice(), indices: (sel.indices || []).slice() } : null;
+      renderAll();
+    },
   };
 })();

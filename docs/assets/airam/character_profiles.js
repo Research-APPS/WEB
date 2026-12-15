@@ -40,7 +40,7 @@
     }),
     P({
       id: "atomico",
-      label: "Atómico",
+      label: "Atómico Vaquero",
       blurb: "Evolución · brillo, intervalos abiertos, tempo vivo.",
       tonic: "G",
       mode_bias: "major",
@@ -123,10 +123,22 @@
     return BY_ID[id] || BY_ID.neutral;
   }
 
+  function register(partial) {
+    const p = global.AiramH2.createCharacterMusicProfile(partial);
+    const i = PROFILES.findIndex(function (x) {
+      return x.id === p.id;
+    });
+    if (i >= 0) PROFILES[i] = p;
+    else PROFILES.push(p);
+    BY_ID[p.id] = p;
+    return p;
+  }
+
   global.AiramH2 = global.AiramH2 || {};
   global.AiramH2.CharacterProfiles = {
     list: list,
     get: get,
+    register: register,
     PROFILES: PROFILES,
   };
 })(typeof window !== "undefined" ? window : globalThis);

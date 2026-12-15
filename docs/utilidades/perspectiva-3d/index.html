@@ -10,8 +10,20 @@
 <meta property="og:description" content="Vista 3D con alzado, perfil, planta y zaga redimensionables. El volumen de ejemplo es un coche; las vistas valen para cualquier sólido.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.radiomicelio.es/utilidades/perspectiva-3d/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Perspectiva 3D · Radio Micelio">
+<meta name="twitter:description" content="Vista 3D con alzado, perfil, planta y zaga redimensionables. El volumen de ejemplo es un coche; las vistas valen para cualquier sólido.">
+<meta property="og:site_name" content="Radio Micelio">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://www.radiomicelio.es/assets/img/og-radio-micelio.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Perspectiva 3D · Radio Micelio">
+<meta name="twitter:image" content="https://www.radiomicelio.es/assets/img/og-radio-micelio.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111014">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%8D%84%3C/text%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" title="Radio Micelio para asistentes de IA" href="/llms.txt">
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="alternate" type="application/ld+json" href="/utilidades/perspectiva-3d/ontologia/ontology.jsonld">
 <script type="application/ld+json">
@@ -36,7 +48,8 @@
         "price": "0",
         "priceCurrency": "EUR"
       },
-      "featureList": "Vista 3D en perspectiva cónica e isométrica; alzado, perfil, planta y zaga en un lateral redimensionable; caché en el navegador con vaciado.",
+      "description": "Utilidad para definir un volumen con alzado, perfil, planta y zaga, y verlo en isométrica o en perspectiva cónica. El sólido de partida es un cubo de un metro cúbico. La grilla se tiende entre sus esquinas.",
+      "featureList": "Vista 3D en perspectiva cónica e isométrica; alzado, perfil, planta y zaga en un lateral redimensionable; cubo de un metro cúbico editable por aristas; grilla entre las esquinas, que no sigue la arista de pliegue; caché en el navegador con vaciado.",
       "about": [
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vistas-ortograficas"
@@ -64,6 +77,24 @@
         },
         {
           "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/blueprint"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/ejes"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/vertice"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista-de-pliegue"
+        },
+        {
+          "@id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/grilla"
         }
       ],
       "isPartOf": {
@@ -122,7 +153,7 @@
 <div class="app-shell">
 <aside class="sidebar" id="sidebar"><div class="sidebar-inner">
       <a class="side-home" href="/">RADIO MICELIO <span>Inicio ↗</span></a>
-      <div class="side-section-label">El proyecto</div><a class="side-onto branch-nav" href="/banda/"><b>La banda</b></a><details class="side-group"><summary>Integrantes</summary><nav aria-label="Integrantes"><a class="side-person group-index" href="/banda/integrantes/">Ver todos →</a><a class="side-person" href="/personajes/sismico/">Sísmico</a><a class="side-person" href="/personajes/atomico/">Atómico Vaquero</a><a class="side-person" href="/personajes/amethystos/">Amethystos</a><a class="side-person" href="/personajes/tamen/">Tamen</a></nav></details><details class="side-group"><summary>Antiguos integrantes</summary><nav aria-label="Antiguos integrantes"><a class="side-person group-index" href="/banda/antiguos-integrantes/">Ver todos →</a><a class="side-person" href="/personajes/basscolgado/">Basscolgado</a><a class="side-person" href="/personajes/musitoxic/">Musitoxic</a><a class="side-person" href="/personajes/miguel-mafias-el-muso/">Miguel Mafias (el Muso)</a><a class="side-person" href="/personajes/will-el-puas/">Will el púas</a><a class="side-person" href="/personajes/tocarlos-el-nino-rave/">Tocarlos el niño Rave</a></nav></details><a class="side-onto branch-nav" href="/comic/"><b>Cómic</b></a><details class="side-group"><summary>Personajes</summary><nav aria-label="Personajes"><a class="side-person group-index" href="/comic/personajes/">Ver todos →</a><a class="side-person" href="/personajes/marza/">Marza</a><a class="side-person" href="/personajes/daphne-rockmore/">Daphne Rockmore</a><a class="side-person" href="/personajes/solfa/">Solfa</a><a class="side-person" href="/personajes/jhonny/">Jhonny</a><a class="side-person" href="/personajes/aro/">Aro</a><a class="side-person" href="/personajes/gab/">Gab</a><a class="side-person" href="/personajes/foca-1/">Foca 1</a><a class="side-person" href="/personajes/caballo-1/">Caballo 1</a><a class="side-person" href="/personajes/cobaya-1/">Cobaya 1</a><a class="side-person" href="/personajes/cobaya-2/">Cobaya 2</a><a class="side-person" href="/personajes/cobaya-n-1/">Cobaya n-1</a></nav></details>
+      <div class="side-section-label">El proyecto</div><a class="side-onto branch-nav" href="/banda/"><b>La banda</b></a><details class="side-group"><summary>Integrantes</summary><nav aria-label="Integrantes"><a class="side-person group-index" href="/banda/integrantes/">Ver todos →</a><a class="side-person" href="/personajes/sismico/">Sísmico</a><a class="side-person" href="/personajes/atomico/">Atómico Vaquero</a><a class="side-person" href="/personajes/amethystos/">Amethystos</a><a class="side-person" href="/personajes/tamen/">Tamen</a></nav></details><details class="side-group"><summary>Antiguos integrantes</summary><nav aria-label="Antiguos integrantes"><a class="side-person group-index" href="/banda/antiguos-integrantes/">Ver todos →</a><a class="side-person" href="/personajes/basscolgado/">Basscolgado</a><a class="side-person" href="/personajes/musitoxic/">Musitoxic</a><a class="side-person" href="/personajes/miguel-mafias-el-muso/">Miguel Mafias (el Muso)</a><a class="side-person" href="/personajes/will-el-puas/">Will el púas</a><a class="side-person" href="/personajes/tocarlos-el-nino-rave/">Tocarlos el niño Rave</a></nav></details><a class="side-person side-gigs" href="/banda/conciertos/">Conciertos</a><a class="side-onto branch-nav" href="/comic/"><b>Cómic</b></a><details class="side-group"><summary>Personajes</summary><nav aria-label="Personajes"><a class="side-person group-index" href="/comic/personajes/">Ver todos →</a><a class="side-person" href="/personajes/marza/">Marza</a><a class="side-person" href="/personajes/daphne-rockmore/">Daphne Rockmore</a><a class="side-person" href="/personajes/solfa/">Solfa</a><a class="side-person" href="/personajes/jhonny/">Jhonny</a><a class="side-person" href="/personajes/aro/">Aro</a><a class="side-person" href="/personajes/gab/">Gab</a><a class="side-person" href="/personajes/foca-1/">Foca 1</a><a class="side-person" href="/personajes/caballo-1/">Caballo 1</a><a class="side-person" href="/personajes/cobaya-1/">Cobaya 1</a><a class="side-person" href="/personajes/cobaya-2/">Cobaya 2</a><a class="side-person" href="/personajes/cobaya-n-1/">Cobaya n-1</a></nav></details>
       <details class="side-resources" open><summary>Otros espacios</summary>
         <nav aria-label="Otros espacios"><a class="side-person active-onto" href="/utilidades/">Utilidades</a><a class="side-person" href="/tecnologia/it/">Tecnología</a><a class="side-person" href="/atlas/">Wiki musical</a><a class="side-person" href="/lab/">Laboratorio</a><a class="side-person" href="/chess-lab/">Chess Lab</a><a class="side-person" href="/story-lab/">Story Lab</a><a class="side-person" href="/arcade/">Arcade</a><a class="side-person" href="/escena/">Escena</a><a class="side-person" href="/productora/">Productora</a></nav>
       </details><a class="side-ontology" href="/ontologia/">Ontología del proyecto ↗</a>
@@ -173,6 +204,7 @@
       <div class="p3d-seg" role="group" aria-label="Encuadre">
         <button type="button" id="p3d-reset"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M2.6 6V2.6H6M10 2.6h3.4V6M13.4 10v3.4H10M6 13.4H2.6V10"/></svg><span>Encuadrar</span></button>
         <button type="button" id="p3d-capture" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M1.4 8s2.3-3.4 6.6-3.4S14.6 8 14.6 8s-2.3 3.4-6.6 3.4S1.4 8 1.4 8z"/><circle cx="8" cy="8" r="1.45" fill="currentColor" stroke="none"/></svg><span>Vista limpia</span></button>
+        <button type="button" id="p3d-axes-toggle" aria-pressed="true" title="Flechas de los ejes X, Y y Z en la vista 3D"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 13V3.2M3 13h9.8M3 13l7-5.4"/><path d="M1.6 4.6 3 3l1.4 1.6M11.4 11.6 13 13l-1.6 1.4"/></svg><span>Ejes</span></button>
         <button type="button" id="p3d-avatar" aria-pressed="false" title="Andar dentro: arriba y abajo caminan, izquierda y derecha giran, ratón para mirar"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="6" cy="3.3" r="1.35"/><path d="M6 4.8v3.4M6 8.2 3.8 12.4M6 8.2l2.4 4.2M4.2 7h3.4"/><path d="M10.2 5.2 13.6 7.4 10.2 9.6"/></svg><span>Andar</span></button>
       </div>
     </div>
@@ -210,13 +242,13 @@
       <section class="p3d-view" id="alzado" data-view="alzado" aria-label="Alzado">
           <a class="p3d-cap" href="/utilidades/perspectiva-3d/alzado/">Alzado <span>ancho × alto</span></a>
           <canvas data-canvas="alzado" aria-label="Alzado del volumen de ejemplo"></canvas>
-        </section><div class="p3d-split p3d-split-row" role="separator" aria-orientation="horizontal" aria-label="Tamaño entre Alzado y Perfil" tabindex="0" data-row="0"></div><section class="p3d-view" id="perfil" data-view="perfil" aria-label="Perfil">
+        </section><div class="p3d-split p3d-split-row" role="separator" aria-orientation="horizontal" aria-label="Tamaño entre Alzado y Planta" tabindex="0" data-row="0"></div><section class="p3d-view" id="planta" data-view="planta" aria-label="Planta">
+          <a class="p3d-cap" href="/utilidades/perspectiva-3d/planta/">Planta <span>ancho × largo</span></a>
+          <canvas data-canvas="planta" aria-label="Planta del volumen de ejemplo"></canvas>
+        </section><div class="p3d-split p3d-split-row" role="separator" aria-orientation="horizontal" aria-label="Tamaño entre Planta y Perfil" tabindex="0" data-row="1"></div><section class="p3d-view" id="perfil" data-view="perfil" aria-label="Perfil">
           <a class="p3d-cap" href="/utilidades/perspectiva-3d/perfil/">Perfil <span>largo × alto</span></a>
           <canvas data-canvas="perfil" aria-label="Perfil del volumen de ejemplo"></canvas>
-        </section><div class="p3d-split p3d-split-row" role="separator" aria-orientation="horizontal" aria-label="Tamaño entre Perfil y Planta" tabindex="0" data-row="1"></div><section class="p3d-view" id="planta" data-view="planta" aria-label="Planta">
-          <a class="p3d-cap" href="/utilidades/perspectiva-3d/planta/">Planta <span>largo × ancho</span></a>
-          <canvas data-canvas="planta" aria-label="Planta del volumen de ejemplo"></canvas>
-        </section><div class="p3d-split p3d-split-row" role="separator" aria-orientation="horizontal" aria-label="Tamaño entre Planta y Zaga" tabindex="0" data-row="2"></div><section class="p3d-view" id="zaga" data-view="zaga" aria-label="Zaga">
+        </section><div class="p3d-split p3d-split-row" role="separator" aria-orientation="horizontal" aria-label="Tamaño entre Perfil y Zaga" tabindex="0" data-row="2"></div><section class="p3d-view" id="zaga" data-view="zaga" aria-label="Zaga">
           <a class="p3d-cap" href="/utilidades/perspectiva-3d/zaga/">Zaga <span>ancho × alto</span></a>
           <canvas data-canvas="zaga" aria-label="Zaga del volumen de ejemplo"></canvas>
         </section>
@@ -236,10 +268,10 @@
 <div class="p3d-copy">
 <details class="p3d-notes">
   <summary>Qué fija cada vista</summary>
-  <p>El cubo de partida es un metro cúbico: cada arista mide un metro y está centrado. En cada vista simplificada, un punto mueve ese vértice en los dos ejes que la vista muestra; una arista mueve sus dos extremos a la vez, y al elegirla se puede escribir su medida en metros. Un clic en un objeto del entorno 3D lleva las vistas a ese objeto, siempre a la misma escala; un clic fuera las deja vacías. Mayús y las flechas desplazan la vista. El zoom tiene cinco tamaños, de elefante a hormiga: Mayús y + crece hacia el elefante, Mayús y − mengua hacia la hormiga. Andar coloca la mirada dentro del objeto: arriba y abajo caminan, izquierda y derecha giran, y el ratón mira en todos los ángulos. La criatura grande ocupa más sitio: el elefante mira desde arriba, da un paso largo y ve la habitación cerca; la hormiga va a ras de suelo, avanza un paso mínimo y lo mismo se ve lejos. La grilla no cambia la medida del objeto: en metros marca cada metro, y en centímetros parte ese metro en diez. Lo que queda en la dirección de la mirada no cambia: para eso está otra vista. El ejemplo del coche se puede abrir para comparar, y no se edita. El navegador guarda el cubo y el tamaño de las vistas hasta que vacíes la caché. En un plano europeo normalizado estas vistas irían en proyección del primer diedro. Aquí están en un lateral. No es un plano de fabricación.</p>
-  <p><a href="/utilidades/perspectiva-3d/alzado/"><strong>Alzado</strong></a>. Vista ortográfica desde delante. Fija el ancho y el alto: en un vehículo, los faros, la parrilla y el parabrisas. No muestra la longitud.</p><p><a href="/utilidades/perspectiva-3d/perfil/"><strong>Perfil</strong></a>. Vista ortográfica del costado izquierdo. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.</p><p><a href="/utilidades/perspectiva-3d/planta/"><strong>Planta</strong></a>. Vista ortográfica desde arriba. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.</p><p><a href="/utilidades/perspectiva-3d/zaga/"><strong>Zaga</strong></a>. Vista ortográfica desde atrás. Repite el ancho y el alto desde el otro extremo: el cierre del volumen y, en un vehículo, el maletero, los pilotos y el difusor.</p><p><a href="/utilidades/perspectiva-3d/vista-isometrica/"><strong>Vista isométrica</strong></a>. Proyección en la que los tres ejes se ven con la misma escala. Muestra el volumen sin la deformación del punto de fuga, así que sirve para reconocer piezas y comprobar que las vistas no se contradicen.</p><p><a href="/utilidades/perspectiva-3d/perspectiva-conica/"><strong>Perspectiva cónica</strong></a>. Proyección con punto de fuga. Lo que está más lejos se ve más pequeño, como en una cámara o en el ojo. Es la vista con la que se juzgan las proporciones percibidas, no las cotas del plano.</p><p><a href="/utilidades/perspectiva-3d/blueprint/"><strong>Blueprint</strong></a>. Las vistas ortográficas colocadas como planos perpendiculares entre sí. Al ajustar el sólido en una, el cambio se lee en las demás y en la vista de volumen. Así el modelo mantiene las proporciones desde cualquier ángulo.</p>
+  <p>El cubo de partida es un metro cúbico: cada arista mide un metro y está centrado. En cada vista simplificada, un punto mueve ese vértice en los dos ejes que la vista muestra; una arista mueve sus dos extremos a la vez, y al elegirla se puede escribir su medida en metros. Un clic en un objeto del entorno 3D lleva las vistas a ese objeto, siempre a la misma escala; en el ejemplo, un clic fuera las deja vacías hasta que se toque otro objeto; el cubo no se va de ellas. Los ejes van en color, como en Blender: X rojo (la longitud), Y verde (la izquierda) y Z azul (el alto); Ejes los muestra u oculta en la escena. El gizmo de la esquina gira con la cámara, y un clic en una de sus bolas mira desde ese eje. Mayús y las flechas desplazan la vista. El zoom tiene cinco tamaños, de elefante a hormiga: Mayús y + crece hacia el elefante, Mayús y − mengua hacia la hormiga. Andar coloca la mirada dentro del objeto: arriba y abajo caminan, izquierda y derecha giran, y el ratón mira en todos los ángulos. La criatura grande ocupa más sitio: el elefante mira desde arriba, da un paso largo y ve la habitación cerca; la hormiga va a ras de suelo, avanza un paso mínimo y lo mismo se ve lejos. La grilla no cambia la medida del objeto: en metros marca cada metro, y en centímetros parte ese metro en diez. Lo que queda en la dirección de la mirada no cambia: para eso está otra vista. El ejemplo del coche se puede abrir para comparar, y no se edita. El navegador guarda el cubo y el tamaño de las vistas hasta que vacíes la caché. En un plano europeo normalizado estas vistas irían en proyección del primer diedro. Aquí siguen ese sistema: el perfil es la vista desde la izquierda de quien mira el alzado y, en cuadrícula, va a la derecha del alzado; la planta va debajo del alzado, alineada con él; la zaga, en el hueco que queda. En la columna lateral, la planta va justo debajo del alzado. No es un plano de fabricación.</p>
+  <p><a href="/utilidades/perspectiva-3d/alzado/"><strong>Alzado</strong></a>. Vista ortográfica desde delante. Fija el ancho y el alto: en un vehículo, los faros, la parrilla y el parabrisas. No muestra la longitud.</p><p><a href="/utilidades/perspectiva-3d/perfil/"><strong>Perfil</strong></a>. Vista ortográfica desde la izquierda de quien mira el alzado; en el plano va a la derecha del alzado, como en el sistema diédrico europeo. En un vehículo que da el morro al alzado, es su costado derecho. Fija la longitud y el alto: la línea de techo, la batalla y los voladizos. No muestra el ancho.</p><p><a href="/utilidades/perspectiva-3d/planta/"><strong>Planta</strong></a>. Vista ortográfica desde arriba. Va debajo del alzado y alineada con él: el ancho en horizontal y el lado del alzado abajo. Fija la longitud y el ancho: la conicidad del morro, la vía y la caída del techo. No muestra el alto.</p><p><a href="/utilidades/perspectiva-3d/zaga/"><strong>Zaga</strong></a>. Vista ortográfica desde atrás. Repite el ancho y el alto desde el otro extremo: el cierre del volumen y, en un vehículo, el maletero, los pilotos y el difusor.</p><p><a href="/utilidades/perspectiva-3d/vista-isometrica/"><strong>Vista isométrica</strong></a>. Proyección en la que los tres ejes se ven con la misma escala. Muestra el volumen sin la deformación del punto de fuga, así que sirve para reconocer piezas y comprobar que las vistas no se contradicen.</p><p><a href="/utilidades/perspectiva-3d/perspectiva-conica/"><strong>Perspectiva cónica</strong></a>. Proyección con punto de fuga. Lo que está más lejos se ve más pequeño, como en una cámara o en el ojo. Es la vista con la que se juzgan las proporciones percibidas, no las cotas del plano.</p><p><a href="/utilidades/perspectiva-3d/blueprint/"><strong>Blueprint</strong></a>. Las vistas ortográficas colocadas como planos perpendiculares entre sí. Al ajustar el sólido en una, el cambio se lee en las demás y en la vista de volumen. Así el modelo mantiene las proporciones desde cualquier ángulo.</p>
 </details>
-<p class="ontology-link"><a href="/utilidades/perspectiva-3d/ontologia/">Ontología de las vistas</a> · <a href="/utilidades/perspectiva-3d/ontologia/ontology.jsonld">JSON-LD</a></p>
+<p class="ontology-link"><a href="/utilidades/perspectiva-3d/ontologia/">Ontología</a> · <a href="/utilidades/perspectiva-3d/ontologia/ontology.jsonld">JSON-LD</a> · <a href="/utilidades/perspectiva-3d/cubo-grilla.json" download="cubo-grilla.json">Cubo y grilla · JSON</a></p>
 </div>
 <script>
 (function () {

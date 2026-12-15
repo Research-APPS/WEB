@@ -239,10 +239,69 @@
     };
   }
 
+  /**
+   * Two lines for one ply: technical (move + chord) and emotional (character).
+   * The emotional line is always Sísmico, who narrates the board.
+   */
+  function verbalizePly(ctx) {
+    const frame = ctx.frame || {};
+    const score = ctx.scoreA || (ctx.scorePair && ctx.scorePair.A);
+    const key = score && score.key ? score.key : null;
+    const rn =
+      score && score.bars && score.bars[0] && score.bars[0].harmony[0]
+        ? score.bars[0].harmony[0].rn
+        : "—";
+    const strange = !!(
+      score &&
+      score.decisions &&
+      score.decisions.some(function (d) {
+        return d.what === "color";
+      })
+    );
+    const who = frame.side_to_move === "b" ? "Blancas" : "Negras";
+    const san = frame.move_san || frame.move_uci || "—";
+    const book = frame.book ? " Línea clásica: " + frame.book + "." : " Fuera de libro.";
+    const harmony = key
+      ? " Armonía: " + key.tonic + " " + key.mode + ", grado " + rn + "."
+      : "";
+    const color = strange
+      ? " Jugada extraña: el modo se abre un momento."
+      : " El modo de casa se mantiene.";
+    const technical =
+      "Ply " + (frame.ply || 0) + ". " + who + " juega " + san + "." + book + harmony + color;
+    const sismico = commentLive({
+      profileId: "sismico",
+      frame: frame,
+      gameState: ctx.gameState,
+      world: ctx.world,
+      horizon: ctx.horizon,
+      scoreA: score,
+    });
+    const emotionalBase = (sismico.lines || [])
+      .map(function (l) {
+        return l.text;
+      })
+      .filter(Boolean)
+      .slice(0, 2)
+      .join(" ");
+    const emotional = strange
+      ? emotionalBase + " Y aquí el modo se abre: no es la sala de siempre."
+      : emotionalBase;
+    return {
+      technical: technical,
+      emotional: emotional,
+      rn: rn,
+      tonic: key ? key.tonic : "",
+      mode: key ? key.mode : "",
+      strange: strange,
+    };
+  }
+
   global.AiramH2 = global.AiramH2 || {};
   global.AiramH2.CharacterCommenter = {
     commentLive: commentLive,
     commentStudy: commentStudy,
+    verbalizePly: verbalizePly,
     buildContext: buildContext,
     gameTriggers: gameTriggers,
   };

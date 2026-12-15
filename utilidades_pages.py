@@ -65,8 +65,9 @@ def graph_nodes():
         "@type": "DefinedTermSet",
         "name": "Perspectiva 3D",
         "description": (
-            "Vistas con las que se define un volumen en el modelado industrial: "
-            "ortográficas y de volumen."
+            "Vistas con las que se define un volumen, y el cubo de un metro cúbico "
+            "sobre el que se miden. La grilla se tiende entre las esquinas y no "
+            "sigue la arista de pliegue."
         ),
         "inLanguage": "es",
         "url": abs_url(ONTOLOGY_PATH),
@@ -83,9 +84,16 @@ def graph_nodes():
         "inLanguage": "es",
         "url": abs_url(TOOL_PATH),
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+        "description": (
+            "Utilidad para definir un volumen con alzado, perfil, planta y zaga, "
+            "y verlo en isométrica o en perspectiva cónica. El sólido de partida "
+            "es un cubo de un metro cúbico. La grilla se tiende entre sus esquinas."
+        ),
         "featureList": (
             "Vista 3D en perspectiva cónica e isométrica; alzado, perfil, planta "
-            "y zaga en un lateral redimensionable; caché en el navegador con vaciado."
+            "y zaga en un lateral redimensionable; cubo de un metro cúbico editable "
+            "por aristas; grilla entre las esquinas, que no sigue la arista de "
+            "pliegue; caché en el navegador con vaciado."
         ),
         "about": [{"@id": term_id(term["id"])} for term in TERMS],
         "isPartOf": {"@id": f"{SITE_URL}/#website"},
@@ -280,6 +288,10 @@ ICON_CLEAN = _icon(
     '<circle cx="8" cy="8" r="1.45" fill="currentColor" stroke="none"/>'
 )
 ICON_FLUSH = _icon('<path d="M3.2 4.4h9.6M6.1 4.4V3h3.8v1.4M4.4 4.4l.6 8.4h6l.6-8.4"/>')
+ICON_AXES = _icon(
+    '<path d="M3 13V3.2M3 13h9.8M3 13l7-5.4"/>'
+    '<path d="M1.6 4.6 3 3l1.4 1.6M11.4 11.6 13 13l-1.6 1.4"/>'
+)
 ICON_GRID = _icon(
     '<path d="M2.2 2.2h11.6v11.6H2.2z"/>'
     '<path d="M2.2 6h11.6M2.2 10h11.6M6 2.2v11.6M10 2.2v11.6"/>'
@@ -377,6 +389,7 @@ def _tool_body(crumbs_html, crumbs):
       <div class="p3d-seg" role="group" aria-label="Encuadre">
         <button type="button" id="p3d-reset">{ICON_FRAME}<span>Encuadrar</span></button>
         <button type="button" id="p3d-capture" aria-pressed="false">{ICON_CLEAN}<span>Vista limpia</span></button>
+        <button type="button" id="p3d-axes-toggle" aria-pressed="true" title="Flechas de los ejes X, Y y Z en la vista 3D">{ICON_AXES}<span>Ejes</span></button>
         <button type="button" id="p3d-avatar" aria-pressed="false" title="Andar dentro: arriba y abajo caminan, izquierda y derecha giran, ratón para mirar">{ICON_WALK}<span>Andar</span></button>
       </div>
     </div>
@@ -428,10 +441,10 @@ def _tool_body(crumbs_html, crumbs):
 <div class="p3d-copy">
 <details class="p3d-notes">
   <summary>Qué fija cada vista</summary>
-  <p>El cubo de partida es un metro cúbico: cada arista mide un metro y está centrado. En cada vista simplificada, un punto mueve ese vértice en los dos ejes que la vista muestra; una arista mueve sus dos extremos a la vez, y al elegirla se puede escribir su medida en metros. Un clic en un objeto del entorno 3D lleva las vistas a ese objeto, siempre a la misma escala; un clic fuera las deja vacías. Mayús y las flechas desplazan la vista. El zoom tiene cinco tamaños, de elefante a hormiga: Mayús y + crece hacia el elefante, Mayús y − mengua hacia la hormiga. Andar coloca la mirada dentro del objeto: arriba y abajo caminan, izquierda y derecha giran, y el ratón mira en todos los ángulos. La criatura grande ocupa más sitio: el elefante mira desde arriba, da un paso largo y ve la habitación cerca; la hormiga va a ras de suelo, avanza un paso mínimo y lo mismo se ve lejos. La grilla no cambia la medida del objeto: en metros marca cada metro, y en centímetros parte ese metro en diez. Lo que queda en la dirección de la mirada no cambia: para eso está otra vista. El ejemplo del coche se puede abrir para comparar, y no se edita. El navegador guarda el cubo y el tamaño de las vistas hasta que vacíes la caché. En un plano europeo normalizado estas vistas irían en proyección del primer diedro. Aquí están en un lateral. No es un plano de fabricación.</p>
+  <p>El cubo de partida es un metro cúbico: cada arista mide un metro y está centrado. En cada vista simplificada, un punto mueve ese vértice en los dos ejes que la vista muestra; una arista mueve sus dos extremos a la vez, y al elegirla se puede escribir su medida en metros. Un clic en un objeto del entorno 3D lleva las vistas a ese objeto, siempre a la misma escala; en el ejemplo, un clic fuera las deja vacías hasta que se toque otro objeto; el cubo no se va de ellas. Los ejes van en color, como en Blender: X rojo (la longitud), Y verde (la izquierda) y Z azul (el alto); Ejes los muestra u oculta en la escena. El gizmo de la esquina gira con la cámara, y un clic en una de sus bolas mira desde ese eje. Mayús y las flechas desplazan la vista. El zoom tiene cinco tamaños, de elefante a hormiga: Mayús y + crece hacia el elefante, Mayús y − mengua hacia la hormiga. Andar coloca la mirada dentro del objeto: arriba y abajo caminan, izquierda y derecha giran, y el ratón mira en todos los ángulos. La criatura grande ocupa más sitio: el elefante mira desde arriba, da un paso largo y ve la habitación cerca; la hormiga va a ras de suelo, avanza un paso mínimo y lo mismo se ve lejos. La grilla no cambia la medida del objeto: en metros marca cada metro, y en centímetros parte ese metro en diez. Lo que queda en la dirección de la mirada no cambia: para eso está otra vista. El ejemplo del coche se puede abrir para comparar, y no se edita. El navegador guarda el cubo y el tamaño de las vistas hasta que vacíes la caché. En un plano europeo normalizado estas vistas irían en proyección del primer diedro. Aquí siguen ese sistema: el perfil es la vista desde la izquierda de quien mira el alzado y, en cuadrícula, va a la derecha del alzado; la planta va debajo del alzado, alineada con él; la zaga, en el hueco que queda. En la columna lateral, la planta va justo debajo del alzado. No es un plano de fabricación.</p>
   {"".join(notes)}
 </details>
-<p class="ontology-link"><a href="{ONTOLOGY_PATH}">Ontología de las vistas</a> · <a href="{ONTOLOGY_PATH}ontology.jsonld">JSON-LD</a></p>
+<p class="ontology-link"><a href="{ONTOLOGY_PATH}">Ontología</a> · <a href="{ONTOLOGY_PATH}ontology.jsonld">JSON-LD</a> · <a href="{TOOL_PATH}cubo-grilla.json" download="cubo-grilla.json">Cubo y grilla · JSON</a></p>
 </div>
 {SW_BOOT}
 <script src="/assets/perspectiva-3d.js" defer></script>
@@ -462,6 +475,11 @@ def build_utilidades(shell, write_text, write_json, docs, crumbs_html, crumbs_js
     js = js_path.read_bytes()
     (docs / "assets" / "perspectiva-3d.js").parent.mkdir(parents=True, exist_ok=True)
     (docs / "assets" / "perspectiva-3d.js").write_bytes(js)
+    study = ROOT / "content" / "perspectiva-3d" / "cubo-grilla.json"
+    write_text(
+        docs / "utilidades" / "perspectiva-3d" / "cubo-grilla.json",
+        study.read_text(encoding="utf-8"),
+    )
     style = (docs / "assets" / "style.css").read_bytes()
     digest = hashlib.sha256(js + b"\n" + css_path.read_bytes() + b"\n" + style).hexdigest()[:10]
     write_text(docs / "utilidades" / "sw.js", _sw_source(f"rm-utilidades-{digest}"))
@@ -540,7 +558,7 @@ def build_utilidades(shell, write_text, write_json, docs, crumbs_html, crumbs_js
 {_props_table(term)}
 {opener}
 {_relation_groups(term)}
-<p class="ontology-link"><a href="{TOOL_PATH}">Volver a la utilidad</a> · <a href="{ONTOLOGY_PATH}">Ontología de las vistas</a></p>
+<p class="ontology-link"><a href="{TOOL_PATH}">Volver a la utilidad</a> · <a href="{ONTOLOGY_PATH}">Ontología</a></p>
 {SW_BOOT}
 """
         write_text(docs / term_path(term["id"]).strip("/") / "index.html", shell(
@@ -560,22 +578,29 @@ def build_utilidades(shell, write_text, write_json, docs, crumbs_html, crumbs_js
         ("Perspectiva 3D", TOOL_PATH),
         ("Ontología", None),
     ]
-    listing = "\n".join(
-        f'<li><a href="{term_path(term["id"])}">{h(term["label"])}</a> — {h(term["definition"])}</li>'
-        for term in TERMS
-    )
+    vistas = [term for term in TERMS if term.get("grupo") != "solido"]
+    solido = [term for term in TERMS if term.get("grupo") == "solido"]
+
+    def listing(terms):
+        return "\n".join(
+            f'<li><a href="{term_path(term["id"])}">{h(term["label"])}</a> — {h(term["definition"])}</li>'
+            for term in terms
+        )
+
     onto_body = f"""
 {crumbs_html(onto_crumbs)}
 <p class="pill">Vocabulario</p>
 <h1>Ontología · Perspectiva 3D</h1>
-<p class="lead">Las vistas con las que se define un volumen. Sirven en automoción y en el resto de la industria: el triedro no depende del objeto.</p>
+<p class="lead">Las vistas con las que se define un volumen, y el cubo de un metro cúbico sobre el que se miden. Sirven en automoción y en el resto de la industria: el triedro no depende del objeto. La grilla se tiende entre las esquinas y no sigue la arista de pliegue.</p>
 <nav class="ontology-trail" aria-label="Jerarquía ontológica"><a href="/ontologia/">Radio Micelio</a> <span>→</span> <a href="/utilidades/">Utilidades</a> <span>→</span> <a href="{TOOL_PATH}">Perspectiva 3D</a></nav>
 <p class="entity-id">ID permanente: <code>{h(TOOL_ID)}</code></p>
 <h2>Vistas</h2>
-<ul class="p3d-term-list">{listing}</ul>
+<ul class="p3d-term-list">{listing(vistas)}</ul>
+<h2>El sólido</h2>
+<ul class="p3d-term-list">{listing(solido)}</ul>
 {_faq_html()}
 <p>En un plano europeo normalizado, alzado, perfil y planta se colocan en proyección del primer diedro. La utilidad los deja en un lateral para verlos a la vez en pantalla. No sustituye a un plano de fabricación.</p>
-<p class="ontology-link"><a href="{ONTOLOGY_PATH}ontology.jsonld">Datos enlazados · JSON-LD</a> · <a href="{TOOL_PATH}">Abrir la utilidad</a> · <a href="/ontologia/">Ontología del proyecto</a></p>
+<p class="ontology-link"><a href="{ONTOLOGY_PATH}ontology.jsonld">Datos enlazados · JSON-LD</a> · <a href="{TOOL_PATH}cubo-grilla.json" download="cubo-grilla.json">Cubo y grilla · JSON</a> · <a href="{TOOL_PATH}">Abrir la utilidad</a> · <a href="/ontologia/">Ontología del proyecto</a></p>
 {SW_BOOT}
 """
     faq_node = {
@@ -591,7 +616,7 @@ def build_utilidades(shell, write_text, write_json, docs, crumbs_html, crumbs_js
     _, scheme, _, _ = graph_nodes()
     write_text(docs / "utilidades" / "perspectiva-3d" / "ontologia" / "index.html", shell(
         title=f"Ontología · Perspectiva 3D · {SITE_NAME}",
-        description="Qué fijan el alzado, el perfil, la planta y la zaga, y en qué se distinguen la isométrica y la perspectiva cónica.",
+        description="Qué fijan el alzado, el perfil, la planta y la zaga, cómo está hecho el cubo de un metro cúbico y por qué la grilla no sigue la arista de pliegue.",
         canonical=abs_url(ONTOLOGY_PATH),
         body_html=onto_body,
         jsonld_obj=with_context([faq_node, scheme, crumbs_jsonld(onto_crumbs)]),

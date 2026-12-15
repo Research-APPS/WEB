@@ -1,0 +1,251 @@
+{
+  "id": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo-grilla",
+  "nombre": "Cubo y grilla",
+  "idioma": "es",
+  "archivo": "assets_src/perspectiva-3d.js",
+  "mismoQue": {
+    "esquema": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d#esquema",
+    "cubo": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/cubo",
+    "grilla": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/grilla",
+    "aristaDePliegue": "https://www.radiomicelio.es/id/utilidad/perspectiva-3d/arista-de-pliegue",
+    "documento": "https://www.radiomicelio.es/utilidades/perspectiva-3d/ontologia/ontology.jsonld"
+  },
+  "para": "Estudiar cómo la grilla ignora una arista y se tiende, de forma eficaz, entre los puntos estructurales. Describe el cubo tal como está escrito. No propone cambiarlo.",
+  "ejes": {
+    "X": "longitud, morro hacia +X",
+    "Y": "izquierda hacia +Y",
+    "Z": "alto hacia +Z",
+    "reposo": "cubo de 1 m³ centrado en el origen, vértices en ±0,5"
+  },
+  "cubo": {
+    "vertices": [
+      [-0.5, -0.5, -0.5],
+      [0.5, -0.5, -0.5],
+      [0.5, 0.5, -0.5],
+      [-0.5, 0.5, -0.5],
+      [-0.5, -0.5, 0.5],
+      [0.5, -0.5, 0.5],
+      [0.5, 0.5, 0.5],
+      [-0.5, 0.5, 0.5]
+    ],
+    "aristas": [
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7]
+    ],
+    "caras": [
+      {"i": 0, "nombre": "suelo", "signo": "-Z", "indices": [0, 3, 2, 1]},
+      {"i": 1, "nombre": "techo", "signo": "+Z", "indices": [4, 5, 6, 7]},
+      {"i": 2, "nombre": "derecha", "signo": "-Y", "indices": [0, 1, 5, 4]},
+      {"i": 3, "nombre": "izquierda", "signo": "+Y", "indices": [3, 7, 6, 2]},
+      {"i": 4, "nombre": "zaga", "signo": "-X", "indices": [0, 4, 7, 3]},
+      {"i": 5, "nombre": "alzado", "signo": "+X", "indices": [1, 2, 6, 5]}
+    ],
+    "anclas": {
+      "CUBE_VERTS": 136,
+      "CUBE_FACES": 144,
+      "CUBE_EDGES": 148,
+      "useCube": 202
+    },
+    "queNoCambiaAlEditar": "Los índices. Una arista más larga sigue uniendo los mismos dos vértices, y cada pared sigue siendo las mismas cuatro esquinas. Lo que cambia es la posición."
+  },
+  "alargarUnaArista": {
+    "funcion": "setEdgeLength",
+    "ancla": 1479,
+    "hace": "Conserva el punto medio y la dirección de la arista. Coloca los dos extremos a la mitad de la medida nueva, uno a cada lado. No parte la arista ni añade vértices.",
+    "consecuencia": "Las dos paredes que contienen esa arista siguen planas, porque los extremos se mueven sobre la recta que ya estaba en su plano. Las otras paredes que comparten solo un extremo se doblan: ese vértice sale del plano de las otras tres esquinas."
+  },
+  "comoSePintaLaPared": {
+    "funcion": "facePieces",
+    "ancla": 548,
+    "umbral": 0.985,
+    "predicado": "Sean a = (q1-q0) × (q2-q0) y b = (q2-q0) × (q3-q0). Si |a·b| / (|a| |b|) > 0,985 la pared se pinta como un solo cuadrilátero. Si no, se parte en abanico desde la primera esquina: triángulos q0-q1-q2 y q0-q2-q3.",
+    "pliegue": "La diagonal del pliegue es siempre q0–q2, la diagonal que sale de la primera esquina de la cara, no la diagonal más corta.",
+    "trianguloDegenerado": "Un triángulo con |a| < 1e-8 no se pinta. La grilla no usa ese criterio."
+  },
+  "comoSeHaceLaGrilla": {
+    "paso": {
+      "funcion": "gridStep",
+      "ancla": 692,
+      "metros": {"km": 1000, "m": 1, "cm": 0.1, "mm": 0.01},
+      "nota": "El paso es una regla fija. No se adapta al tamaño del cubo. Las cotas del objeto siguen en metros."
+    },
+    "cuantasLineas": {
+      "funcion": "faceGrid",
+      "ancla": 802,
+      "predicado": "along(a,b) = clamp(round(|b-a| / paso) || 1, 1, 36). nu = max(along(q0,q1), along(q3,q2)). nv = max(along(q0,q3), along(q1,q2)).",
+      "quienManda": "De cada par de lados opuestos manda el más largo. El lado corto no reduce el número de líneas: la cadencia del largo se continúa por toda la pared."
+    },
+    "dondeCaeCadaPunto": {
+      "funcion": "gridPoint",
+      "ancla": 792,
+      "formula": "p(u,v) = (1-u)(1-v) q0 + u(1-v) q1 + u v q2 + (1-u) v q3",
+      "parametros": "u va de q0 a q1. v va de q0 a q3. u y v se parten en partes iguales, nu y nv, no en metros.",
+      "queEs": "Un parche bilineal sobre las cuatro esquinas. Con v fijo y u variable, cada línea es recta en el espacio. No se apoya en la diagonal del pliegue."
+    },
+    "cuandoSeDibuja": {
+      "funcion": "drawQuadGrid",
+      "ancla": 892,
+      "llamada": 1250,
+      "condiciones": [
+        "La grilla está encendida.",
+        "La cara tiene cuatro esquinas.",
+        "De los dos triángulos de esa cara, se dibuja al pintar el más cercano a la cámara. Se dibuja una sola vez, y usa las cuatro esquinas, no solo ese triángulo.",
+        "visibleFace no la rechaza."
+      ]
+    },
+    "color": {
+      "mayor": "rgba(232, 196, 120, .95) cada round(1/paso) líneas",
+      "menor": "rgba(214, 232, 246, .8)",
+      "celdaElegida": "#ffd27a"
+    }
+  },
+  "aristaIgnorada": {
+    "captura": {
+      "marca": "el punto rojo es un vértice del cubo, un punto estructural",
+      "grilla": "10 cm",
+      "rotulo": "planta 2,95 m × 5,47 m · 13,9 m² · grilla cada 10 cm"
+    },
+    "lectura": "La grilla no camina por las aristas. De cada cara toma solo las cuatro esquinas y reparte la retícula entre ellas. Al doblarse la cara, el dibujo añade una arista diagonal para pintarla con dos triángulos. Esa arista no entra en la grilla: las líneas la cruzan y siguen de esquina a esquina. El valle de la captura es esa retícula, tendida entre los cuatro puntos. La diagonal recta, la cuerda que uniría dos esquinas opuestas, queda sin usar.",
+    "puntosEstructurales": "Los ocho vértices. En una cara, sus cuatro índices. Los puntos de la grilla salen de ellos. No se crea ningún vértice sobre la diagonal.",
+    "aristaQueNoEntra": {
+      "funcion": "facePieces",
+      "ancla": 548,
+      "cual": "q0–q2, la diagonal que sale de la primera esquina de la cara. Sirve solo para pintar. gridPoint no la recibe.",
+      "cuantoSeAparta": "En parámetros, esa diagonal sería u = v. El punto de la grilla p(t, t) se separa de la cuerda (1-t) q0 + t q2 en t(1-t)(q1 + q3 − q0 − q2). En el centro, t = 0,5, la separación es un cuarto de esa suma."
+    },
+    "eficacia": "Dos parámetros por cara, no una subdivisión por cada arista. faceGrid cuenta las divisiones una vez por par de lados opuestos, se queda con el lado largo, y las reparte a partes iguales en u y en v. Una retícula cubre las cuatro esquinas. La diagonal no añade ni una línea."
+  },
+  "elSalto": {
+    "lectura": "La grilla se tiende entre las cuatro esquinas. La arista diagonal del pliegue no la desvía. Lo que se ve en la captura es esa retícula continua, no una pared sin dibujar.",
+    "medidaDelSalto": "p(0,5, 0,5) es el centro del parche. En una pared plana cae sobre los dos triángulos, a distancia 0. En una pared doblada queda a la misma distancia de los dos planos y no pertenece a ninguno.",
+    "porQueAVeces": [
+      {
+        "nombre": "la línea no pisa la pared",
+        "cuando": "La pared ya no es plana y el paso cabe más de una vez en algún lado, así que hay líneas interiores. Con la grilla en metros, un lado de menos de 1,5 m se redondea a una sola división y solo se dibuja el borde, que sí es la arista real. Al pasar a centímetros, o al dejar un lado de 1,5 m o más, aparecen las líneas que cruzan el hueco."
+      },
+      {
+        "nombre": "manda el lado largo",
+        "cuando": "faceGrid se queda con el máximo de los lados opuestos. Una arista de 2,4 m impone 2 líneas en su pared aunque el lado de enfrente siga midiendo 1 m. La cadencia larga se continúa y la medida corta no tiene voz."
+      },
+      {
+        "nombre": "la silueta de las cuatro esquinas es demasiado pequeña",
+        "funcion": "visibleFace",
+        "ancla": 876,
+        "predicado": "Se proyectan las cuatro esquinas, no los triángulos. Si el polígono recortado tiene menos de 3 vértices, o algún punto no es finito, o el área en píxeles es menor que 12, la grilla de esa pared no se dibuja. El relleno no usa este umbral: la pared puede verse y la grilla no.",
+        "cuando": "Depende de la cámara. Una pared vista de canto cae por debajo de 12. Un cuadrilátero que se cruza en pantalla puede sumar poca área aunque cada triángulo sea grande, porque las dos alas se restan."
+      },
+      {
+        "nombre": "la línea se corta en el plano cercano",
+        "funcion": "clipGridChain",
+        "ancla": 823,
+        "predicado": "En perspectiva, un tramo con los dos extremos a profundidad menor que NEAR = 0,08 no se dibuja. Si solo uno queda detrás, la línea termina en el plano z = 0,08. El tramo siguiente empieza una cadena nueva.",
+        "cuando": "No lo provoca el cambio de medida por sí solo. Lo provoca una esquina que, ya movida, entra detrás de la cámara. La línea se interrumpe y la pared parece quedar sin retícula en ese trozo."
+      }
+    ]
+  },
+  "testigo": {
+    "queEs": "El cubo de reposo con la arista 10, vértices 2 y 6, llevada a 2,4 m. En el suelo la diagonal ignorada es 0–2. Sirve para medir, en código, cuánto se aparta la grilla de esa arista.",
+    "operacion": {
+      "arista": 10,
+      "vertices": [2, 6],
+      "dondeEsta": "la vertical de la esquina +X +Y",
+      "medidaNuevaMetros": 2.4,
+      "verticesResultantes": [
+        [-0.5, -0.5, -0.5],
+        [0.5, -0.5, -0.5],
+        [0.5, 0.5, -1.2],
+        [-0.5, 0.5, -0.5],
+        [-0.5, -0.5, 0.5],
+        [0.5, -0.5, 0.5],
+        [0.5, 0.5, 1.2],
+        [-0.5, 0.5, 0.5]
+      ]
+    },
+    "comoVerlo": "Cubo, grilla encendida. En el alzado, la arista vertical de la esquina delantera izquierda (vértices 2 y 6) a 2,4 m. Primero en metros: el suelo y el techo solo tienen borde. Luego en centímetros: su retícula cruza el hueco del pliegue.",
+    "caras": [
+      {
+        "nombre": "suelo",
+        "signo": "-Z",
+        "indices": [0, 3, 2, 1],
+        "planaridad": 0.671141,
+        "seParte": true,
+        "pliegue": [0, 2],
+        "ladosMetros": [1.0, 1.2207, 1.2207, 1.0],
+        "divisionesEnMetros": {"nu": 1, "nv": 1},
+        "divisionesEnCentimetros": {"nu": 12, "nv": 12},
+        "centroDeLaGrilla": [0.0, 0.0, -0.675],
+        "puntoMedioDeLaAristaIgnorada": [0.0, 0.0, -0.85],
+        "apartamientoDeLaAristaMetros": [0.0, 0.0, 0.175],
+        "distanciaACadaTrianguloMetros": 0.143366,
+        "lectura": "La arista ignorada es la diagonal 0–2, la cuerda recta del pliegue. Su punto medio está en z = −0,85. El centro de la grilla, media de las cuatro esquinas, está en z = −0,675: 17,5 cm fuera de esa arista. La retícula de 10 cm pasa por ahí y no dobla al cruzarla."
+      },
+      {
+        "nombre": "techo",
+        "signo": "+Z",
+        "indices": [4, 5, 6, 7],
+        "planaridad": 0.671141,
+        "seParte": true,
+        "pliegue": [4, 6],
+        "ladosMetros": [1.0, 1.2207, 1.2207, 1.0],
+        "divisionesEnMetros": {"nu": 1, "nv": 1},
+        "divisionesEnCentimetros": {"nu": 12, "nv": 12},
+        "centroDeLaGrilla": [0.0, 0.0, 0.675],
+        "distanciaACadaTrianguloMetros": 0.143366,
+        "lectura": "La diagonal ignorada es 4–6. El mismo apartamiento, hacia arriba: el vértice 6 salió a z = 1,2 y la grilla no sigue esa cuerda."
+      },
+      {
+        "nombre": "derecha",
+        "signo": "-Y",
+        "indices": [0, 1, 5, 4],
+        "planaridad": 1.0,
+        "seParte": false,
+        "ladosMetros": [1.0, 1.0, 1.0, 1.0],
+        "divisionesEnMetros": {"nu": 1, "nv": 1},
+        "centroDeLaGrilla": [0.0, -0.5, 0.0],
+        "distanciaACadaTrianguloMetros": 0.0,
+        "lectura": "No toca la arista alargada. Sigue siendo la pared de 1 m y la grilla cae encima."
+      },
+      {
+        "nombre": "izquierda",
+        "signo": "+Y",
+        "indices": [3, 7, 6, 2],
+        "planaridad": 1.0,
+        "seParte": false,
+        "ladosMetros": [1.0, 1.2207, 2.4, 1.2207],
+        "divisionesEnMetros": {"nu": 2, "nv": 1},
+        "centroDeLaGrilla": [0.0, 0.5, 0.0],
+        "distanciaACadaTrianguloMetros": 0.0,
+        "lineaInteriorEnMetros": {
+          "de": [-0.5, 0.5, 0.0],
+          "a": [0.5, 0.5, 0.0]
+        },
+        "lectura": "Sigue plana. El lado de 2,4 m gana al de 1 m y obliga a una línea interior, de [-0,5, 0,5, 0] a [0,5, 0,5, 0]. Esa línea no entra en el techo ni en el suelo."
+      },
+      {
+        "nombre": "zaga",
+        "signo": "-X",
+        "indices": [0, 4, 7, 3],
+        "planaridad": 1.0,
+        "seParte": false,
+        "ladosMetros": [1.0, 1.0, 1.0, 1.0],
+        "divisionesEnMetros": {"nu": 1, "nv": 1},
+        "centroDeLaGrilla": [-0.5, 0.0, 0.0],
+        "distanciaACadaTrianguloMetros": 0.0,
+        "lectura": "Intacta. La grilla coincide con la pared."
+      },
+      {
+        "nombre": "alzado",
+        "signo": "+X",
+        "indices": [1, 2, 6, 5],
+        "planaridad": 1.0,
+        "seParte": false,
+        "ladosMetros": [1.2207, 2.4, 1.2207, 1.0],
+        "divisionesEnMetros": {"nu": 1, "nv": 2},
+        "centroDeLaGrilla": [0.5, 0.0, 0.0],
+        "distanciaACadaTrianguloMetros": 0.0,
+        "lectura": "Plana, y también hereda dos divisiones del lado de 2,4 m. La línea de más es la cadencia del lado largo continuada sobre el lado de 1 m."
+      }
+    ]
+  }
+}

@@ -1,22 +1,16 @@
-/* AIRAM Chess Lab — modern chess.com-inspired shell */
+/* AIRAM Chess Lab — misma piel que el resto de Radio Micelio */
 .airam-lab {
-  --bg: #262421;
-  --panel: #312e2b;
-  --panel-2: #3c3935;
-  --line: #3d3a36;
-  --text: #ffffff;
-  --muted: #a7a39b;
-  --green: #81b64c;
-  --green-dim: #5d8a36;
-  --sq-light: #eeeed2;
-  --sq-dark: #769656;
-  --hl-select: rgba(255, 255, 0, 0.55);
-  --hl-last: rgba(255, 255, 0, 0.38);
-  --hl-legal: rgba(0, 0, 0, 0.16);
-  --hl-capture: rgba(0, 0, 0, 0.14);
-  --board-frame: #312e2b;
-  --radius: 8px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --green: var(--accent);
+  --green-dim: #9a1c1c;
+  --sq-light: #efeae3;
+  --sq-dark: #4a3032;
+  --hl-select: rgba(239, 43, 43, 0.45);
+  --hl-last: rgba(255, 92, 92, 0.32);
+  --hl-legal: rgba(0, 0, 0, 0.18);
+  --hl-capture: rgba(239, 43, 43, 0.28);
+  --board-frame: var(--panel);
+  --radius: 4px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--text);
 }
 
@@ -34,8 +28,9 @@
   gap: 2px;
 }
 .airam-lab .lab-brand strong {
-  font-size: 18px;
-  font-weight: 800;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .airam-lab .lab-brand span {
@@ -43,11 +38,33 @@
   color: var(--muted);
 }
 
+.airam-lab .section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.airam-lab .section-bar button {
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 6px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.airam-lab .section-bar button.active {
+  color: var(--text);
+  border-color: rgba(239, 43, 43, 0.55);
+  background: rgba(239, 43, 43, 0.12);
+}
+.airam-lab .lab-section[hidden] { display: none !important; }
+
 .airam-lab .mode-switch {
   display: inline-flex;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 3px;
   gap: 2px;
   flex-wrap: wrap;
@@ -62,7 +79,7 @@
   font-size: 12.5px;
   font-weight: 700;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 2px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -75,10 +92,11 @@
 
 .airam-lab .mode-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  background: linear-gradient(90deg, rgba(129,182,76,.18), transparent 70%);
-  border: 1px solid rgba(129,182,76,.35);
+  background: linear-gradient(90deg, rgba(239,43,43,.16), transparent 70%);
+  border: 1px solid rgba(239,43,43,.35);
   border-radius: var(--radius);
   padding: 10px 14px;
   margin-bottom: 14px;
@@ -94,19 +112,20 @@
   padding: 4px 8px;
   border-radius: 4px;
 }
-.airam-lab .mode-banner .desc { color: #d6d3cd; }
+.airam-lab .mode-banner .desc { color: var(--text-2); }
 
 .airam-lab .lab-grid {
   display: grid;
   gap: 16px;
 }
-@media (min-width: 1100px) {
+@media (min-width: 960px) {
   .airam-lab .lab-grid {
-    grid-template-columns: minmax(360px, 460px) 1fr minmax(280px, 340px);
+    grid-template-columns: minmax(340px, 480px) minmax(0, 1fr);
     align-items: start;
   }
-  .airam-lab .panel-h1,
-  .airam-lab .panel-story {
+  .airam-lab .lab-section[data-section="board"] { grid-column: 1; grid-row: 1; }
+  .airam-lab .lab-section[data-section="dialogues"] { grid-column: 2; grid-row: 1; }
+  .airam-lab .lab-section:not([data-section="board"]):not([data-section="dialogues"]) {
     grid-column: 1 / -1;
   }
 }
@@ -122,8 +141,8 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--muted);
-  font-weight: 800;
+  color: var(--accent-2);
+  font-weight: 700;
 }
 
 .airam-lab .board-shell {
@@ -133,7 +152,7 @@
   background: var(--board-frame);
   border-radius: 10px;
   padding: 8px 8px 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--line);
 }
 
 .airam-lab .player-row {
@@ -191,7 +210,7 @@
   background: var(--green);
   color: #fff;
 }
-.airam-lab .player-row.active .name { color: #c8f0a0; }
+.airam-lab .player-row.active .name { color: var(--accent-2); }
 
 .airam-lab .board-wrap {
   position: relative;
@@ -225,6 +244,8 @@
   transition: transform 0.08s ease;
 }
 .airam-lab .sq:hover .piece-svg { transform: scale(1.03); }
+.airam-lab.is-facing .piece-svg.faces-far { transform: rotate(180deg); }
+.airam-lab.is-facing .sq:hover .piece-svg.faces-far { transform: rotate(180deg) scale(1.03); }
 .airam-lab .sq.legal::after {
   content: "";
   position: absolute;
@@ -254,7 +275,7 @@
 }
 .airam-lab .coord.file { right: 3px; bottom: 2px; }
 .airam-lab .coord.rank { left: 3px; top: 2px; }
-.airam-lab .sq.light .coord { color: #769656; }
+.airam-lab .sq.light .coord { color: #8a4a4e; }
 .airam-lab .sq.dark .coord { color: #eeeed2; }
 
 .airam-lab .board-locked .sq { cursor: default; }
@@ -274,7 +295,7 @@
   font: inherit;
   font-size: 12.5px;
   padding: 9px 12px;
-  border-radius: 6px;
+  border-radius: 2px;
   border: 1px solid var(--line);
   background: var(--panel-2);
   color: var(--text);
@@ -295,26 +316,42 @@
   background: #5a3030;
   border-color: #7a4040;
 }
-.airam-lab .audio-bar {
-  display: inline-flex;
+.airam-lab .audio-dock {
+  display: grid;
+  grid-template-columns: 7.6em 148px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 44px;
+  position: relative;
+  z-index: 2;
 }
-.airam-lab .audio-bar #btn-audio.active {
-  border-color: var(--green, #81b64c);
-  color: #c8f0a0;
+.airam-lab .audio-dock #btn-audio {
+  width: 7.6em;
+  text-align: center;
 }
-.airam-lab .audio-bar input[type="range"] {
-  width: 72px;
+.airam-lab .audio-dock #btn-audio.active {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+.airam-lab .audio-dock input[type="range"] {
+  width: 148px;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--accent);
+  touch-action: none;
 }
 .airam-lab .chord-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 700;
-  color: #c8f0a0;
+  color: var(--accent-2);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  min-width: 7ch;
+  line-height: 1.2;
 }
 
 .airam-lab .status {
@@ -376,7 +413,7 @@
 }
 .airam-lab .legend-item:hover { border-color: #4a4a50; }
 .airam-lab .legend-item.selected {
-  border-color: var(--green, #81b64c);
+  border-color: var(--green, var(--accent));
   background: rgba(129,182,76,.08);
 }
 .airam-lab .legend-item.off { opacity: .4; }
@@ -449,7 +486,7 @@
   color: var(--muted);
 }
 .airam-lab .dim-block .comps li { margin: 2px 0; }
-.airam-lab .up { color: #81b64c; }
+.airam-lab .up { color: var(--accent); }
 .airam-lab .down { color: #e36c6c; }
 .airam-lab .review-bar {
   display: flex;
@@ -514,7 +551,7 @@
 .airam-lab .meter-list .meter i {
   display: block;
   height: 100%;
-  background: var(--green, #81b64c);
+  background: var(--green, var(--accent));
 }
 
 .airam-lab .health-bar {
@@ -542,7 +579,7 @@
   display: block;
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #81b64c, #c8f0a0);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
   border-radius: 999px;
   transition: width .25s ease;
 }
@@ -576,7 +613,7 @@
 }
 .airam-lab .story-replay-status {
   font-size: 12px;
-  color: #c8f0a0;
+  color: var(--accent-2);
   font-weight: 650;
 }
 .airam-lab .passage-list {
@@ -620,7 +657,7 @@
   color: var(--text);
   cursor: pointer;
 }
-.airam-lab .passage-card button:hover { border-color: var(--green, #81b64c); }
+.airam-lab .passage-card button:hover { border-color: var(--green, var(--accent)); }
 .airam-lab .passage-card {
   cursor: pointer;
   transition: border-color .15s ease, background .15s ease;
@@ -631,7 +668,7 @@
   outline: none;
 }
 .airam-lab .passage-card.is-active {
-  border-color: var(--green, #81b64c);
+  border-color: var(--green, var(--accent));
   background: rgba(129, 182, 76, 0.08);
 }
 .airam-lab .passage-actions {
@@ -728,7 +765,7 @@
 .airam-lab .replay-lab-status {
   font-size: 12px;
   font-weight: 650;
-  color: #c8f0a0;
+  color: var(--accent-2);
   margin-bottom: 10px;
   word-break: break-word;
 }
@@ -746,7 +783,7 @@
   background: rgba(0,0,0,.22);
 }
 .airam-lab .session-card.is-current {
-  border-color: var(--green, #81b64c);
+  border-color: var(--green, var(--accent));
 }
 .airam-lab .session-card header {
   display: flex;
@@ -774,7 +811,7 @@
   cursor: pointer;
 }
 .airam-lab .session-card button:hover {
-  border-color: var(--green, #81b64c);
+  border-color: var(--green, var(--accent));
 }
 .airam-lab .panel-score .score-controls {
   display: flex;
@@ -812,7 +849,7 @@
 }
 .airam-lab .panel-score .score-controls button:hover,
 .airam-lab .ab-bar button:hover {
-  border-color: var(--green, #81b64c);
+  border-color: var(--green, var(--accent));
 }
 .airam-lab .ab-bar {
   display: flex;
@@ -824,7 +861,7 @@
   color: var(--text-2);
 }
 .airam-lab .ab-status {
-  color: #c8f0a0;
+  color: var(--accent-2);
   font-weight: 650;
 }
 .airam-lab .score-label {
@@ -832,7 +869,7 @@
   font-weight: 750;
   margin-bottom: 10px;
   padding-left: 8px;
-  border-left: 3px solid var(--green, #81b64c);
+  border-left: 3px solid var(--green, var(--accent));
 }
 .airam-lab .score-split {
   display: grid;
@@ -885,7 +922,7 @@
 .airam-lab .horizon-card code {
   display: block;
   font-size: 11px;
-  color: #c8f0a0;
+  color: var(--accent-2);
   margin-bottom: 8px;
 }
 .airam-lab .horizon-card button {
@@ -900,10 +937,93 @@
   cursor: pointer;
 }
 .airam-lab .horizon-card button:hover {
-  border-color: var(--green, #81b64c);
+  border-color: var(--green, var(--accent));
 }
 
-.airam-lab .panel-character .char-head {
+.airam-lab .pace {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.airam-lab .pace[hidden] { display: none !important; }
+.airam-lab .pace button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.airam-lab .pace button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.airam-lab .sismico-face {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+.airam-lab .sismico-face img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+.airam-lab .sismico-mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  width: 16%;
+  height: 4%;
+  margin-left: -8%;
+  background: #1a1210;
+  border-radius: 40%;
+  opacity: 0;
+}
+.airam-lab .sismico-face.is-talking .sismico-mouth { opacity: 1; }
+.airam-lab .sismico-mouth[data-shape="a"] { height: 22%; width: 20%; margin-left: -10%; border-radius: 50%; }
+.airam-lab .sismico-mouth[data-shape="e"] { height: 12%; width: 24%; margin-left: -12%; }
+.airam-lab .sismico-mouth[data-shape="i"] { height: 6%; width: 10%; margin-left: -5%; }
+.airam-lab .sismico-mouth[data-shape="o"] { height: 16%; width: 16%; margin-left: -8%; border-radius: 50%; }
+.airam-lab .sismico-mouth[data-shape="u"] { height: 14%; width: 12%; margin-left: -6%; border-radius: 50%; }
+.airam-lab .sismico-mouth[data-shape="m"] { height: 4%; width: 18%; margin-left: -9%; }
+.airam-lab .say-tech,
+.airam-lab .say-emo {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.airam-lab .say-emo { color: var(--text-2); }
+.airam-lab .prog-box {
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.airam-lab .prog-box h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.airam-lab .prog-line {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.airam-lab .prog-read {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.airam-lab .char-head {
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -913,7 +1033,7 @@
   width: 48px;
   height: 48px;
   border-radius: 10px;
-  border: 2px solid var(--green, #81b64c);
+  border: 2px solid var(--green, var(--accent));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -954,7 +1074,7 @@
   cursor: pointer;
 }
 .airam-lab .char-actions button:hover {
-  border-color: var(--green, #81b64c);
+  border-color: var(--green, var(--accent));
 }
 .airam-lab .char-study {
   border: 1px solid var(--line);
@@ -974,7 +1094,7 @@
   line-height: 1.45;
   color: var(--text-2);
 }
-.airam-lab .line-music { color: #c8f0a0; }
+.airam-lab .line-music { color: var(--accent-2); }
 .airam-lab .line-affect { color: #e8c9a4; }
 .airam-lab .line-study { color: var(--text-2); }
 .airam-lab .char-feed {
@@ -1020,7 +1140,7 @@
 }
 .airam-lab .h6-auto {
   font-size: 12px;
-  color: #c8f0a0;
+  color: var(--accent-2);
   margin: 0 0 10px;
 }
 .airam-lab .h6-kind {
@@ -1048,3 +1168,137 @@
 }
 
 #airam-chess-lab { margin-top: 0; }
+
+.airam-lab .cast-bar,
+.airam-lab .cast-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: end;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.airam-lab .cast-bar label,
+.airam-lab .cast-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.airam-lab .cast-bar select,
+.airam-lab .cast-form input,
+.airam-lab .cast-form select {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 6px 8px;
+  min-width: 9em;
+}
+.airam-lab .cast-form input[type="range"] { min-width: 120px; accent-color: var(--accent); }
+.airam-lab .cast-form input[type="color"] { min-width: 44px; padding: 2px; height: 32px; }
+.airam-lab .cast-form[hidden] { display: none !important; }
+.airam-lab .cast-form button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.airam-lab .cast-form button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.airam-lab .cast-note {
+  margin: -4px 0 12px;
+  color: var(--text);
+  font-size: 15px;
+}
+.airam-lab .cast-note[hidden] { display: none !important; }
+.airam-lab .player-row.is-proposed {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.airam-lab .shell-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.airam-lab .shell-tools button {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.airam-lab .shell-tools button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+body.is-board-only { overflow: hidden; }
+body.is-board-only .sidebar,
+body.is-board-only header.site,
+body.is-board-only footer.site,
+body.is-board-only .lab-crumbs,
+body.is-board-only .section-bar,
+body.is-board-only .lab-top,
+body.is-board-only .mode-banner,
+body.is-board-only .cast-bar,
+body.is-board-only .cast-form,
+body.is-board-only .cast-note,
+body.is-board-only .toolbar,
+body.is-board-only .audio-dock,
+body.is-board-only .status,
+body.is-board-only .health-bar,
+body.is-board-only .lab-section:not([data-section="board"]) {
+  display: none !important;
+}
+body.is-board-only .airam-lab .panel {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+body.is-board-only .airam-lab .board-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  max-width: none;
+  width: 100vw;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--bg);
+  padding: 12px;
+}
+body.is-board-only .airam-lab .board-wrap {
+  width: min(100%, calc(100dvh - 148px));
+  margin-inline: auto;
+}
+body.is-board-only .airam-lab .shell-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  margin: 0;
+}
+body.is-board-only .airam-lab .clock-ish { display: none; }
+body.is-board-only .airam-lab #row-b { padding-right: 112px; }
+body.is-board-only .airam-lab .lab-section:not([data-section="board"]) {
+  display: none !important;
+}

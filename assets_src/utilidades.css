@@ -121,6 +121,13 @@ body.page-util-tool .lead { margin-bottom: 12px; }
   touch-action: none;
 }
 .p3d-view.is-linked { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+/* Las vistas como en el sistema diédrico europeo: el alzado; a su derecha, el perfil (visto desde la izquierda de
+   quien mira el alzado; los dos con el alto Z en vertical); debajo del alzado, la planta (los dos con el ancho Y en
+   horizontal). La zaga, en el hueco que queda. En la columna lateral, la planta va justo debajo del alzado. */
+.p3d-side [data-view="alzado"] { grid-area: alzado; }
+.p3d-side [data-view="planta"] { grid-area: planta; }
+.p3d-side [data-view="perfil"] { grid-area: perfil; }
+.p3d-side [data-view="zaga"] { grid-area: zaga; }
 .p3d-cap {
   position: absolute;
   z-index: 1;
@@ -283,6 +290,7 @@ body.util-capture .p3d-bar { padding: 8px 8px 0; }
   .p3d-stage .p3d-side {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    grid-template-areas: "alzado perfil" "planta zaga";
     grid-auto-rows: minmax(148px, 34vw);
     gap: 8px;
     width: 100%;
@@ -341,6 +349,7 @@ body.util-capture .p3d-bar { padding: 8px 8px 0; }
 .p3d-stage.is-stack .p3d-side {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-areas: "alzado perfil" "planta zaga";
   grid-auto-rows: minmax(148px, 34vw);
   gap: 8px;
   width: 100%;

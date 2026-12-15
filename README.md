@@ -191,6 +191,13 @@ Archivos de implementación: `project_data.py` valida los datos;
 `project_pages.py` genera fichas y ontologías; `assets_src/project.css` define su
 presentación; `build_site.py` construye el conjunto del sitio.
 
+## Utilidades: Perspectiva 3D (fuente única de rm_web y rm_prod)
+
+`assets_src/perspectiva-3d.js`, `assets_src/utilidades.css`, `utilidades_data.py` (la ontología) y
+`content/perspectiva-3d/cubo-grilla.json` son el original de la herramienta. Comic Stage (rm_prod) la usa copiando la
+página generada en `docs/` con `python manage.py traer_utilidades`, y su `manage.py check` avisa si la copia se ha
+quedado atrás. Las mejoras se hacen siempre aquí. Detalle para quien programe (personas o IA): [AGENTS.md](AGENTS.md).
+
 ## Cómics por capas (desde Comic Stage)
 
 Comic Stage (rm_prod, la fuente de verdad) exporta cada cómic aquí: `content/comic/<slug>.json`, un contrato versionado

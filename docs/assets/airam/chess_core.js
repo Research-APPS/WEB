@@ -390,6 +390,36 @@
     return fenFromBoard(b, turn, rights || defaultCastling());
   }
 
+  const CLASSIC_LINES = [
+    { name: "Italiana", uci: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6", "d2d3"] },
+    { name: "Española", uci: ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6", "b5a4", "g8f6", "e1g1"] },
+    { name: "Cuatro caballos", uci: ["e2e4", "e7e5", "g1f3", "b8c6", "b1c3", "g8f6", "f1b5"] },
+    { name: "Gambito de dama", uci: ["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6", "c1g5"] },
+    { name: "Francesa", uci: ["e2e4", "e7e6", "d2d4", "d7d5", "b1c3", "g8f6"] },
+    { name: "Caro-Kann", uci: ["e2e4", "c7c6", "d2d4", "d7d5", "b1c3", "d5e4"] },
+    { name: "India de rey", uci: ["d2d4", "g8f6", "c2c4", "g7g6", "b1c3", "f8g7", "e2e4", "d7d6"] },
+    { name: "Siciliana", uci: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3"] },
+  ];
+
+  function parseUci(uci) {
+    if (!uci || uci.length < 4) return null;
+    const fromC = uci.charCodeAt(0) - 97;
+    const fromR = 8 - parseInt(uci[1], 10);
+    const toC = uci.charCodeAt(2) - 97;
+    const toR = 8 - parseInt(uci[3], 10);
+    if (![fromC, fromR, toC, toR].every((n) => n >= 0 && n < 8)) return null;
+    return { from: [fromR, fromC], to: [toR, toC] };
+  }
+
+  function bookMove(history, line) {
+    if (!line || !line.uci) return null;
+    for (let i = 0; i < history.length; i++) {
+      if (line.uci[i] !== history[i]) return null;
+    }
+    if (history.length >= line.uci.length) return null;
+    return parseUci(line.uci[history.length]);
+  }
+
   function chooseBotMove(b, color, depth, rights, opts) {
     const rightsSafe = rights || defaultCastling();
     opts = opts || {};
@@ -397,6 +427,21 @@
     const preferDiverse = opts.preferDiverse !== false;
     let moves = allLegalMoves(b, color, rightsSafe);
     if (!moves.length) return null;
+    if (opts.bookUci) {
+      const booked = parseUci(opts.bookUci);
+      if (
+        booked &&
+        moves.some(
+          (m) =>
+            m.from[0] === booked.from[0] &&
+            m.from[1] === booked.from[1] &&
+            m.to[0] === booked.to[0] &&
+            m.to[1] === booked.to[1]
+        )
+      ) {
+        return booked;
+      }
+    }
 
     // Soft filter: drop moves that reverse the last opponent reply loop
     // or recreate a recently seen position (when alternatives exist).
@@ -509,6 +554,9 @@
     minimax,
     positionKey,
     chooseBotMove,
+    CLASSIC_LINES,
+    parseUci,
+    bookMove,
     hangingCount,
     kingOpenness,
     moveUci,

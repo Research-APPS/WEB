@@ -1,0 +1,6 @@
+# MIDI WEB editor local — solo stdlib de Python 3.
+# No hace falta pip install para `python3 -B serve_local.py`.
+# Este archivo existe para el launcher AIRAM / venv documentado.
+#
+# Opcional (tests):
+# pytest>=7.0

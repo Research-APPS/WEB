@@ -67,6 +67,20 @@
     return Math.max(lo, Math.min(hi, x));
   }
 
+  function isStrange(gs, frame) {
+    if (!frame || frame.book) return false;
+    if (Math.abs(frame.eval_delta_cp || 0) >= 140) return true;
+    if (frame.horizon && frame.horizon.played_rank >= 3) return true;
+    if (v(gs, "surprise") >= 0.55) return true;
+    return false;
+  }
+
+  function colorMode(home) {
+    if (home === "minor") return "modal";
+    if (home === "major") return "minor";
+    return "major";
+  }
+
   function pickMode(gs, ms, profile) {
     if (profile.mode_bias === "major") return "major";
     if (profile.mode_bias === "minor") return "minor";
@@ -236,6 +250,11 @@
       tonic = world.tonic;
       mode = world.mode;
     }
+    let colored = false;
+    if (isStrange(gameState, frame)) {
+      mode = colorMode(mode);
+      colored = true;
+    }
 
     let deg = degreeFromState(gameState, musicalState, variant);
     // Prefer resolving open debts (V→I, etc.) when world has them
@@ -272,13 +291,22 @@
     decisions.push({
       what: "key",
       choice: tonic + " " + mode,
-      reason: world
-        ? "H4 mundo compartido · " + world.id
-        : "perfil " +
-          profile.id +
-          " · mode_brightness " +
-          p(musicalState, "mode_brightness").toFixed(2),
+      reason: colored
+        ? "Jugada extraña: un momento de color fuera del modo de casa"
+        : world
+          ? "H4 mundo compartido · " + world.id
+          : "perfil " +
+            profile.id +
+            " · mode_brightness " +
+            p(musicalState, "mode_brightness").toFixed(2),
     });
+    if (colored) {
+      decisions.push({
+        what: "color",
+        choice: mode,
+        reason: "La jugada sale de la línea o del equilibrio, y el modo se abre.",
+      });
+    }
     if (world) {
       decisions.push({
         what: "agent",

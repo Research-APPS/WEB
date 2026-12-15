@@ -19,7 +19,7 @@ ONTOLOGY_PATH = "/utilidades/perspectiva-3d/ontologia/"
 
 # Vistas del lateral, en el orden en que se apilan. El ancla es el id del
 # recuadro en la utilidad.
-SIDE_VIEWS = ("alzado", "perfil", "planta", "zaga")
+SIDE_VIEWS = ("alzado", "planta", "perfil", "zaga")  # en la columna, la planta justo debajo del alzado (diédrico europeo)
 
 
 def term_id(slug):
@@ -47,7 +47,7 @@ TERMS = [
             ("Planos", "Frontal, de perfil y horizontal"),
             ("Para qué sirve", "Medir y construir el sólido"),
         ),
-        "related": ["blueprint", "vistas-tridimensionales"],
+        "related": ["blueprint", "vistas-tridimensionales", "cubo"],
     },
     {
         "id": "alzado",
@@ -65,7 +65,7 @@ TERMS = [
             ("Desde", "Delante del volumen, mirando hacia atrás"),
         ),
         "broader": "vistas-ortograficas",
-        "related": ["zaga", "perfil", "blueprint"],
+        "related": ["zaga", "perfil", "blueprint", "ejes"],
         "anchor": "alzado",
         "caption": "ancho × alto",
     },
@@ -75,17 +75,19 @@ TERMS = [
         "en": "Side view",
         "also": ["Vista lateral", "Alzado lateral"],
         "definition": (
-            "Vista ortográfica del costado izquierdo. Fija la longitud y el alto: "
-            "la línea de techo, la batalla y los voladizos. No muestra el ancho."
+            "Vista ortográfica desde la izquierda de quien mira el alzado; en el plano va a "
+            "la derecha del alzado, como en el sistema diédrico europeo. En un vehículo que da "
+            "el morro al alzado, es su costado derecho. Fija la longitud y el alto: la línea de "
+            "techo, la batalla y los voladizos. No muestra el ancho."
         ),
         "props": (
             ("Proyección", "Ortográfica"),
             ("Qué fija", "Longitud y alto"),
             ("Qué no muestra", "El ancho"),
-            ("Desde", "El lado izquierdo del volumen"),
+            ("Desde", "La izquierda de quien mira el alzado"),
         ),
         "broader": "vistas-ortograficas",
-        "related": ["planta", "alzado", "blueprint"],
+        "related": ["planta", "alzado", "blueprint", "ejes"],
         "anchor": "perfil",
         "caption": "largo × alto",
     },
@@ -95,7 +97,8 @@ TERMS = [
         "en": "Top view",
         "also": ["Vista superior", "Planta superior"],
         "definition": (
-            "Vista ortográfica desde arriba. Fija la longitud y el ancho: la "
+            "Vista ortográfica desde arriba. Va debajo del alzado y alineada con él: el "
+            "ancho en horizontal y el lado del alzado abajo. Fija la longitud y el ancho: la "
             "conicidad del morro, la vía y la caída del techo. No muestra el alto."
         ),
         "props": (
@@ -105,9 +108,9 @@ TERMS = [
             ("Desde", "Encima del volumen"),
         ),
         "broader": "vistas-ortograficas",
-        "related": ["perfil", "blueprint"],
+        "related": ["perfil", "blueprint", "ejes"],
         "anchor": "planta",
-        "caption": "largo × ancho",
+        "caption": "ancho × largo",
     },
     {
         "id": "zaga",
@@ -126,7 +129,7 @@ TERMS = [
             ("Desde", "Detrás del volumen, mirando hacia delante"),
         ),
         "broader": "vistas-ortograficas",
-        "related": ["alzado", "blueprint"],
+        "related": ["alzado", "blueprint", "ejes"],
         "anchor": "zaga",
         "caption": "ancho × alto",
     },
@@ -200,7 +203,124 @@ TERMS = [
             ("Se comprueba en", "La isométrica y la perspectiva cónica"),
             ("No es", "Un plano de taller homologado para fabricar"),
         ),
-        "related": ["vistas-ortograficas", "vistas-tridimensionales", "alzado", "perfil", "planta", "zaga"],
+        "related": ["vistas-ortograficas", "vistas-tridimensionales", "alzado", "perfil", "planta", "zaga", "cubo"],
+    },
+    {
+        "id": "ejes",
+        "grupo": "solido",
+        "label": "Ejes",
+        "en": "Axes",
+        "also": ["Triedro", "Ejes del cubo"],
+        "definition": (
+            "Triedro del cubo. X es la longitud, con el morro hacia el positivo. "
+            "Y es la izquierda. Z es el alto. El alzado mira Y y Z, el perfil mira "
+            "X y Z, y la planta mira X e Y."
+        ),
+        "props": (
+            ("X", "Longitud, morro hacia +X"),
+            ("Y", "Izquierda hacia +Y"),
+            ("Z", "Alto hacia +Z"),
+        ),
+        "broader": "cubo",
+        "related": ["alzado", "perfil", "planta", "zaga"],
+    },
+    {
+        "id": "cubo",
+        "grupo": "solido",
+        "label": "Cubo",
+        "en": "Cube",
+        "also": ["Sólido de partida", "Metro cúbico"],
+        "definition": (
+            "Sólido de partida de la utilidad. Mide un metro cúbico, está centrado "
+            "en el origen y tiene los vértices en ±0,5: ocho esquinas, doce aristas "
+            "y seis caras de cuatro esquinas. Alargar una arista mueve sus dos "
+            "extremos a lo largo de esa arista y deja el punto medio quieto; los "
+            "índices no cambian."
+        ),
+        "props": (
+            ("Medida", "1 m³, centrado"),
+            ("Vértices", "8, en ±0,5"),
+            ("Aristas", "12"),
+            ("Caras", "6, de cuatro esquinas"),
+        ),
+        "related": ["vistas-ortograficas"],
+    },
+    {
+        "id": "vertice",
+        "grupo": "solido",
+        "label": "Vértice",
+        "en": "Vertex",
+        "also": ["Esquina", "Punto estructural"],
+        "definition": (
+            "Esquina del cubo. Hay ocho, y son los únicos puntos estructurales: "
+            "cada cara usa cuatro, y la grilla se tiende entre ellos."
+        ),
+        "props": (
+            ("Cuántos", "8"),
+            ("Papel", "Punto estructural de la cara y de la grilla"),
+        ),
+        "broader": "cubo",
+        "related": ["arista", "grilla"],
+    },
+    {
+        "id": "arista",
+        "grupo": "solido",
+        "label": "Arista",
+        "en": "Edge",
+        "also": ["Lado del cubo"],
+        "definition": (
+            "Segmento que une dos vértices del cubo. Hay doce. Se arrastra en las "
+            "vistas o se escribe su medida en metros. La medida nueva conserva la "
+            "dirección y el punto medio."
+        ),
+        "props": (
+            ("Cuántas", "12"),
+            ("Une", "Dos vértices"),
+            ("Al cambiar la medida", "Conserva dirección y punto medio"),
+        ),
+        "broader": "cubo",
+        "related": ["vertice"],
+    },
+    {
+        "id": "arista-de-pliegue",
+        "grupo": "solido",
+        "label": "Arista de pliegue",
+        "en": "Fold edge",
+        "also": ["Diagonal de la cara", "Arista inventada"],
+        "definition": (
+            "Diagonal que el dibujo inventa cuando una cara deja de ser plana: "
+            "va de la primera esquina de esa cara a la tercera, y parte la cara "
+            "en dos triángulos para poder pintarla. La grilla no la sigue. Cruza "
+            "esa diagonal y sigue uniendo las cuatro esquinas."
+        ),
+        "props": (
+            ("Une", "La primera esquina de la cara con la tercera"),
+            ("Para qué se inventa", "Pintar la cara doblada con dos triángulos"),
+            ("La grilla", "No la usa"),
+        ),
+        "broader": "arista",
+        "related": ["grilla", "vertice"],
+    },
+    {
+        "id": "grilla",
+        "grupo": "solido",
+        "label": "Grilla",
+        "en": "Grid",
+        "also": ["Retícula", "Cuadrícula"],
+        "definition": (
+            "Retícula tendida entre las cuatro esquinas de cada cara. El paso es "
+            "fijo según la unidad: un kilómetro, un metro, diez centímetros o un "
+            "milímetro. De cada par de lados opuestos manda el más largo. No "
+            "recorre la arista de pliegue."
+        ),
+        "props": (
+            ("Se tiende entre", "Las cuatro esquinas de la cara"),
+            ("Paso", "1 km, 1 m, 10 cm o 1 mm"),
+            ("Quién manda el número de líneas", "El lado largo de cada par opuesto"),
+            ("Arista de pliegue", "No la sigue"),
+        ),
+        "broader": "cubo",
+        "related": ["vertice", "arista-de-pliegue", "arista"],
     },
 ]
 
@@ -252,6 +372,41 @@ FAQ = [
             "Es la caja de referencia: alzado, perfil, planta y zaga puestos como "
             "planos perpendiculares. Lo que se ajusta en una vista se lee en las "
             "otras y en la vista de volumen. No es un plano de fabricación homologado."
+        ),
+    },
+    {
+        "q": "¿De qué está hecho el cubo de partida?",
+        "a": (
+            "El cubo de partida mide un metro cúbico y está centrado en el origen: "
+            "ocho vértices en ±0,5, doce aristas y seis caras de cuatro esquinas. "
+            "Cambiar la medida de una arista mueve sus dos extremos y no cambia "
+            "qué vértices están unidos."
+        ),
+    },
+    {
+        "q": "¿Qué es la arista de pliegue?",
+        "a": (
+            "La arista de pliegue es una diagonal que el dibujo inventa cuando una "
+            "cara deja de ser plana, desde su primera esquina hasta la tercera, "
+            "para poder pintarla con dos triángulos. La grilla no la usa: tiende "
+            "la retícula entre las cuatro esquinas."
+        ),
+    },
+    {
+        "q": "¿Cómo se apoya la grilla en el cubo?",
+        "a": (
+            "La grilla se tiende entre las cuatro esquinas de cada cara. El paso "
+            "es una regla fija —un metro, diez centímetros, un milímetro o un "
+            "kilómetro— y, de cada par de lados opuestos, manda el más largo. "
+            "No recorre la arista de pliegue."
+        ),
+    },
+    {
+        "q": "¿Qué fijan los ejes del cubo?",
+        "a": (
+            "El eje X es la longitud, con el morro hacia el positivo. El eje Y es "
+            "la izquierda. El eje Z es el alto. El alzado mira el ancho y el alto; "
+            "el perfil, la longitud y el alto; la planta, la longitud y el ancho."
         ),
     },
 ]

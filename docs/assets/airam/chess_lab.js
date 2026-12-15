@@ -50,7 +50,7 @@
       id: "pvb",
       label: "Vs Bot",
       chip: "1 jugador",
-      desc: "Tú con blancas · Bot con negras",
+      desc: "Tú con blancas · contra Sísmico",
       white: { name: "Tú", role: "Blancas · humano", kind: "human", avatar: "♟" },
       black: { name: "Bot", role: "Negras · IA local", kind: "bot", avatar: "🤖" },
     },
@@ -58,7 +58,7 @@
       id: "pvp",
       label: "2 jugadores",
       chip: "Local / tablet",
-      desc: "Pasan el dispositivo · ideal en tablet",
+      desc: "Cada jugador elige personaje. Las negras se ven del otro lado.",
       white: { name: "Jugador 1", role: "Blancas", kind: "human", avatar: "♟" },
       black: { name: "Jugador 2", role: "Negras", kind: "human", avatar: "♟" },
     },
@@ -66,7 +66,7 @@
       id: "bvb",
       label: "Bot vs Bot",
       chip: "Análisis",
-      desc: "Ambos lados automáticos · para el lab de curvas",
+      desc: "Sísmico con blancas. Elige a quién se enfrenta.",
       white: { name: "Bot Alfa", role: "Blancas · IA", kind: "bot", avatar: "🤖" },
       black: { name: "Bot Beta", role: "Negras · IA", kind: "bot", avatar: "🤖" },
     },
@@ -88,6 +88,11 @@
     mode: "pvb",
     botTimer: null,
     botDepth: 2,
+    botPace: "lento",
+    classicLine: null,
+    moveUci: [],
+    progression: [],
+    mouthTimer: null,
     moveLock: false,
     posHistory: [],
     replay: {
@@ -100,6 +105,11 @@
     summary: null,
     selectedPassage: null,
     profileId: "sismico",
+    cast: { w: "human", b: "sismico" },
+    paused: false,
+    boardOnly: false,
+    seatLine: "",
+    seatTone: "",
     scorePair: null,
     abVerdict: null,
     harmonicWorld: null,
@@ -112,8 +122,67 @@
 
   const el = {};
 
+  const SECTION_DEFS = [
+    ["board", "Tablero", true],
+    ["dialogues", "Diálogos", true],
+    ["curves", "Curvas", false],
+    ["inspector", "Inspector", false],
+    ["trace", "Traza", false],
+    ["score", "Partitura", false],
+    ["horizon", "Horizonte", false],
+    ["character", "Personaje", false],
+    ["datasets", "Datos", false],
+    ["story", "Relato", false],
+    ["sessions", "Sesiones", false],
+  ];
+
   function $(id) {
     return document.getElementById(id);
+  }
+
+  function sectionBarHtml() {
+    return SECTION_DEFS.map(function (row) {
+      return (
+        '<button type="button" data-section="' + row[0] + '">' + row[1] + "</button>"
+      );
+    }).join("");
+  }
+
+  function sectionMap() {
+    const saved = {};
+    try {
+      const raw = localStorage.getItem("airam-chess-sections");
+      if (raw) Object.assign(saved, JSON.parse(raw));
+    } catch (e) {}
+    const map = {};
+    SECTION_DEFS.forEach(function (row) {
+      map[row[0]] = Object.prototype.hasOwnProperty.call(saved, row[0])
+        ? !!saved[row[0]]
+        : row[2];
+    });
+    return map;
+  }
+
+  function applySections(map) {
+    document.querySelectorAll("#airam-chess-lab .lab-section").forEach(function (node) {
+      const id = node.getAttribute("data-section");
+      node.hidden = !map[id];
+    });
+    document.querySelectorAll("#section-bar button").forEach(function (btn) {
+      const on = !!map[btn.dataset.section];
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function setSection(id, open) {
+    const map = sectionMap();
+    map[id] = !!open;
+    try {
+      localStorage.setItem("airam-chess-sections", JSON.stringify(map));
+    } catch (e) {}
+    applySections(map);
+    if (id === "sessions" && open) refreshSessionList();
   }
 
   function initDom() {
@@ -121,6 +190,9 @@
     if (!el.root) return false;
     el.root.innerHTML = `
 <div class="airam-lab">
+  <div class="section-bar" id="section-bar" role="toolbar" aria-label="Secciones">${sectionBarHtml()}</div>
+  <div class="lab-grid">
+    <section class="lab-section" data-section="board">
   <div class="lab-top">
     <div class="lab-brand">
       <strong>AIRAM Chess Lab</strong>
@@ -132,11 +204,48 @@
       <button type="button" data-mode="bvb">Bot vs Bot</button>
     </div>
   </div>
-  <div class="mode-banner" id="mode-banner">
+    <div class="mode-banner" id="mode-banner">
     <span class="chip" id="mode-chip">1 jugador</span>
     <span class="desc" id="mode-desc">Tú con blancas · Bot con negras</span>
+    <div class="pace" id="pace" hidden>
+      <button type="button" data-pace="lento" class="active">Lento</button>
+      <button type="button" data-pace="medio">Medio</button>
+      <button type="button" data-pace="rapido">Rápido</button>
+    </div>
   </div>
-  <div class="lab-grid">
+    <div class="cast-bar" id="cast-bar">
+      <label>Blancas <select id="cast-w"></select></label>
+      <label>Negras <select id="cast-b"></select></label>
+      <button type="button" id="btn-new-character">Nuevo personaje</button>
+    </div>
+    <form class="cast-form" id="cast-form" hidden>
+      <label>Nombre <input id="cast-name" maxlength="32" required placeholder="Nombre"></label>
+      <label>Tónica
+        <select id="cast-tonic">
+          <option>C</option><option>D</option><option>E</option><option>F</option>
+          <option>G</option><option>A</option><option>Bb</option>
+        </select>
+      </label>
+      <label>Modo
+        <select id="cast-mode">
+          <option value="minor">menor</option>
+          <option value="major">mayor</option>
+          <option value="modal">modal</option>
+        </select>
+      </label>
+      <label>Empuje <input id="cast-drive" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+      <label>Brillo <input id="cast-bright" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+      <label>Color <input id="cast-color" type="color" value="#ef2b2b"></label>
+      <label>Se sienta en
+        <select id="cast-seat">
+          <option value="w">Blancas</option>
+          <option value="b">Negras</option>
+        </select>
+      </label>
+      <button type="submit" class="primary">Proponer</button>
+      <button type="button" id="cast-cancel">Cancelar</button>
+    </form>
+    <p class="cast-note" id="cast-note" hidden></p>
     <div class="panel">
       <h3>Partida</h3>
       <div class="board-shell">
@@ -161,6 +270,10 @@
           </div>
           <div class="clock-ish" id="clock-w">●</div>
         </div>
+        <div class="shell-tools">
+          <button type="button" id="btn-pause" hidden>Pausa</button>
+          <button type="button" id="btn-board-only">Solo tablero</button>
+        </div>
       </div>
       <div class="toolbar">
         <button class="primary" id="btn-new">Nueva partida</button>
@@ -171,11 +284,11 @@
         <button type="button" id="btn-sessions" title="Replay Lab">Sesiones</button>
         <button type="button" id="btn-reanalyze" title="H0 PASS A≠B">Reanalizar H0</button>
         <button type="button" id="btn-verify" title="Verificar replay">Verificar</button>
-        <span class="audio-bar">
-          <button type="button" id="btn-audio" title="Piano on/off">♪ Piano</button>
-          <input type="range" id="audio-vol" min="0" max="1" step="0.05" title="Volumen">
-          <span class="chord-label" id="chord-label">—</span>
-        </span>
+      </div>
+      <div class="audio-dock">
+        <button type="button" id="btn-audio" title="Piano on/off">♪ Piano</button>
+        <input type="range" id="audio-vol" min="0" max="1" step="0.05" title="Volumen">
+        <span class="chord-label" id="chord-label">—</span>
       </div>
       <div class="status" id="status"></div>
       <div class="health-bar" id="health-bar" aria-label="Salud material">
@@ -183,6 +296,32 @@
         <div class="health-row"><span id="health-label-b">Negras</span><div class="health-track"><i id="health-b"></i></div><em id="health-pct-b">100%</em></div>
       </div>
     </div>
+    </section>
+    <section class="lab-section" data-section="dialogues">
+    <div class="panel panel-dialogues">
+      <h3>Diálogos</h3>
+      <div class="char-head">
+        <div class="sismico-face" id="sismico-face">
+          <img src="/assets/img/sismico.webp" alt="Sísmico" width="72" height="72">
+          <span class="sismico-mouth" id="sismico-mouth" data-shape="rest"></span>
+        </div>
+        <div>
+          <div class="char-name" id="char-name">—</div>
+          <div class="char-tone" id="char-tone"></div>
+        </div>
+      </div>
+      <div class="sismico-say" id="sismico-say">
+        <p class="say-tech" id="say-tech">Sísmico comenta cada jugada cuando los bots juegan.</p>
+        <p class="say-emo" id="say-emo"></p>
+      </div>
+      <div class="prog-box" id="prog-box">
+        <h4>Progresión de la partida</h4>
+        <p class="prog-line" id="prog-line">Aún no hay acordes.</p>
+        <p class="prog-read" id="prog-read"></p>
+      </div>
+    </div>
+    </section>
+    <section class="lab-section" data-section="curves" hidden>
     <div class="panel">
       <h3>Curvas por jugador</h3>
       <p class="curves-hint">Cada gráfico muestra solo los plies de ese color. Arriba = más alto el valor (en ventaja: mejor para ese jugador).</p>
@@ -204,6 +343,8 @@
         <span id="ply-label">ply 0</span>
       </div>
     </div>
+    </section>
+    <section class="lab-section" data-section="inspector" hidden>
     <div class="panel">
       <h3>Inspector</h3>
       <div class="dim-list" id="dim-list"></div>
@@ -220,6 +361,8 @@
         <button type="button" id="btn-save-identity" title="Identidad de personaje">🎭 Identidad</button>
       </div>
     </div>
+    </section>
+    <section class="lab-section" data-section="trace" hidden>
     <div class="panel panel-h1">
       <h3>H−1 · CausalTrace ∥ MusicalState</h3>
       <p class="h1-note">Sin audio de stems. Misma observación del juego → params musicales + reason. CHORDIA = anclas teóricas.</p>
@@ -234,6 +377,8 @@
         </div>
       </div>
     </div>
+    </section>
+    <section class="lab-section" data-section="score" hidden>
     <div class="panel panel-score">
       <h3>H1–H2 · Score Planner + A/B</h3>
       <p class="h1-note">Propuesta simbólica por CharacterMusicProfile. A/B audible (mismo ply, distinta resolución).</p>
@@ -271,22 +416,19 @@
         <ul class="comps" id="score-decisions"></ul>
       </div>
     </div>
+    </section>
+    <section class="lab-section" data-section="horizon" hidden>
     <div class="panel panel-horizon">
       <h3>H3–H4 · Horizonte + Mundo Alfa/Beta</h3>
       <p class="h1-note">Futuros musicales por candidato PASS B. Alfa (blancas) y Beta (negras) comparten tonic/mode y deudas.</p>
       <div class="world-banner" id="world-banner">Mundo aún no sembrado.</div>
       <div class="horizon-list" id="horizon-list"></div>
     </div>
+    </section>
+    <section class="lab-section" data-section="character" hidden>
     <div class="panel panel-character">
       <h3>H5 · Personaje AIRAM</h3>
-      <div class="char-head">
-        <div class="char-avatar" id="char-avatar"></div>
-        <div>
-          <div class="char-name" id="char-name">—</div>
-          <div class="char-tone" id="char-tone"></div>
-          <div class="char-blurb" id="char-blurb"></div>
-        </div>
-      </div>
+      <div class="char-blurb" id="char-blurb"></div>
       <div class="char-actions">
         <button type="button" id="btn-char-live">Comentar ply</button>
         <button type="button" id="btn-char-study">Estudio profundo</button>
@@ -295,6 +437,8 @@
       <div class="char-study" id="char-study" hidden></div>
       <div class="char-feed" id="char-feed"></div>
     </div>
+    </section>
+    <section class="lab-section" data-section="datasets" hidden>
     <div class="panel panel-h6">
       <h3>H6 · Datasets + rankings</h3>
       <p class="h1-note" id="h6-policy">Rankings supervisados. Nunca auto-reglas.</p>
@@ -304,6 +448,8 @@
       </div>
       <div class="h6-report" id="h6-report"></div>
     </div>
+    </section>
+    <section class="lab-section" data-section="story" hidden>
     <div class="panel panel-story">
       <h3>AIRAM · Relato de la partida</h3>
       <div class="story-head" id="story-head">Todavía no hay partida que contar.</div>
@@ -329,12 +475,15 @@
         </div>
       </div>
     </div>
-    <div class="panel panel-replay-lab" id="panel-replay-lab" hidden>
+    </section>
+    <section class="lab-section" data-section="sessions" hidden>
+    <div class="panel panel-replay-lab" id="panel-replay-lab">
       <h3>H0 · Replay Lab</h3>
       <p class="replay-lab-blurb">Sesiones IndexedDB · PASS A (best) ≠ PASS B (top-3) · verificar fingerprints</p>
       <div class="replay-lab-status" id="replay-lab-status"></div>
       <div class="session-list" id="session-list"></div>
     </div>
+    </section>
   </div>
 </div>`;
     el.board = $("board");
@@ -401,10 +550,25 @@
     el.charName = $("char-name");
     el.charTone = $("char-tone");
     el.charBlurb = $("char-blurb");
+    el.sismicoFace = $("sismico-face");
+    el.sismicoMouth = $("sismico-mouth");
+    el.sayTech = $("say-tech");
+    el.sayEmo = $("say-emo");
+    el.progLine = $("prog-line");
+    el.progRead = $("prog-read");
+    el.pace = $("pace");
+    el.lab = el.root.querySelector(".airam-lab");
+    el.castW = $("cast-w");
+    el.castB = $("cast-b");
+    el.btnPause = $("btn-pause");
+    el.btnBoardOnly = $("btn-board-only");
+    el.castForm = $("cast-form");
+    loadCustomProfiles();
     el.charFeed = $("char-feed");
     el.charStudy = $("char-study");
     el.h6Policy = $("h6-policy");
     el.h6Report = $("h6-report");
+    applySections(sectionMap());
     return true;
   }
 
@@ -454,6 +618,8 @@
     clearBotTimer();
     stopReplay();
     clearPassageExplain();
+    state.seatLine = "";
+    state.seatTone = "";
     state.session = window.AiramH2.createSession({ mode: state.mode });
     state.frames = [];
     state.states = [];
@@ -473,8 +639,17 @@
         state.castling
       ),
     ];
-    // Bot vs Bot: a bit deeper to reduce shuffle
-    state.botDepth = state.mode === "bvb" ? 3 : 2;
+    state.profileId = houseId();
+    state.paused = false;
+    state.botDepth = 2;
+    state.moveUci = [];
+    state.progression = [];
+    state.classicLine = null;
+    if (state.mode === "bvb" && window.AiramH2.ChessCore.CLASSIC_LINES) {
+      const lines = window.AiramH2.ChessCore.CLASSIC_LINES;
+      state.classicLine = lines[Math.floor(Math.random() * lines.length)];
+    }
+    stopMouth();
 
     const frame0 = window.AiramH2.ChessAdapter.buildInitialFrame(
       state.session.id,
@@ -508,7 +683,12 @@
 
     await persistAll();
     refreshAll();
-    setStatus(modeLabel() + " · sesión " + state.session.id);
+    setStatus(
+      modeLabel() +
+        (state.classicLine ? " · " + state.classicLine.name : "") +
+        " · sesión " +
+        state.session.id
+    );
     maybeScheduleBot();
   }
 
@@ -533,16 +713,141 @@
     state.botTimer = null;
   }
 
-  function setMode(mode) {
-    if (!MODES[mode] || mode === state.mode) {
-      // still refresh UI if same
-      if (MODES[mode]) {
-        state.mode = mode;
-        updateModeUI();
+  function defaultCast(mode) {
+    if (mode === "bvb") return { w: "sismico", b: "musitoxic" };
+    if (mode === "pvp") return { w: "sismico", b: "atomico" };
+    return { w: "human", b: "sismico" };
+  }
+
+  function houseId() {
+    if (state.mode === "pvb") {
+      return state.cast.b && state.cast.b !== "human" ? state.cast.b : "sismico";
+    }
+    return state.cast.w && state.cast.w !== "human" ? state.cast.w : "sismico";
+  }
+
+  function profileForSide(color) {
+    const CP = window.AiramH2.CharacterProfiles;
+    const id = state.cast[color];
+    if (!CP) return null;
+    if (!id || id === "human") return CP.get(houseId());
+    return CP.get(id);
+  }
+
+  function sidePerson(color) {
+    const id = state.cast[color];
+    if (id === "human") return { id: "human", label: "Tú", color: "#8a8a8f" };
+    const p = profileForSide(color);
+    return p || { id: id, label: id || "—", color: "#ef2b2b" };
+  }
+
+  function loadCustomProfiles() {
+    const CP = window.AiramH2.CharacterProfiles;
+    if (!CP || !CP.register) return;
+    try {
+      const raw = JSON.parse(localStorage.getItem("airam-custom-profiles") || "[]");
+      if (Array.isArray(raw)) raw.forEach(function (p) { CP.register(p); });
+    } catch (e) {}
+  }
+
+  function saveCustomProfiles() {
+    const CP = window.AiramH2.CharacterProfiles;
+    if (!CP) return;
+    const custom = CP.list().filter(function (p) { return String(p.id).indexOf("custom-") === 0; });
+    try {
+      localStorage.setItem("airam-custom-profiles", JSON.stringify(custom));
+    } catch (e) {}
+  }
+
+  function castChoices(color) {
+    const CP = window.AiramH2.CharacterProfiles;
+    const people = CP ? CP.list().filter(function (p) { return p.id !== "neutral"; }) : [];
+    let html = "";
+    if (state.mode === "pvb" && color === "w") html += '<option value="human">Tú</option>';
+    people.forEach(function (p) {
+      html += '<option value="' + p.id + '">' + p.label + "</option>";
+    });
+    return html;
+  }
+
+  function fillCastSelects() {
+    ["w", "b"].forEach(function (color) {
+      const node = color === "w" ? el.castW : el.castB;
+      if (!node) return;
+      const html = castChoices(color);
+      if (node.dataset.menu !== html) {
+        node.innerHTML = html;
+        node.dataset.menu = html;
       }
+      const want = state.cast[color];
+      const ok = Array.prototype.some.call(node.options, function (opt) {
+        return opt.value === want;
+      });
+      const next = ok ? want : node.options[0].value;
+      if (node.value !== next) node.value = next;
+      state.cast[color] = node.value;
+    });
+  }
+
+  function paintSeat(color) {
+    const person = sidePerson(color);
+    const name = color === "w" ? el.nameW : el.nameB;
+    const role = color === "w" ? el.roleW : el.roleB;
+    const av = color === "w" ? el.avW : el.avB;
+    const human = person.id === "human";
+    const bot = isBotSide(color);
+    if (name) name.textContent = person.label;
+    if (role) {
+      role.textContent =
+        (color === "w" ? "Blancas" : "Negras") +
+        (human ? " · tú" : bot ? " · juega solo" : " · en la mesa");
+    }
+    if (av) {
+      av.textContent = human ? "♟" : (person.label || "?").slice(0, 1);
+      av.className = "avatar " + (bot ? "bot" : "human");
+      av.style.background = person.color || "";
+      av.style.color = "#fff";
+    }
+    const health = color === "w" ? el.healthLabelW : el.healthLabelB;
+    if (health) health.textContent = person.label;
+  }
+
+  function updatePauseButton() {
+    if (!el.btnPause) return;
+    el.btnPause.hidden = state.mode !== "bvb";
+    el.btnPause.textContent = state.paused ? "Reanudar" : "Pausa";
+    el.btnPause.setAttribute("aria-pressed", state.paused ? "true" : "false");
+  }
+
+  function setPaused(on) {
+    state.paused = !!on && state.mode === "bvb";
+    if (state.paused) clearBotTimer();
+    else maybeScheduleBot();
+    updatePauseButton();
+  }
+
+  function setBoardOnly(on) {
+    state.boardOnly = !!on;
+    document.body.classList.toggle("is-board-only", state.boardOnly);
+    if (el.btnBoardOnly) el.btnBoardOnly.textContent = state.boardOnly ? "Cerrar" : "Solo tablero";
+    const shell = document.querySelector(".board-shell");
+    if (state.boardOnly && shell && shell.requestFullscreen) {
+      shell.requestFullscreen().catch(function () {});
+    } else if (!state.boardOnly && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  function setMode(mode) {
+    if (!MODES[mode]) return;
+    if (mode === state.mode) {
+      updateModeUI();
       return;
     }
     state.mode = mode;
+    state.paused = false;
+    state.cast = defaultCast(mode);
+    state.profileId = houseId();
     updateModeUI();
     newSession();
   }
@@ -553,15 +858,19 @@
       btn.classList.toggle("active", btn.dataset.mode === state.mode);
     });
     if (el.modeChip) el.modeChip.textContent = m.chip;
-    if (el.modeDesc) el.modeDesc.textContent = m.desc;
-    el.nameW.textContent = m.white.name;
-    el.nameB.textContent = m.black.name;
-    el.roleW.textContent = m.white.role;
-    el.roleB.textContent = m.black.role;
-    el.avW.textContent = m.white.avatar;
-    el.avB.textContent = m.black.avatar;
-    el.avW.className = "avatar " + m.white.kind;
-    el.avB.className = "avatar " + m.black.kind;
+    fillCastSelects();
+    const white = sidePerson("w");
+    const black = sidePerson("b");
+    if (el.modeDesc) {
+      if (state.mode === "bvb") el.modeDesc.textContent = white.label + " contra " + black.label + ".";
+      else if (state.mode === "pvb") el.modeDesc.textContent = "Juegas contra " + black.label + ".";
+      else el.modeDesc.textContent = white.label + " y " + black.label + ". Las negras miran sus piezas al revés.";
+    }
+    if (el.pace) el.pace.hidden = state.mode !== "bvb";
+    if (el.lab) el.lab.classList.toggle("is-facing", state.mode === "pvp");
+    paintSeat("w");
+    paintSeat("b");
+    updatePauseButton();
   }
 
   async function persistAll() {
@@ -592,6 +901,16 @@
     renderH6();
     renderStory();
     renderHealth();
+    renderProgression();
+    if (!(state.progression || []).length) {
+      if (el.sayTech) {
+        el.sayTech.textContent = state.seatLine
+          || (state.mode === "bvb"
+            ? "Sísmico comenta cada jugada cuando los bots juegan."
+            : "");
+      }
+      if (el.sayEmo) el.sayEmo.textContent = state.seatTone || "";
+    }
   }
 
   function snapshotAtPly(ply) {
@@ -651,23 +970,21 @@
     const f = state.frames[state.selectedPly] || state.frames[state.frames.length - 1];
     const N = window.AiramH2.Narrative;
     if (!f || !N) return;
-    const m = MODES[state.mode];
     const hw = N.healthPct((f.material && f.material.w) || 3900);
     const hb = N.healthPct((f.material && f.material.b) || 3900);
     el.healthW.style.width = hw + "%";
     el.healthB.style.width = hb + "%";
     el.healthPctW.textContent = hw + "%";
     el.healthPctB.textContent = hb + "%";
-    if (el.healthLabelW) el.healthLabelW.textContent = m.white.name;
-    if (el.healthLabelB) el.healthLabelB.textContent = m.black.name;
+    if (el.healthLabelW) el.healthLabelW.textContent = sidePerson("w").label;
+    if (el.healthLabelB) el.healthLabelB.textContent = sidePerson("b").label;
   }
 
   function renderStory() {
     if (!el.storyHead || !window.AiramH2.Narrative) return;
-    const m = MODES[state.mode];
     const summary = window.AiramH2.Narrative.buildSummary(state.frames, state.states, {
-      white: m.white.name,
-      black: m.black.name,
+      white: sidePerson("w").label,
+      black: sidePerson("b").label,
     });
     state.summary = summary;
     el.storyHead.textContent = summary.headline;
@@ -943,6 +1260,10 @@
 
         if (p && window.AiramH2.Pieces) {
           sq.insertAdjacentHTML("beforeend", window.AiramH2.Pieces.pieceHtml(p));
+          if (state.mode === "pvp" && p[0] === "b") {
+            const svg = sq.querySelector(".piece-svg");
+            if (svg) svg.classList.add("faces-far");
+          }
         }
         sq.dataset.r = r;
         sq.dataset.c = c;
@@ -1065,6 +1386,15 @@
       state.frames.push(frame);
       state.states.push(st);
       state.selectedPly = state.ply;
+      state.moveUci = state.moveUci || [];
+      state.moveUci.push(frame.move_uci);
+      if (
+        state.mode === "bvb" &&
+        state.classicLine &&
+        state.classicLine.uci[state.moveUci.length - 1] === frame.move_uci
+      ) {
+        frame.book = state.classicLine.name;
+      }
 
       // H4: commit score A into shared harmonic world
       if (
@@ -1094,7 +1424,7 @@
           st,
           musicalState,
           frame,
-          window.AiramH2.CharacterProfiles.get(state.profileId),
+          profileForSide(sideMoved),
           "A",
           { world: agentView }
         );
@@ -1104,6 +1434,7 @@
           sideMoved,
           state.ply
         );
+        noteHarmony(frame, st, scored);
       }
 
       refreshAll();
@@ -1146,12 +1477,19 @@
     return set;
   }
 
+  function botDelay() {
+    if (state.mode !== "bvb") return 700;
+    if (state.botPace === "rapido") return 420;
+    if (state.botPace === "medio") return 1700;
+    return 4600;
+  }
+
   function maybeScheduleBot() {
     clearBotTimer();
+    if (state.paused) return;
     if (!isBotSide(state.turn)) return;
     const last = state.frames[state.frames.length - 1];
     if (last && last.ended) return;
-    const delay = state.mode === "bvb" ? 380 : 420;
     state.botTimer = setTimeout(async () => {
       if (state.moveLock) {
         maybeScheduleBot();
@@ -1159,13 +1497,19 @@
       }
       if (!isBotSide(state.turn)) return;
       const C = window.AiramH2.ChessCore;
-      const move = C.chooseBotMove(
-        state.board,
-        state.turn,
-        state.botDepth,
-        state.castling,
-        { avoidKeys: recentAvoidKeys(), preferDiverse: true }
-      );
+      const booked =
+        state.mode === "bvb" && state.classicLine
+          ? C.bookMove(state.moveUci || [], state.classicLine)
+          : null;
+      const move =
+        booked ||
+        C.chooseBotMove(
+          state.board,
+          state.turn,
+          state.botDepth,
+          state.castling,
+          { avoidKeys: recentAvoidKeys(), preferDiverse: true }
+        );
       if (!move) {
         // No legal move but frame not marked — force end state
         const check = C.inCheck(state.board, state.turn);
@@ -1179,7 +1523,119 @@
         return;
       }
       await playMove(move.from, move.to);
-    }, delay);
+    }, botDelay());
+  }
+
+  function viseme(ch) {
+    const c = (ch || "").toLowerCase();
+    if ("aáàä".indexOf(c) >= 0) return "a";
+    if ("eéèë".indexOf(c) >= 0) return "e";
+    if ("iíìïy".indexOf(c) >= 0) return "i";
+    if ("oóòö".indexOf(c) >= 0) return "o";
+    if ("uúùü".indexOf(c) >= 0) return "u";
+    if ("mbp".indexOf(c) >= 0) return "m";
+    if (c === " " || c === "." || c === ",") return "rest";
+    return "m";
+  }
+
+  function closeMouth() {
+    if (state.mouthTimer) clearTimeout(state.mouthTimer);
+    state.mouthTimer = null;
+    if (el.sismicoFace) el.sismicoFace.classList.remove("is-talking");
+    if (el.sismicoMouth) el.sismicoMouth.dataset.shape = "rest";
+  }
+
+  function stopMouth() {
+    closeMouth();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  function animateMouth(text) {
+    closeMouth();
+    if (!text || !el.sismicoMouth) return;
+    let i = 0;
+    function tick() {
+      if (i >= text.length) {
+        closeMouth();
+        return;
+      }
+      el.sismicoMouth.dataset.shape = viseme(text[i]);
+      if (el.sismicoFace) el.sismicoFace.classList.add("is-talking");
+      i += 1;
+      state.mouthTimer = setTimeout(tick, 78);
+    }
+    tick();
+  }
+
+  function speakSismico(text) {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    animateMouth(text);
+  }
+
+  function renderSay(said) {
+    if (el.sayTech) el.sayTech.textContent = said.technical || "";
+    if (el.sayEmo) el.sayEmo.textContent = said.emotional || "";
+  }
+
+  function renderProgression() {
+    const log = state.progression || [];
+    if (!el.progLine) return;
+    if (!log.length) {
+      el.progLine.textContent = "Aún no hay acordes.";
+      if (el.progRead) el.progRead.textContent = "";
+      return;
+    }
+    el.progLine.textContent = log
+      .map(function (p) {
+        return p.strange ? "«" + p.rn + "»" : p.rn;
+      })
+      .join("–");
+    const modes = [];
+    log.forEach(function (p) {
+      const key = (p.tonic || "?") + " " + (p.mode || "?");
+      if (!modes.length || modes[modes.length - 1] !== key) modes.push(key);
+    });
+    const colors = log.filter(function (p) {
+      return p.strange;
+    }).length;
+    if (el.progRead) {
+      el.progRead.textContent = colors
+        ? "Hay " +
+          colors +
+          " jugadas de color (" +
+          modes.join(" → ") +
+          "). El modo de casa no se queda solo: la jugada extraña es la que abre el color."
+        : "Toda la partida va en " +
+          modes[0] +
+          ". Las jugadas clásicas sostienen el modo; el color entra cuando una jugada se sale.";
+    }
+  }
+
+  function noteHarmony(frame, st, scored) {
+    if (!window.AiramH2.CharacterCommenter) return;
+    const said = window.AiramH2.CharacterCommenter.verbalizePly({
+      frame: frame,
+      gameState: st,
+      scoreA: scored,
+      world: state.harmonicWorld,
+      horizon: frame.horizon,
+    });
+    state.progression = state.progression || [];
+    state.progression.push({
+      ply: frame.ply,
+      san: frame.move_san,
+      uci: frame.move_uci,
+      rn: said.rn,
+      tonic: said.tonic,
+      mode: said.mode,
+      strange: said.strange,
+      technical: said.technical,
+      emotional: said.emotional,
+      book: frame.book || "",
+    });
+    renderSay(said);
+    renderProgression();
+    if (state.mode === "bvb") speakSismico(said.emotional);
   }
 
   function stopBot() {
@@ -1532,7 +1988,7 @@ ruleset_version ${st.ruleset_version}</pre>
       st,
       musicalState,
       frame,
-      state.profileId,
+      profileForSide(side).id,
       { world: worldView }
     );
     state.scorePair = pair;
@@ -2218,11 +2674,8 @@ ruleset_version ${st.ruleset_version}</pre>
     maybeScheduleBot();
   }
 
-  async function toggleSessionsPanel() {
-    if (!el.panelReplayLab) return;
-    const show = el.panelReplayLab.hidden;
-    el.panelReplayLab.hidden = !show;
-    if (show) await refreshSessionList();
+  function toggleSessionsPanel() {
+    setSection("sessions", !sectionMap().sessions);
   }
 
   async function refreshSessionList() {
@@ -2501,11 +2954,142 @@ ruleset_version ${st.ruleset_version}</pre>
         exportH6Datasets();
       };
     }
+    document.querySelectorAll("#section-bar button").forEach((btn) => {
+      btn.onclick = () => {
+        setSection(btn.dataset.section, btn.getAttribute("aria-pressed") !== "true");
+      };
+    });
     document.querySelectorAll("#mode-switch button").forEach((btn) => {
       btn.onclick = () => {
         warmPiano();
         setMode(btn.dataset.mode);
       };
+    });
+    document.querySelectorAll("#pace button").forEach((btn) => {
+      btn.onclick = () => {
+        state.botPace = btn.dataset.pace;
+        document.querySelectorAll("#pace button").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+      };
+    });
+    if (el.castW) {
+      el.castW.onchange = () => {
+        state.cast.w = el.castW.value;
+        state.profileId = houseId();
+        updateModeUI();
+      };
+    }
+    if (el.castB) {
+      el.castB.onchange = () => {
+        state.cast.b = el.castB.value;
+        state.profileId = houseId();
+        updateModeUI();
+      };
+    }
+    if (el.btnPause) {
+      el.btnPause.onclick = () => setPaused(!state.paused);
+    }
+    if (el.btnBoardOnly) {
+      el.btnBoardOnly.onclick = () => setBoardOnly(!state.boardOnly);
+    }
+    const newChar = $("btn-new-character");
+    if (newChar && el.castForm) {
+      newChar.onclick = () => {
+        el.castForm.hidden = false;
+        const seat = $("cast-seat");
+        if (seat) seat.value = state.mode === "bvb" ? "b" : "w";
+        const name = $("cast-name");
+        if (name) name.focus();
+      };
+    }
+    const cancelChar = $("cast-cancel");
+    if (cancelChar && el.castForm) {
+      cancelChar.onclick = () => {
+        el.castForm.hidden = true;
+      };
+    }
+    if (el.castForm) {
+      el.castForm.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const note = $("cast-note");
+        const showNote = (text) => {
+          if (!note) return;
+          note.hidden = false;
+          note.textContent = text;
+        };
+        const label = ($("cast-name").value || "").trim();
+        if (!label) {
+          showNote("Escribe un nombre para proponer el personaje.");
+          return;
+        }
+        const profiles = window.AiramH2.CharacterProfiles;
+        if (!profiles || !profiles.register) {
+          showNote("No se ha podido guardar el personaje. Recarga la página.");
+          return;
+        }
+        const mode = $("cast-mode").value;
+        const drive = parseFloat($("cast-drive").value);
+        const bright = parseFloat($("cast-bright").value);
+        const tonic = $("cast-tonic").value;
+        const modeWord = mode === "major" ? "mayor" : mode === "modal" ? "modal" : "menor";
+        const seatNode = $("cast-seat");
+        const seat = seatNode && (seatNode.value === "b" || seatNode.value === "w")
+          ? seatNode.value
+          : (state.mode === "bvb" ? "b" : "w");
+        try {
+          const profile = profiles.register({
+            id: "custom-" + Date.now().toString(36),
+            label: label,
+            blurb: label + " · " + tonic + " " + modeWord + ".",
+            tonic: tonic,
+            mode_bias: mode,
+            register: drive > 0.65 ? 5 : 3,
+            density: Math.min(1, drive),
+            drive: drive,
+            brightness: bright,
+            preferred_qualities: mode === "minor" ? ["min", "min7"] : mode === "modal" ? ["sus4", "min7"] : ["maj", "dom7"],
+            rhythm_feel: drive > 0.7 ? "pulse" : "straight",
+            color: $("cast-color").value || "#ef2b2b",
+          });
+          saveCustomProfiles();
+          state.cast[seat] = profile.id;
+          state.profileId = houseId();
+          el.castForm.hidden = true;
+          $("cast-name").value = "";
+          fillProfileSelect();
+          const sideWord = seat === "w" ? "las blancas" : "las negras";
+          const line = profile.label + " se sienta en " + sideWord + ". Tónica " + tonic + " " + modeWord + ". Empieza una partida nueva.";
+          const tone = "Empuje " + Math.round(drive * 100) + " · brillo " + Math.round(bright * 100) + ".";
+          await newSession();
+          state.seatLine = line;
+          state.seatTone = tone;
+          if (el.sayTech) el.sayTech.textContent = line;
+          if (el.sayEmo) el.sayEmo.textContent = tone;
+          if (el.charName) {
+            el.charName.textContent = profile.label;
+            el.charName.style.color = profile.color || "";
+          }
+          if (el.charTone) el.charTone.textContent = tonic + " " + modeWord;
+          showNote(line);
+          setStatus(line);
+          const row = document.getElementById(seat === "w" ? "row-w" : "row-b");
+          if (row) {
+            row.classList.add("is-proposed");
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+            window.setTimeout(function () { row.classList.remove("is-proposed"); }, 2600);
+          }
+        } catch (err) {
+          showNote("No se ha podido proponer el personaje.");
+        }
+      };
+    }
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && state.boardOnly) {
+        state.boardOnly = false;
+        document.body.classList.remove("is-board-only");
+        if (el.btnBoardOnly) el.btnBoardOnly.textContent = "Solo tablero";
+      }
     });
     if (el.btnAudio) {
       el.btnAudio.onclick = () => {
