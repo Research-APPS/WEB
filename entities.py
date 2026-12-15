@@ -60,6 +60,25 @@ DOMAINS = [
         },
     },
     {
+        "id": "archivo-ministerio",
+        "label": "El archivo del ministerio",
+        "schema_type": "Article",
+        "section": "atlas",
+        "status": "published",
+        "icon": "🗂️",
+        "short": "Una lectura propia del sitio del Ministerio para la Transición Ecológica",
+        "description": (
+            "Mapa escrito por Radio Micelio del sitio público del Ministerio para la "
+            "Transición Ecológica: qué habitaciones tiene y cuánto pesa cada una. "
+            "No reproduce sus documentos."
+        ),
+        "current_url": "/atlas/archivo-ministerio/",
+        "canonical_url": "/atlas/archivo-ministerio/",
+        "future_url": "/atlas/archivo-ministerio/",
+        "entity_id": entity_uri("archivo-ministerio"),
+        "relations": {"associated_characters": [], "terms": []},
+    },
+    {
         "id": "evolucion",
         "label": "Evolución",
         "schema_type": "DefinedTermSet",

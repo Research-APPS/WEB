@@ -674,6 +674,13 @@
       }
     },
     {
+      "@id": "https://www.radiomicelio.es/id/archivo-ministerio",
+      "@type": "DefinedTermSet",
+      "name": "El archivo del ministerio",
+      "description": "Mapa escrito por Radio Micelio del sitio público del Ministerio para la Transición Ecológica: qué habitaciones tiene y cuánto pesa cada una. No reproduce sus documentos.",
+      "url": "https://www.radiomicelio.es/atlas/archivo-ministerio/"
+    },
+    {
       "@id": "https://www.radiomicelio.es/id/evolucion",
       "@type": "DefinedTermSet",
       "name": "Evolución",

@@ -613,7 +613,7 @@ def build_atlas_hub():
 <p class="pill">Atlas · conocimiento</p>
 <h1>Wiki musical</h1>
 <p class="lead">
-  Microfonía está publicada. Las demás ramas, {EN_CONSTRUCCION.lower()}.
+  Microfonía está publicada. También una lectura del archivo del ministerio, escrita aquí, sin sus documentos. Las demás ramas, {EN_CONSTRUCCION.lower()}.
 </p>
 <div class="cat-grid">
 {"".join(cards)}
@@ -640,6 +640,148 @@ def build_atlas_hub():
         active_section="wiki",
     )
     write_text(DOCS / "atlas" / "index.html", html)
+
+
+def build_archivo_ministerio():
+    """Lectura propia del corpus MITECO. No copia textos ni PDF del ministerio."""
+    crumbs = [("Radio Micelio", "/"), ("Wiki", "/atlas/"), ("El archivo del ministerio", None)]
+    body = f"""
+{crumbs_html(crumbs)}
+<p class="pill">Lectura propia · 15 de diciembre de 2026</p>
+<h1>El archivo del ministerio</h1>
+<p class="lead">
+  El sitio del Ministerio para la Transición Ecológica es un edificio público enorme.
+  Esta página no cuelga sus documentos. Cuenta, con palabras nuestras, cómo está repartido
+  lo que hemos ido guardando de esa web: qué habitación pesa más y de qué habla cada una.
+</p>
+<p>
+  El recuento es del 15 de diciembre de 2026 y el paseo no había terminado.
+  Las cifras son órdenes de magnitud de lo ya comprimido, no un censo cerrado.
+  Los textos oficiales siguen en
+  <a href="https://www.miteco.gob.es/es.html">miteco.gob.es</a>.
+</p>
+
+<h2>Agua</h2>
+<p>
+  La habitación más pesada: unos 5.500 documentos y cerca de 24 GB.
+  Ahí vive el estado de los ríos y los acuíferos, las inundaciones, las concesiones,
+  la planificación de cada cuenca, las presas, la depuración y la sequía.
+  Es el archivo de quien decide cuánta agua hay y a quién le toca.
+</p>
+
+<h2>Costa</h2>
+<p>
+  Otros 5.500 documentos, unos 15 GB. La mitad no es un manual de litoral:
+  son expedientes abiertos a alegaciones. Dragados, deslindes, obras de playa y de puerto,
+  uno por uno. El resto habla de proteger la costa y el mar.
+</p>
+
+<h2>La escuela del campo</h2>
+<p>
+  El CENEAM, el centro de educación ambiental de Valsaín, ocupa unos 4.800 documentos y 13 GB.
+  Cursos, programas con colegios, grupos de trabajo, exposiciones, la biblioteca y un boletín
+  que lleva años saliendo. Es la parte del ministerio que enseña a mirar, no solo a tramitar.
+</p>
+
+<h2>Lo vivo y el bosque</h2>
+<p>
+  Unos 3.800 documentos y 8 GB. Inventarios de especies y de hábitats, el banco de datos
+  de la naturaleza, espacios protegidos, incendios, política forestal y la tierra que se seca.
+  Aquí el rastreo seguía abierto: faltaban páginas por entrar.
+</p>
+
+<h2>La oficina</h2>
+<p>
+  Unos 4.500 documentos y 7 GB que no hablan de un río ni de un parque.
+  Hablan del propio ministerio: oposiciones y concursos, la red de autoridades ambientales,
+  estadísticas, planes, relaciones con otros países y dinero europeo.
+</p>
+
+<h2>Aire, residuos y química</h2>
+<p>
+  Unos 3.600 documentos y 6 GB. Basura y su rastro, la calidad del aire, productos químicos,
+  biotecnología, movilidad, economía circular, la etiqueta ecológica europea y los estudios
+  de impacto. Muchos de sus PDF seguían en la cola de descarga.
+</p>
+
+<h2>Energía</h2>
+<p>
+  Unos 3.500 documentos y solo 3 GB: pesa menos porque son textos más cortos.
+  Hidrocarburos, eficiencia, nuclear, minería y explosivos, electricidad, renovables
+  y pobreza energética. Conviven en el mismo pasillo el pozo y la placa.
+</p>
+
+<h2>Clima</h2>
+<p>
+  Unos 1.800 documentos y 2 GB. El mercado de emisiones, los sumideros, la adaptación,
+  el ajuste de carbono en la frontera, los planes de mitigación y el registro de huella.
+  Es la habitación de las cuentas, no la del paisaje.
+</p>
+
+<h2>Parques</h2>
+<p>
+  Unos 1.600 documentos y 2 GB. La ficha de cada parque nacional, las reservas de la biosfera
+  y los centros y fincas del organismo que los lleva. También aquí quedaban páginas por recorrer.
+</p>
+
+<h2>El pasillo de los avisos</h2>
+<p>
+  Unos 2.600 PDF, cerca de 10 GB, que no cuelgan de una sección con nombre.
+  Anuncios del boletín oficial, deslindes y proyectos sueltos. Son el tablón de corcho del edificio.
+</p>
+<p>
+  Por debajo de todo eso hay prensa del ministerio, actuaciones del SEPRONA, mapas y un puñado
+  de páginas sobre el reto demográfico. Alrededor, enlaces a confederaciones hidrográficas,
+  al IDAE, a la Fundación Biodiversidad y a la Comisión Europea. Esos sitios no los hemos traído:
+  solo quedó apuntada la puerta.
+</p>
+
+<h2>Lo que esta página no hace</h2>
+<p>
+  No publica los PDF ni pega párrafos del ministerio. Cambiar la forma de contarlo
+  —resumir, reordenar, ponerles un nombre de habitación— es el ejercicio.
+  El siguiente, si hace falta, sería tomar una sola habitación y reescribirla con más detalle,
+  siempre con frases nuevas y con el original enlazado, no copiado.
+</p>
+
+<h2>De quién es cada texto</h2>
+<p>
+  Esta página es de Radio Micelio y sale con el resto del sitio, bajo CC BY 4.0.
+  Los documentos del ministerio son suyos. La reutilización de información pública pide citar
+  la fuente y no dar a entender que la administración respalda la relectura.
+  Aquí la fuente es el sitio del Ministerio para la Transición Ecológica, consultado en diciembre de 2026,
+  y esta lectura no es suya.
+</p>
+"""
+    jsonld = with_context(
+        {
+            "@type": "Article",
+            "@id": f"{SITE_URL}/atlas/archivo-ministerio/#page",
+            "name": "El archivo del ministerio",
+            "headline": "El archivo del ministerio",
+            "description": (
+                "Lectura de Radio Micelio sobre la estructura del sitio público del "
+                "Ministerio para la Transición Ecológica. No reproduce sus documentos."
+            ),
+            "url": f"{SITE_URL}/atlas/archivo-ministerio/",
+            "datePublished": "2026-12-15",
+            "inLanguage": "es",
+            "isPartOf": {"@id": f"{SITE_URL}/#website"},
+            "citation": "https://www.miteco.gob.es/es.html",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "breadcrumb": crumbs_jsonld(crumbs),
+        }
+    )
+    html = page_shell(
+        title=f"El archivo del ministerio | Wiki · {SITE_NAME}",
+        description="Lectura propia de Radio Micelio sobre el sitio del Ministerio para la Transición Ecológica: las habitaciones del archivo, sin reproducir sus documentos.",
+        canonical=f"{SITE_URL}/atlas/archivo-ministerio/",
+        body_html=body,
+        jsonld_obj=jsonld,
+        active_nav="/atlas/",
+        active_section="wiki",
+    )
+    write_text(DOCS / "atlas" / "archivo-ministerio" / "index.html", html)
 
 
 def build_microfonia_landing():
@@ -1866,7 +2008,9 @@ def build_llms(comics):
               f"- [Personajes]({url('/comic/personajes/')}): " + ", ".join(p["nombre"] for p in group_profiles("personajes")) + "."]
     lines += [f"- [{c['work']['title']}]({url(c['work']['canonical_path'])}): capítulo del cómic, {len(c['pages'])} páginas."
               for c in comics]
-    lines += ["", "## Datos abiertos", "",
+    lines += ["", "## Wiki", "",
+              f"- [El archivo del ministerio]({url('/atlas/archivo-ministerio/')}): lectura propia de la web del Ministerio para la Transición Ecológica. No reproduce sus documentos.",
+              "", "## Datos abiertos", "",
               f"- [Ontología del proyecto]({url('/ontologia/')}): grafo JSON-LD con la banda, los personajes, los conciertos y sus relaciones.",
               f"- [ontology.jsonld]({url('/ontology.jsonld')}): el grafo completo en JSON-LD.",
               f"- [Mapa del sitio]({url('/sitemap.xml')})", "",
@@ -1908,6 +2052,7 @@ def build():
             dest.write_bytes(src.read_bytes())
 
     build_atlas_hub()
+    build_archivo_ministerio()
     build_microfonia_landing()
     build_escena_hub()
     build_productora_hub()
