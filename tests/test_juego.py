@@ -617,6 +617,50 @@ class CentroWTFTests(unittest.TestCase):
         self.assertIn("turno: true", js)                                   # turno en la nave de InventRolla
 
 
+class NivelesTests(unittest.TestCase):
+    """Niveles diseñados en Comic Stage (🎮 Niveles): llegan como content/juego/niveles/*.json y el juego los carga."""
+
+    def test_build_junta_los_niveles(self):
+        import tempfile
+        import juego_pages
+        nivel = {"schema": "1.0", "id": "nivel-prueba", "slug": "prueba", "nombre": "Prueba", "autor": "Sísmico",
+                 "filas": ["WWWWWW", "W____W", "W____E", "WWWWWW"], "inicio": {"x": 1, "y": 1, "dir": "abajo"},
+                 "npcs": [{"id": "e1", "tipo": "vigilante", "x": 3, "y": 1, "dir": "abajo", "ruta": [[3, 1], [3, 2]], "vision": 5}],
+                 "objetos": [], "flags": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "niveles").mkdir()
+            (tmp / "niveles" / "prueba.json").write_text(json.dumps(nivel), encoding="utf-8")
+            antes, juego_pages.NIVELES = juego_pages.NIVELES, tmp / "niveles"
+            try:
+                escritos = {}
+                juego_pages.build_juego(tmp / "docs", lambda ruta, texto: escritos.__setitem__(ruta, texto) or ruta)
+            finally:
+                juego_pages.NIVELES = antes
+        js = escritos[tmp / "docs" / RUTA / "niveles.js"]
+        out = subprocess.run(["node", "-e", "global.window={};" + js + ";process.stdout.write(JSON.stringify(window.CaravanNiveles))"],
+                             capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(out.stdout), [nivel])
+        self.assertRegex(escritos[tmp / "docs" / RUTA / "index.html"], r'"niveles\.js\?v=[0-9a-f]{10}"')
+
+    def test_tipos_de_enemigo(self):
+        """Comic Stage ofrece estos tipos (stage/levels.py → palette): cada uno con nombre, visión, frase y aspecto."""
+        d = datos()
+        self.assertEqual(set(d["enemigos"]), {"operario", "vigilante", "inaba"})
+        for tipo, e in d["enemigos"].items():
+            self.assertTrue(e["nombre"] and e["frase"] and e["aspecto"], tipo)
+            self.assertTrue(1 <= e["vision"] <= 9, tipo)
+        self.assertTrue(d["enemigos"]["inaba"]["aspecto"]["arlequin"])
+        self.assertIn("E", d["tiles"])                     # la meta de los niveles
+
+    def test_el_motor_carga_niveles(self):
+        js = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("const PRUEBA = window.CaravanNivelPrueba || null;", js)
+        self.assertIn("if (PRUEBA || !mapa ||", js)        # con un nivel de prueba no se guarda partida
+        for f in ("function montarNiveles", "function mapaDeNivel", "function empezarNivel", "function nivelSuperado"):
+            self.assertIn(f, js)
+
+
 class CieloTests(unittest.TestCase):
     """Sol y Luna de cielo.js frente a PyEphem 4.2.1 (valores apuntados el 2026-12-12, observador en 39,46° N 6,35° O,
     sin refracción; altura de la Luna geocéntrica)."""

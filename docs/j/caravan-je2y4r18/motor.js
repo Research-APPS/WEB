@@ -6,6 +6,9 @@
   'use strict';
 
   const D = window.CARAVAN;
+  // Niveles diseñados en Comic Stage (🎮 Niveles): los publicados (niveles.js, lo genera build_site.py) y, cuando se
+  // prueba uno desde allí, ese (window.CaravanNivelPrueba). Con un nivel de prueba no se lee ni se guarda la partida.
+  const PRUEBA = window.CaravanNivelPrueba || null;
   const T = 16, VW = 15, VH = 11, W = VW * T, H = VH * T;     // 240 × 176 px internos
   const PASO_PIE = 0.2, PASO_BICI = 0.11, GIRO = 0.09;
   const DIRS = { arriba: [0, -1], abajo: [0, 1], izquierda: [-1, 0], derecha: [1, 0] };
@@ -239,7 +242,7 @@
     });
 
     if (window.CaravanPantallas) window.CaravanPantallas.conectar(pantallasAPI);
-    const partida = leerPartida();
+    const partida = PRUEBA ? null : leerPartida();
     nombre = partida ? partida.nombre : D.nombres[Math.floor(Math.random() * D.nombres.length)];
     corto = nombre.split(' ')[0];
 
@@ -255,6 +258,11 @@
       if (window.CaravanEco) window.CaravanEco.cargar(null);
       dinero = DINERO_INICIAL;
       rotulo(`Hoy eres: ${nombre}`, 2600);
+    }
+    if (PRUEBA) {
+      (PRUEBA.flags || []).forEach((f) => flags.add(f));
+      empezarNivel(PRUEBA.id);
+      rotulo(`Prueba de nivel: ${PRUEBA.nombre}`, 2600);
     }
     setTimeout(() => rotulo(mapa.nombre), 2800);
     actualizarHud();
@@ -345,6 +353,49 @@
   }
 
   // destino: { x, y, dir } a pie, o { furgo: { x, y } } si se llega conduciendo.
+  // ------------------------------------------------------------------ niveles de Comic Stage
+
+  let nivelEnCurso = null;          // { id, t, vistos, ko, lanzables }: lo que se cuenta al llegar a la salida
+
+  function montarNiveles() {
+    for (const lv of [...(window.CaravanNiveles || []), ...(PRUEBA ? [PRUEBA] : [])]) D.mapas[lv.id] = mapaDeNivel(lv);
+  }
+
+  // Del contrato del nivel (comic-stage: stage/levels.py) a un mapa del juego. Las salidas (E) son la meta.
+  function mapaDeNivel(lv) {
+    const puertas = [];
+    lv.filas.forEach((fila, y) => [...fila].forEach((ch, x) => { if (ch === 'E') puertas.push({ x, y, meta: true }); }));
+    return {
+      nombre: lv.nombre, filas: lv.filas, nivel: lv, puertas, carteles: [],
+      objetos: (lv.objetos || []).map((o) => ({ ...o, id: `${lv.id}-${o.id}` })),
+      npcs: (lv.npcs || []).map((n, i) => {
+        const tipo = D.enemigos[n.tipo] || D.enemigos.operario;
+        const ruta = n.ruta && n.ruta.length > 1 ? n.ruta : [[n.x, n.y], [n.x, n.y]];
+        return { id: `${lv.id}-${n.id || i}`, nombre: tipo.nombre, x: n.x, y: n.y, dir: n.dir || 'abajo', aspecto: tipo.aspecto,
+          vigila: { ruta, vision: n.vision || tipo.vision }, dialogos: [{ lineas: [tipo.frase] }] };
+      }),
+    };
+  }
+
+  // Empezar (o repetir) un nivel: todo como al principio, también lo que se cogió dentro.
+  function empezarNivel(id) {
+    const lv = D.mapas[id].nivel;
+    for (const f of [...flags]) if (f.startsWith(`cogido:${id}-`)) flags.delete(f);
+    if (nivelEnCurso && nivelEnCurso.id === id) inventario.lanzables = nivelEnCurso.lanzables;
+    pisado[id] = {}; sueltos[id] = [];
+    nivelEnCurso = { id, t: 0, vistos: 0, ko: 0, lanzables: inventario.lanzables };
+    modo = 'pie'; enBici = false;
+    cargar(id, { x: lv.inicio.x, y: lv.inicio.y, dir: lv.inicio.dir || 'abajo' });
+  }
+
+  function nivelSuperado() {
+    const n = nivelEnCurso || { t: 0, vistos: 0, ko: 0 }, lv = mapa.nivel;
+    const mmss = `${Math.floor(n.t / 60)}:${String(Math.floor(n.t % 60)).padStart(2, '0')}`;
+    const limpio = !n.vistos && !n.ko ? ' Nadie te ha visto: sigilo perfecto.' : '';
+    abrirDialogo([`¡Nivel superado! ${lv.nombre}`, `Tiempo: ${mmss} · Te han visto ${n.vistos} ${n.vistos === 1 ? 'vez' : 'veces'} · K.O.: ${n.ko}.${limpio}`,
+      'Vuelves a empezar el nivel.'], null, () => empezarNivel(mapaId));
+  }
+
   function cargar(id, destino) {
     mapaId = id; mapa = D.mapas[id];
     pisado[id] = pisado[id] || {};
@@ -444,7 +495,7 @@
   function actualizarHud() {
     if (!mapa) return;
     document.body.classList.toggle('conduciendo', modo === 'furgo');
-    const obj = D.objetivos.find((o) => cumple(o.si));
+    const obj = mapa.nivel ? { texto: 'Llega a la salida (E) sin que te pillen' } : D.objetivos.find((o) => cumple(o.si));
     $('objetivo').textContent = obj ? obj.texto : '';
     $('huella').hidden = huella <= 0 && modo !== 'furgo';
     $('huella-barra').style.width = `${Math.min(100, huella / D.limiteHuella * 100)}%`;
@@ -487,7 +538,7 @@
   }
 
   function guardarPartida() {
-    if (!mapa || borrando || escena || dialogo || transicion || jugador.paso || enTerminal()) return;
+    if (PRUEBA || !mapa || borrando || escena || dialogo || transicion || jugador.paso || enTerminal()) return;
     const p = {
       v: 2, nombre, mapa: mapaId, modo, bici: enBici,
       jugador: { x: jugador.x, y: jugador.y, dir: jugador.dir },
@@ -509,6 +560,8 @@
   }
 
   function restaurar(p) {
+    // guardada dentro de un nivel que ya no está publicado: se vuelve al principio de ese sitio del juego
+    if (!D.mapas[p.mapa]) Object.assign(p, { mapa: D.inicio.mapa, modo: 'pie', jugador: { x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir } });
     p.flags.forEach((f) => flags.add(f));
     huella = p.huella || 0; contaminado = p.contaminado || 0;
     inventario.lanzables = p.lanzables || 0;
@@ -649,6 +702,7 @@
 
   function actualizar(dt) {
     reloj += dt;
+    if (nivelEnCurso && mapaId === nivelEnCurso.id && !dialogo && !escena) nivelEnCurso.t += dt;
     Entrada.actualizar();
     if (window.CaravanMusica) window.CaravanMusica.tocar(temaActual());
 
@@ -1046,6 +1100,7 @@
   }
 
   function usarPuerta(p) {
+    if (p.meta) { nivelSuperado(); return; }
     if (p.a) {
       enBici = false;
       transicion = { fase: 'sale', t: 0, a: p.a, destino: { x: p.ax, y: p.ay, dir: p.dir } };
@@ -1315,6 +1370,7 @@
         if (g.sospecha >= 1) { pillado(g); return; }
       } else g.sospecha = Math.max(0, g.sospecha - dt * 0.4);
     }
+    if (visto && $('alerta').hidden && nivelEnCurso) nivelEnCurso.vistos++;
     $('alerta').hidden = !visto;
   }
 
@@ -1323,7 +1379,8 @@
     for (const n of npcs) n.sospecha = 0;
     abrirDialogo([`${g.nombre}: ¡Eh, tú! ¿Qué haces aquí?`], g, () => {
       abrirEscena('pelea', { rival: g.nombre, aspecto: g.aspecto, nivel: 1 }, (res) => {
-        if (res === 'gana') { g.ko = true; rotulo(`${g.nombre} K.O. ¡Corre!`, 2200); return; }
+        if (res === 'gana') { g.ko = true; if (nivelEnCurso) nivelEnCurso.ko++; rotulo(`${g.nombre} K.O. ¡Corre!`, 2200); return; }
+        if (mapa.nivel) { abrirDialogo(['Te reducen y te sacan a rastras. Vuelves al principio del nivel.'], null, () => empezarNivel(mapaId)); return; }
         multar();
       });
     });
@@ -2924,16 +2981,18 @@
         location.reload();
       },
     };
-    // Panel de hitos y registro de pruebas: solo existe con el servidor local de pruebas (probar_juego.py).
+    // Panel de hitos y registro de pruebas: solo existe con el servidor local de pruebas (probar_juego.py), no al
+    // probar un nivel desde Comic Stage.
     const kit = document.createElement('script');
     kit.src = '/__pruebas/pruebas.js';
     kit.onerror = () => kit.remove();
-    document.head.appendChild(kit);
+    if (!PRUEBA) document.head.appendChild(kit);
   }
 
   // ------------------------------------------------------------------ puerta: al final, cuando todo está declarado
 
   function abrir() {
+    montarNiveles();
     if (window.CaravanMusica) window.CaravanMusica.desbloquear();
     $('puerta').hidden = true;
     $('juego').hidden = false;
@@ -2955,7 +3014,7 @@
     return Promise.race([listo, new Promise((ok) => setTimeout(ok, 6000))]);
   }
 
-  if (guardado.get(LLAVE) === window.CARAVAN_CLAVE) abrir();
+  if (PRUEBA || guardado.get(LLAVE) === window.CARAVAN_CLAVE) abrir();
   $('form-clave').addEventListener('submit', async (e) => {
     e.preventDefault();
     const h = await huellaClave($('clave').value);

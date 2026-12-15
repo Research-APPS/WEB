@@ -188,6 +188,16 @@ window.CARAVAN = {
     { nombre: "Arlequín Brighella", rombos: ["#2a9d5c", "#ffcc00"] },
     { nombre: "Arlequina Zanni", rombos: ["#f08a24", "#7b3fbf"] },
   ],
+  // Tipos de enemigo para los niveles que se diseñan en Comic Stage (🎮 Niveles): cómo son, cuánto ven y qué dicen.
+  // El nivel solo dice el tipo, dónde está y su ruta; lo demás sale de aquí.
+  enemigos: {
+    operario: { nombre: "Operario", vision: 4, frase: "Sigue currando, novato. Aquí no se para.",
+      aspecto: { pelo: "#555", piel: "#f1c79a", camisa: "#2f4f8a", pantalon: "#2f3f8a", gorra: "#f3c53b" } },
+    vigilante: { nombre: "Vigilante", vision: 5, frase: "Zona roja. Si no tienes autorización, ni la mires.",
+      aspecto: { pelo: "#222", piel: "#e9b58c", camisa: "#3a3a44", pantalon: "#2a2a30", gorra: "#d8312a" } },
+    inaba: { nombre: "Arlequín del INABA", vision: 6, frase: "Control ambiental. No te muevas.",
+      aspecto: { pelo: "#1d1b24", piel: "#f4efe6", camisa: "#7b3fbf", arlequin: ["#7b3fbf", "#ffcc00"], pantalon: "#1d1b24", chip: true, bufon: ["#7b3fbf", "#ffcc00"] } },
+  },
   policia: { nombre: "Arlequín del INABA", aspecto: { pelo: "#1d1b24", piel: "#f4efe6", camisa: "#7b3fbf", arlequin: ["#7b3fbf", "#ffcc00"], pantalon: "#1d1b24", chip: true, bufon: ["#7b3fbf", "#ffcc00"] } },
   prota: { pelo: "#4fd04a", punta: true, piel: "#f1c79a", camisa: "arcoiris", pantalon: "#2f3f8a" },
 

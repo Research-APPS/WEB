@@ -10,11 +10,14 @@ tonta» para que no entre cualquiera que pase por ahí, no una protección de ve
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 SRC = ROOT / "juego_src" / "caravan"
 COMPETENCIAS = ROOT / "content" / "competencias" / "competencias.json"
+# Niveles diseñados en Comic Stage (🎮 Niveles) y volcados aquí con «Volcar a WEB»: un JSON por nivel.
+NIVELES = ROOT / "content" / "juego" / "niveles"
 
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
@@ -52,6 +55,12 @@ def build_juego(docs: Path, write_text) -> Path:
     # /tecnologia/competencias/, para que el juego no dependa de otra ruta del sitio.
     competencias = (COMPETENCIAS).read_text(encoding="utf-8")
     write_text(dst / "competencias" / "competencias.json", competencias)
+    # Niveles: todos en un solo script (window.CaravanNiveles), en orden de nombre de archivo.
+    niveles = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(NIVELES.glob("*.json"))] if NIVELES.is_dir() else []
+    texto = ("// Niveles diseñados en Comic Stage (🎮 Niveles). Lo genera build_site.py: no se edita a mano.\n"
+             f"window.CaravanNiveles = {json.dumps(niveles, ensure_ascii=False)};\n")
+    versiones["niveles.js"] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
+    write_text(dst / "niveles.js", texto)
     html = (SRC / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
     html = html.replace("__MUSICA_V__", musica.hexdigest()[:10]).replace("__MUNDO_V__", mundo.hexdigest()[:10])
     html = html.replace("__COMPETENCIAS_V__", hashlib.sha256(competencias.encode("utf-8")).hexdigest()[:10])
