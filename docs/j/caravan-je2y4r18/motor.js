@@ -72,6 +72,57 @@
 
   const enTerminal = () => !!(window.CaravanTerminal && window.CaravanTerminal.abierto);
 
+  // Teclas pulsadas, discretas en una esquina (feedback de pruebas): teclado, botones táctiles y mando. Una pastilla por
+  // tecla, encendida mientras se mantiene y que se apaga sola al soltarla. Las teclas sin uso salen tenues. K la oculta.
+  const Teclas = (() => {
+    const caja = $('teclas');
+    const NOMBRE = { a: 'A', b: 'B', radio: 'radio', menu: 'menú', mapa: 'mapa', movil: 'móvil', cielo: 'cielo', bici: 'bici',
+      pausa: 'pausa', palanca: 'palanca' };
+    const TXT = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ' ': 'Espacio', Enter: 'Intro', Escape: 'Esc',
+      Backspace: '⌫', Tab: 'Tab', Shift: '⇧', Control: 'Ctrl', Alt: 'Alt', Meta: '⌘' };
+    const MANDO = { a: '✕', b: '○', bici: '□', palanca: '△', radio: 'L1/R1', menu: 'Select', pausa: 'Start',
+      arriba: '↑', abajo: '↓', izquierda: '←', derecha: '→' };
+    const vivas = new Map();   // etiqueta → { el, timer }
+    let visible = guardado.get('caravan-teclas') !== '0';
+    if (caja) caja.hidden = !visible;
+    function on(etiqueta, accion, origen = '') {
+      if (!caja || !visible) return;
+      let v = vivas.get(etiqueta);
+      if (!v) {
+        const el = document.createElement('span');
+        el.className = 'tecla' + (accion ? '' : ' libre');
+        el.innerHTML = `${origen}<b></b>${accion && NOMBRE[accion] ? ' <i></i>' : ''}`;
+        el.querySelector('b').textContent = etiqueta;
+        if (el.querySelector('i')) el.querySelector('i').textContent = NOMBRE[accion];
+        caja.appendChild(el);
+        v = { el, timer: null };
+        vivas.set(etiqueta, v);
+        while (caja.children.length > 6) { const viejo = caja.firstChild; vivas.forEach((x, k) => { if (x.el === viejo) vivas.delete(k); }); viejo.remove(); }
+      }
+      clearTimeout(v.timer);
+      v.el.classList.add('on');
+    }
+    function off(etiqueta) {
+      const v = vivas.get(etiqueta);
+      if (!v) return;
+      v.el.classList.remove('on');
+      clearTimeout(v.timer);
+      v.timer = setTimeout(() => { v.el.remove(); vivas.delete(etiqueta); }, 900);
+    }
+    const teclaTxt = (k) => TXT[k] || (k.length === 1 ? k.toUpperCase() : k);
+    return {
+      teclado: (e, accion, abajo) => (abajo ? on : off)(teclaTxt(e.key), accion),
+      tactil: (btn, accion, abajo) => (abajo ? on : off)(btn.textContent.trim() || accion, accion),
+      mando: (accion, abajo) => MANDO[accion] && (abajo ? on : off)('🎮' + MANDO[accion], accion),
+      alternar() {
+        visible = !visible;
+        guardado.set('caravan-teclas', visible ? '1' : '0');
+        if (caja) { caja.hidden = !visible; if (!visible) { caja.textContent = ''; vivas.clear(); } }
+        rotulo(visible ? '⌨ Teclas pulsadas: visibles (K para ocultarlas)' : '⌨ Teclas pulsadas: ocultas (K para verlas)', 1600);
+      },
+    };
+  })();
+
   const Entrada = (() => {
     const TECLAS = {
       ArrowUp: 'arriba', w: 'arriba', W: 'arriba', ArrowDown: 'abajo', s: 'abajo', S: 'abajo',
@@ -82,21 +133,26 @@
     };
     const BOTONES = ['arriba', 'abajo', 'izquierda', 'derecha', 'a', 'b', 'radio', 'menu', 'mapa', 'movil', 'cielo', 'bici', 'pausa', 'palanca'];
     const teclado = {}, tactil = {}, retenido = {};   // retenido: toques más cortos que un fotograma
-    let ahora = {}, antes = {}, ultima = null, joy = null, palanca = null, gatillos = { gas: 0, freno: 0 };
+    let ahora = {}, antes = {}, ultima = null, joy = null, palanca = null, gatillos = { gas: 0, freno: 0 }, mandoAntes = {};
 
     const pulsar = (origen, n, v) => { origen[n] = v; if (v) { retenido[n] = true; if (DIRS[n]) ultima = n; } };
     window.addEventListener('keydown', (e) => {
+      const escribiendo = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (!$('juego').hidden && !enTerminal() && !escribiendo && !e.repeat && !e.metaKey && !e.ctrlKey) {
+        if (e.key === 'k' || e.key === 'K') { Teclas.alternar(); return; }
+        Teclas.teclado(e, TECLAS[e.key], true);
+      }
       const n = TECLAS[e.key]; if (!n || $('juego').hidden || enTerminal()) return;
       if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
       e.preventDefault(); if (!e.repeat) pulsar(teclado, n, true);
     });
-    window.addEventListener('keyup', (e) => { const n = TECLAS[e.key]; if (n) teclado[n] = false; });
+    window.addEventListener('keyup', (e) => { Teclas.teclado(e, TECLAS[e.key], false); const n = TECLAS[e.key]; if (n) teclado[n] = false; });
     window.addEventListener('blur', () => { for (const k in teclado) teclado[k] = false; });
 
     document.querySelectorAll('.tactil button').forEach((btn) => {
       const n = btn.dataset.tecla;
-      const on = (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); btn.classList.add('pulsado'); pulsar(tactil, n, true); };
-      const off = () => { btn.classList.remove('pulsado'); tactil[n] = false; };
+      const on = (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); btn.classList.add('pulsado'); pulsar(tactil, n, true); Teclas.tactil(btn, n, true); };
+      const off = () => { btn.classList.remove('pulsado'); tactil[n] = false; Teclas.tactil(btn, n, false); };
       btn.addEventListener('pointerdown', on);
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, off));
       btn.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -169,6 +225,8 @@
       actualizar() {
         antes = ahora;
         const m = mando();
+        for (const n of BOTONES) if (!!m[n] !== !!mandoAntes[n]) Teclas.mando(n, !!m[n]);   // solo botones del mando
+        mandoAntes = { ...m };
         digital(joy, m); digital(palanca, m);
         ahora = {};
         for (const n of BOTONES) {

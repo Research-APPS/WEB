@@ -29,6 +29,17 @@ body {
   line-height: 1.2; padding: 4px 10px; background: #14121ad9;
   border: 2px solid #f2ead8; border-radius: 4px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .rotulo.visible { opacity: 1; }
+/* Teclas pulsadas (K): discretas arriba a la izquierda, sin tapar el juego ni recibir clics */
+.teclas { position: absolute; left: 6px; top: 6px; display: flex; flex-wrap: wrap; gap: 3px; max-width: 55%; pointer-events: none;
+  line-height: 1.1; font-size: 11px; z-index: 3; }
+.teclas[hidden] { display: none; }
+.tecla { padding: 2px 5px; border-radius: 3px; background: #14121a99; color: #f2ead8; border: 1px solid #f2ead855;
+  opacity: .45; transition: opacity .6s, background .15s; white-space: nowrap; }
+.tecla.on { opacity: .9; background: #2c2836d9; border-color: #f2ead8aa; transition: opacity .05s; }
+.tecla b { font-weight: 700; }
+.tecla i { font-style: normal; opacity: .7; }
+.tecla.libre { border-style: dashed; }
+.tecla.libre.on { opacity: .55; }
 
 /* Diálogo: texto a la izquierda, retrato y nombre a la derecha (como en el boceto del pitch) */
 .dialogo { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; gap: 6px; line-height: 1.3; }
