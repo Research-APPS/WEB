@@ -225,7 +225,7 @@ def build_comics(comics, shell, write_text, docs: Path, crumbs_html, crumbs_json
         path = work["canonical_path"]
         canonical = abs_url(path)
         by_id = {e["id"]: e for e in doc["entities"]}
-        trail = [("Radio Micelio", "/"), ("Cómic", "/comic/"), (work["title"], None)]
+        trail = [("Radio Micelio", "/"), ("Lore", "/comic/"), (work["title"], None)]
         sections = "\n".join(_page_section(doc, p, by_id, docs, i == 0) for i, p in enumerate(doc["pages"]))
         toc = " · ".join(f'<a href="#{h(p["id"])}">Página {p["number"]}</a>' for p in doc["pages"])
         groups = ""

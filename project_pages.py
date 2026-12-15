@@ -47,16 +47,21 @@ def cards(profiles):
     ) + '</div>'
 
 
+# Para buscadores, cuando una rama no tiene texto propio: qué hay en la página, sin inventar nada.
+BRANCH_SUMMARY = {"banda": "Música de Radio Micelio: conciertos, integrantes y antiguos integrantes.",
+                  "comic": "Lore de Radio Micelio: capítulos del cómic, el videojuego CAR(A)VAN y personajes."}
+
+
 def branch_cards():
     return '''<div class="branch-grid">
       <a class="branch-card band-card" href="/banda/">
-        <span class="eyebrow">Música · integrantes</span><span class="branch-mark" aria-hidden="true">01 /</span>
-        <h2>La banda</h2><p>La formación actual y quienes pasaron por ella.</p>
+        <span class="branch-mark" aria-hidden="true">01 /</span>
+        <h2>Música</h2>
         <span class="branch-action">Entrar <span aria-hidden="true">↗</span></span>
       </a>
       <a class="branch-card comic-card" href="/comic/">
-        <span class="eyebrow">Personajes</span><span class="branch-mark" aria-hidden="true">02 /</span>
-        <h2>Cómic</h2><p>Personajes del cómic.</p>
+        <span class="branch-mark" aria-hidden="true">02 /</span>
+        <h2>Lore</h2>
         <span class="branch-action">Entrar <span aria-hidden="true">↗</span></span>
       </a>
     </div>'''
@@ -148,8 +153,9 @@ def project_graph(include_custom=True):
               "url": SITE_URL + "/", "description": SITE_DESCRIPTION,
               "rm:hasBranch": [ref("/id/banda"), ref("/id/comic")]}]
     for key, b in BRANCHES.items():
-        node = {"@id": abs_url(f"/id/{key}"), "@type": b["type"], "name": f"{b['label']} · Radio Micelio",
-                "description": b["description"], "url": abs_url(b["url"]),
+        node = {"@id": abs_url(f"/id/{key}"), "@type": b["type"],
+                "name": "Radio Micelio" if key == "banda" else f"{b['label']} · Radio Micelio",
+                "description": b["description"] or BRANCH_SUMMARY[key], "url": abs_url(b["url"]),
                 "rm:inProject": ref("/id/radio-micelio"), "subjectOf": ref(b["url"] + "ontologia/")}
         if key == "banda":
             node["member"] = [ref(entity_id(p)) for p in group_profiles("integrantes")]
@@ -233,22 +239,21 @@ def build_project(shell, write_text, write_json, docs, crumbs_html, crumbs_jsonl
     spotlight = (f'<a class="spotlight" href="{featured["url"]}"><div class="spotlight-portrait">{portrait(featured)}</div>'
                  f'<div><span class="eyebrow">Ficha</span><h2>{h(featured["nombre"])}</h2>'
                  f'<p>{h(featured["descripcion"])}</p></div><span aria-hidden="true">↗</span></a>')
-    page("/", "La banda y el cómic", SITE_DESCRIPTION,
-         '<section class="home-hero"><h1 class="home-brand">Radio Micelio</h1>'
-         '<p class="home-tagline">Una banda. Un cómic.</p></section>'
+    page("/", "Música y Lore", SITE_DESCRIPTION,
+         '<section class="home-hero"><h1 class="home-brand">Radio Micelio</h1></section>'
          + branch_cards() + spotlight
          + resources() + ontology_link("/ontologia/", "Ontología del proyecto"),
          nodes=[graph[0], {"@id": SITE_URL + "/#website", "@type": "WebSite", "name": "Radio Micelio", "url": SITE_URL + "/", "about": ref("/id/radio-micelio")}])
 
     for key, b in BRANCHES.items():
-        body = f'<p class="eyebrow">Radio Micelio · {"Música" if key == "banda" else "Historias"}</p><h1>{b["label"]}</h1><p class="lead">{b["description"]}</p>'
+        body = f'<p class="eyebrow">Radio Micelio</p><h1>{b["label"]}</h1>' + (f'<p class="lead">{h(b["description"])}</p>' if b["description"] else "")
         body += (branch_extra or {}).get(key, "")  # lo propio de la rama primero: en el cómic, los capítulos antes que los personajes
         for group, g in GROUPS.items():
             if g["branch"] == key:
                 body += f'<section class="roster-section"><div class="section-heading"><h2><a href="{g["url"]}">{g["label"]}</a></h2><span>{len(group_profiles(group)):02d}</span></div>{cards(group_profiles(group))}</section>'
         body += ontology_link(b["url"] + "ontologia/", f"Ontología · {b['label']}")
         branch_node = next(n for n in graph if n["@id"] == abs_url(f"/id/{key}"))
-        page(b["url"], b["label"], b["description"], body,
+        page(b["url"], b["label"], b["description"] or BRANCH_SUMMARY[key], body,
              nodes=[branch_node, {"@id": abs_url(b["url"]), "@type": "CollectionPage", "name": b["label"],
                                   "about": ref(f"/id/{key}"), "isPartOf": ref("/"),
                                   "hasPart": [ref(g["url"]) for g in GROUPS.values() if g["branch"] == key]}]
@@ -370,7 +375,7 @@ def build_project(shell, write_text, write_json, docs, crumbs_html, crumbs_jsonl
         if p["id"] != "sismico":
             aliases[f"/proximamente/{p['id']}/"] = p["url"]
     for old, new in aliases.items():
-        page(old, "Esta ficha tiene una nueva dirección", "La banda y el cómic de Radio Micelio.",
+        page(old, "Esta ficha tiene una nueva dirección", "Música y Lore de Radio Micelio.",
              f'<h1>Esta ficha tiene una nueva dirección</h1><p><a href="{new}">Continuar</a></p>', canonical=new,
              extra_head=f'<meta http-equiv="refresh" content="0;url={new}">')
 

@@ -69,8 +69,12 @@ class JuegoPublicadoTests(unittest.TestCase):
         self.assertNotIn('rel="canonical"', html)
         self.assertNotIn(RUTA, (DOCS / "sitemap.xml").read_text(encoding="utf-8"))
         self.assertNotIn(RUTA, (DOCS / "robots.txt").read_text(encoding="utf-8"))
+        # Solo Lore enlaza al juego, avisando de que la contraseña viene con el cómic.
+        lore = DOCS / "comic" / "index.html"
+        self.assertIn(f'href="/{RUTA}/"', lore.read_text(encoding="utf-8"))
+        self.assertIn("La contraseña la tendrás si compras el cómic.", lore.read_text(encoding="utf-8"))
         for pagina in DOCS.rglob("*.html"):
-            if pagina.parent != DOCS / RUTA:
+            if pagina.parent != DOCS / RUTA and pagina != lore:
                 self.assertNotIn(RUTA, pagina.read_text(encoding="utf-8"), pagina)
 
 

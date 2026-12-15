@@ -2,7 +2,8 @@
 
 El juego es 100 % JS de cliente (canvas), como el Arcade y el Chess Lab. Las fuentes están en `juego_src/caravan/` y se
 copian tal cual a `docs/<RUTA>/`. La página no lleva `<link rel="canonical">` (así `build_sitemap` no la lista),
-lleva `noindex` y no se enlaza desde ninguna otra página: solo se llega por el QR del cómic.
+lleva `noindex` (no sale en buscadores). Se llega por el QR del cómic y por el enlace de Lore (`juego_html`), que avisa
+de que la contraseña viene con el cómic.
 
 Ojo: el repositorio es público, así que la ruta y la huella de la clave se pueden leer en el código. Es una «clave
 tonta» para que no entre cualquiera que pase por ahí, no una protección de verdad.
@@ -27,6 +28,13 @@ ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js
 
 def huella(texto: str) -> str:
     return hashlib.sha256(texto.strip().lower().encode("utf-8")).hexdigest()
+
+
+def juego_html() -> str:
+    """El enlace al juego en la portada de Lore (/comic/). El texto es el del autor."""
+    return (f'<section class="roster-section" id="videojuego"><div class="section-heading"><h2>Videojuego</h2></div>'
+            f'<a class="spotlight" href="/{RUTA}/"><div><h2>CAR(A)VAN</h2>'
+            f'<p>La contraseña la tendrás si compras el cómic.</p></div><span aria-hidden="true">↗</span></a></section>')
 
 
 def build_juego(docs: Path, write_text) -> Path:

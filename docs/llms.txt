@@ -1,19 +1,15 @@
 # Radio Micelio
 
-> Radio Micelio: la banda y el cómic. Música, personajes e historias conectadas. Radio Micelio fusiona grunge, funk y jazz en una historia de antihéroes, naturaleza y resistencia, que lleva al escenario y al cómic.
+> Radio Micelio fusiona Grunge, Funk y Jazz en una historia de antihéroes, naturaleza y resistencia, que llevamos al escenario … ¡y al cómic!
 
-Radio Micelio es a la vez una banda de música y un cómic: los integrantes de la banda son también personajes de la historia. Autoría pública: Sísmico.
+## Música
 
-## La banda
-
-- [La banda](https://www.radiomicelio.es/banda/): Radio Micelio fusiona grunge, funk y jazz en una historia de antihéroes, naturaleza y resistencia, que lleva al escenario y al cómic.
-- [Integrantes](https://www.radiomicelio.es/banda/integrantes/): Sísmico (Sonido, sensores y captación acústica), Atómico Vaquero (Evolución), Amethystos (Botánica), Tamen (Nuevas redes).
+- [Música](https://www.radiomicelio.es/banda/)
+- [Integrantes](https://www.radiomicelio.es/banda/integrantes/): Sísmico, Atómico Vaquero, Amethystos, Tamen.
 - [Antiguos integrantes](https://www.radiomicelio.es/banda/antiguos-integrantes/): Basscolgado, Musitoxic, Miguel Mafias (el Muso), Will el púas, Tocarlos el niño Rave.
-- [Canal de YouTube @radiomicelio](https://www.youtube.com/@radiomicelio): directos y vídeos de la banda.
+- [Canal de YouTube @radiomicelio](https://www.youtube.com/@radiomicelio)
 
-## Conciertos
-
-Radio Micelio ha tocado en directo en Madrid (Sala Vesta, Fun House, Siroco y El Pez Gato) y en el Duality Fest '26. Aquí están sus 5 conciertos documentados desde marzo de 2024, con los vídeos del canal @radiomicelio y, cuando los hay, los anuncios de venta de entradas. Sísmico también ha tocado en solitario en el Stoner Club Experience.
+## [Conciertos](https://www.radiomicelio.es/banda/conciertos/)
 
 - [Duality Fest '26](https://www.radiomicelio.es/banda/conciertos/#concierto-2026-duality-fest): 2026.
 - [Stoner Club Experience](https://www.radiomicelio.es/banda/conciertos/#concierto-2026-stoner-club-experience): 2026.
@@ -22,23 +18,21 @@ Radio Micelio ha tocado en directo en Madrid (Sala Vesta, Fun House, Siroco y El
 - [Radio Micelio en Siroco](https://www.radiomicelio.es/banda/conciertos/#concierto-2024-12-21-siroco): 21 de diciembre de 2024, Siroco · Madrid.
 - [Radio Micelio en El Pez Gato](https://www.radiomicelio.es/banda/conciertos/#concierto-2024-03-el-pez-gato): marzo de 2024, El Pez Gato · Madrid.
 
-## El cómic
+## Lore
 
-- [Cómic](https://www.radiomicelio.es/comic/): Las historias y los personajes del cómic de Radio Micelio.
+- [Lore](https://www.radiomicelio.es/comic/)
+- [El despertar de Sísmico](https://www.radiomicelio.es/comic/el-despertar-de-sismico/): capítulo del cómic.
+- [CAR(A)VAN](https://www.radiomicelio.es/j/caravan-je2y4r18/): videojuego. La contraseña la tendrás si compras el cómic.
 - [Personajes](https://www.radiomicelio.es/comic/personajes/): Marza, Daphne Rockmore, Solfa, Jhonny, Aro, Gab, Foca 1, Caballo 1, Cobaya 1, Cobaya 2, Cobaya n-1.
-- [El despertar de Sísmico](https://www.radiomicelio.es/comic/el-despertar-de-sismico/): capítulo del cómic, 3 páginas.
-
-## Wiki
-
-- [El medio](https://www.radiomicelio.es/atlas/medio/): agua, aire, bosque y energía, contados como procesos vivos.
 
 ## Datos abiertos
 
-- [Ontología del proyecto](https://www.radiomicelio.es/ontologia/): grafo JSON-LD con la banda, los personajes, los conciertos y sus relaciones.
-- [ontology.jsonld](https://www.radiomicelio.es/ontology.jsonld): el grafo completo en JSON-LD.
+- [Ontología del proyecto](https://www.radiomicelio.es/ontologia/)
+- [ontology.jsonld](https://www.radiomicelio.es/ontology.jsonld)
 - [Mapa del sitio](https://www.radiomicelio.es/sitemap.xml)
 
 ## Optional
 
-- [Utilidades](https://www.radiomicelio.es/utilidades/): herramientas de dibujo y perspectiva.
-- [Arcade](https://www.radiomicelio.es/arcade/): juegos clásicos en el navegador.
+- [El medio](https://www.radiomicelio.es/atlas/medio/)
+- [Utilidades](https://www.radiomicelio.es/utilidades/)
+- [Arcade](https://www.radiomicelio.es/arcade/)

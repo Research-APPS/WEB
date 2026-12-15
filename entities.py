@@ -14,7 +14,8 @@ from arcade_data import GAMES as ARCADE_GAMES
 
 SITE_URL = "https://www.radiomicelio.es"
 SITE_NAME = "Radio Micelio"
-SITE_DESCRIPTION = "Radio Micelio: la banda y el cómic. Música, personajes e historias conectadas."
+# Texto de la propia banda (anuncio del concierto en la Fun House, 29-11-2025), tal cual.
+SITE_DESCRIPTION = "Radio Micelio fusiona Grunge, Funk y Jazz en una historia de antihéroes, naturaleza y resistencia, que llevamos al escenario … ¡y al cómic!"
 RM_VOCAB = f"{SITE_URL}/vocab/"
 SCHEMA_CONTEXT = {
     "@vocab": "https://schema.org/",
@@ -427,6 +428,6 @@ def published_domains():
 
 
 NAV_SECTIONS = [
-    {"id": "banda", "label": "La banda", "href": "/banda/"},
-    {"id": "comic", "label": "Cómic", "href": "/comic/"},
+    {"id": "banda", "label": "Música", "href": "/banda/"},
+    {"id": "comic", "label": "Lore", "href": "/comic/"},
 ]

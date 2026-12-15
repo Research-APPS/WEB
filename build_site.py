@@ -3,7 +3,7 @@ Genera el sitio estático completo en docs/ (GitHub Pages).
 
     python3 build_site.py
 
-La banda y el cómic son las dos ramas principales. El contenido editable
+Música y Lore son las dos ramas principales. El contenido editable
 vive en content/personajes.json. Se conservan las URLs de recursos y las
 antiguas fichas redirigen a las actuales; /id/... identifica entidades JSON-LD.
 """
@@ -39,9 +39,9 @@ from project_data import BRANCHES, GROUPS, PROFILES, group_profiles
 from project_pages import EN_CONSTRUCCION, build_project, project_graph
 from comic_pages import COMIC_CSS, build_comics, comic_cards, load_comics
 from conciertos import fecha_texto as conciertos_fecha
-from conciertos import CONCIERTOS_CSS, PAGE as CONCIERTOS_PAGE, build_conciertos, conciertos_html, load_conciertos, resumen as conciertos_resumen
+from conciertos import CONCIERTOS_CSS, PAGE as CONCIERTOS_PAGE, build_conciertos, conciertos_html, load_conciertos
 from utilidades_pages import build_utilidades, utilidades_css
-from juego_pages import build_juego
+from juego_pages import RUTA as JUEGO_RUTA, build_juego, juego_html
 from informatica_pages import build_informatica
 from competencias_pages import build_competencias
 
@@ -571,7 +571,7 @@ def page_shell(
     </main>
     <footer class="site">
       <a href="https://www.radiomicelio.es">Radio Micelio</a> ·
-      La banda y el cómic ·
+      Música y Lore ·
       Contenido bajo CC BY 4.0 ·
       <a href="/ontologia/">Ontología del proyecto</a>
       · <a href="/editor/">Editor</a>
@@ -1966,43 +1966,39 @@ def build_robots():
 
 
 def build_llms(comics):
-    """/llms.txt (llmstxt.org): qué es Radio Micelio, en texto llano y con enlaces, para que un asistente lo cite bien."""
+    """/llms.txt (llmstxt.org): Radio Micelio en texto llano y con enlaces, para que un asistente lo cite bien. Solo
+    contenido real: el texto de la propia banda, nombres, fechas, salas y enlaces; ninguna descripción inventada."""
     def url(path):
         return SITE_URL + path
-    band = [p for p in group_profiles("integrantes")]
-    former = [p for p in group_profiles("antiguos-integrantes")]
     gigs = load_conciertos()
-    lines = ["# Radio Micelio", "",
-             f"> {SITE_DESCRIPTION} {BRANCHES['banda']['description']}", "",
-             "Radio Micelio es a la vez una banda de música y un cómic: los integrantes de la banda son también "
-             "personajes de la historia. Autoría pública: Sísmico.", "",
-             "## La banda", "",
-             f"- [La banda]({url('/banda/')}): {BRANCHES['banda']['description']}",
-             f"- [Integrantes]({url('/banda/integrantes/')}): " + ", ".join(f"{p['nombre']} ({p['descripcion'].rstrip('.')})" for p in band) + ".",
-             f"- [Antiguos integrantes]({url('/banda/antiguos-integrantes/')}): " + ", ".join(p["nombre"] for p in former) + ".",
-             f"- [Canal de YouTube @radiomicelio](https://www.youtube.com/@radiomicelio): directos y vídeos de la banda.", ""]
+    lines = ["# Radio Micelio", "", f"> {SITE_DESCRIPTION}", "",
+             "## Música", "",
+             f"- [Música]({url('/banda/')})",
+             f"- [Integrantes]({url('/banda/integrantes/')}): " + ", ".join(p["nombre"] for p in group_profiles("integrantes")) + ".",
+             f"- [Antiguos integrantes]({url('/banda/antiguos-integrantes/')}): "
+             + ", ".join(p["nombre"] for p in group_profiles("antiguos-integrantes")) + ".",
+             "- [Canal de YouTube @radiomicelio](https://www.youtube.com/@radiomicelio)", ""]
     if gigs:
-        lines += ["## Conciertos", "", conciertos_resumen(gigs), ""]
+        lines += [f"## [Conciertos]({url(CONCIERTOS_PAGE)})", ""]
         for c in gigs:
             where = " · ".join(x for x in (c.get("sala"), c.get("ciudad")) if x)
             extra = f" Con {', '.join(c['cartel'])}." if c.get("cartel") else ""
             lines.append(f"- [{c['titulo']}]({url(CONCIERTOS_PAGE)}#concierto-{c['id']}): {conciertos_fecha(c['fecha'])}"
                          + (f", {where}" if where else "") + "." + extra + (f" {c['nota']}" if c.get("nota") else ""))
         lines.append("")
-    lines += ["## El cómic", "",
-              f"- [Cómic]({url('/comic/')}): {BRANCHES['comic']['description']}",
+    lines += ["## Lore", "",
+              f"- [Lore]({url('/comic/')})"]
+    lines += [f"- [{c['work']['title']}]({url(c['work']['canonical_path'])}): capítulo del cómic." for c in comics]
+    lines += [f"- [CAR(A)VAN]({url('/' + JUEGO_RUTA + '/')}): videojuego. La contraseña la tendrás si compras el cómic.",
               f"- [Personajes]({url('/comic/personajes/')}): " + ", ".join(p["nombre"] for p in group_profiles("personajes")) + "."]
-    lines += [f"- [{c['work']['title']}]({url(c['work']['canonical_path'])}): capítulo del cómic, {len(c['pages'])} páginas."
-              for c in comics]
-    lines += ["", "## Wiki", "",
-              f"- [El medio]({url('/atlas/medio/')}): agua, aire, bosque y energía, contados como procesos vivos.",
-              "", "## Datos abiertos", "",
-              f"- [Ontología del proyecto]({url('/ontologia/')}): grafo JSON-LD con la banda, los personajes, los conciertos y sus relaciones.",
-              f"- [ontology.jsonld]({url('/ontology.jsonld')}): el grafo completo en JSON-LD.",
+    lines += ["", "## Datos abiertos", "",
+              f"- [Ontología del proyecto]({url('/ontologia/')})",
+              f"- [ontology.jsonld]({url('/ontology.jsonld')})",
               f"- [Mapa del sitio]({url('/sitemap.xml')})", "",
               "## Optional", "",
-              f"- [Utilidades]({url('/utilidades/')}): herramientas de dibujo y perspectiva.",
-              f"- [Arcade]({url('/arcade/')}): juegos clásicos en el navegador.", ""]
+              f"- [El medio]({url('/atlas/medio/')})",
+              f"- [Utilidades]({url('/utilidades/')})",
+              f"- [Arcade]({url('/arcade/')})", ""]
     write_text(DOCS / "llms.txt", "\n".join(lines))
 
 
@@ -2060,7 +2056,7 @@ def build():
     build_404()
     build_graph_data()
     build_ontology_jsonld()
-    build_project(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, branch_extra={"comic": comic_cards(comics), "banda": conciertos_html(load_conciertos())})
+    build_project(page_shell, write_text, write_json, DOCS, crumbs_html, crumbs_jsonld, branch_extra={"comic": comic_cards(comics) + juego_html(), "banda": conciertos_html(load_conciertos())})
     build_comics(comics, page_shell, write_text, DOCS, crumbs_html, crumbs_jsonld)
     build_conciertos(page_shell, write_text, DOCS, crumbs_html, crumbs_jsonld)
     build_juego(DOCS, write_text)  # ruta oculta con clave: sin canonical, fuera del sitemap

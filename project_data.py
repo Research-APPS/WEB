@@ -6,15 +6,17 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).parent
+# Texto de la propia banda (anuncio del concierto en la Fun House, 29-11-2025), tal cual. Es también SITE_DESCRIPTION.
+BAND_TEXT = ("Radio Micelio fusiona Grunge, Funk y Jazz en una historia de antihéroes, naturaleza y resistencia, "
+             "que llevamos al escenario … ¡y al cómic!")
 BRANCHES = {
-    "banda": {"label": "La banda", "url": "/banda/", "type": "MusicGroup",
-              "description": "Radio Micelio fusiona grunge, funk y jazz en una historia de antihéroes, naturaleza y "
-                             "resistencia, que lleva al escenario y al cómic.",
+    # Solo texto real: la descripción de la música es la de la propia banda (BAND_TEXT); el lore no lleva
+    # ninguna inventada.
+    "banda": {"label": "Música", "url": "/banda/", "type": "MusicGroup", "description": BAND_TEXT,
               "genre": ["Grunge", "Funk", "Jazz"],
               # Perfiles propios comprobados: el canal de YouTube y la ficha de artista en Amazon Music.
               "sameAs": ["https://www.youtube.com/@radiomicelio", "https://www.amazon.com/music/player/artists/B0D5MHC3D2/radio-micelio"]},
-    "comic": {"label": "Cómic", "url": "/comic/", "type": "ComicSeries",
-              "description": "Las historias y los personajes del cómic de Radio Micelio."},
+    "comic": {"label": "Lore", "url": "/comic/", "type": "ComicSeries", "description": ""},
 }
 GROUPS = {
     "integrantes": {"label": "Integrantes", "branch": "banda", "url": "/banda/integrantes/"},

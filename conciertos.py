@@ -1,5 +1,5 @@
-"""Conciertos de la banda: la página /banda/conciertos/ (con sus vídeos y los anuncios de venta de entradas), un
-resumen en /banda/ y cada concierto como schema:MusicEvent en el grafo.
+"""Conciertos: la página /banda/conciertos/ (con sus vídeos y los anuncios de venta de entradas), la lista en /banda/
+(Música) y cada concierto como schema:MusicEvent en el grafo. Ninguna frase inventada: solo datos.
 
 Los datos están en content/banda/conciertos.json y solo llevan lo comprobado. Si no sabemos el día o la sala, se deja
 vacío: la fecha puede ser «AAAA», «AAAA-MM» o «AAAA-MM-DD». Con una fecha incompleta, «orden» (AAAA-MM-DD) solo sirve
@@ -103,24 +103,9 @@ def _y(items: list[str]) -> str:
 
 
 def resumen(conciertos: list[dict]) -> str:
-    """Una o dos frases con lo que dicen los datos, para la página, su descripción y llms.txt."""
-    banda = [c for c in conciertos if c.get("quien", "banda") == "banda"]
-    if not banda:
-        return ""
-    salas: dict[str, list[str]] = {}
-    for c in banda:
-        if c.get("sala") and c.get("ciudad") and c["sala"] not in salas.setdefault(c["ciudad"], []):
-            salas[c["ciudad"]].append(c["sala"])
-    sitios = [f"en {ciudad} ({_y(s)})" for ciudad, s in salas.items() if s]
-    festivales = [f"en el {c['titulo']}" for c in banda if not c.get("sala")]
-    donde = _y(sitios + festivales)
-    primero = min((c.get("orden") or c["fecha"]) for c in banda)
-    texto = (f"Radio Micelio ha tocado en directo {donde}. Aquí están sus {len(banda)} conciertos documentados desde "
-             f"{fecha_texto(primero[:7])}, con los vídeos del canal @radiomicelio y, cuando los hay, los anuncios de venta de entradas.")
-    solo = [c for c in conciertos if c.get("quien") == "sismico"]
-    if solo:
-        texto += f" Sísmico también ha tocado en solitario en {_y(['el ' + c['titulo'] for c in solo])}."
-    return texto
+    """Para buscadores: dónde, sin frases inventadas (nombres de salas y festivales, tal cual)."""
+    sitios = list(dict.fromkeys(c.get("sala") or c["titulo"] for c in conciertos if c.get("quien", "banda") == "banda"))
+    return f"Conciertos de Radio Micelio: {_y(sitios)}." if sitios else ""
 
 
 # ── HTML ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -163,13 +148,12 @@ def conciertos_html(conciertos: list[dict]) -> str:
         for c in conciertos)
     return (f'<section class="roster-section" id="conciertos"><div class="section-heading"><h2><a href="{PAGE}">Conciertos</a></h2>'
             f'<span>{len(conciertos):02d}</span></div><ul class="gig-list">{filas}</ul>'
-            f'<p class="gig-more"><a href="{PAGE}">Todos los conciertos, con sus vídeos →</a></p></section>')
+            f'<p class="gig-more"><a href="{PAGE}">Conciertos y vídeos →</a></p></section>')
 
 
 # ── Grafo ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def video_node(v: dict) -> dict:
     return {"@id": abs_url(PAGE) + f"#video-{v['id']}", "@type": "VideoObject", "name": v["titulo"],
-            "description": f"{TIPOS_VIDEO[v['tipo']]} de Radio Micelio: {v['titulo']}.",
             "thumbnailUrl": miniatura(v["id"]), "uploadDate": v["subido"], "duration": iso_duracion(v["segundos"]),
             "url": video_url(v["id"]), "embedUrl": f"https://www.youtube.com/embed/{v['id']}", "inLanguage": "es"}
 
@@ -186,9 +170,8 @@ def concierto_nodes(conciertos: list[dict]) -> list[dict]:
                 "performer": [{"@id": abs_url(performer), "name": nombre}]
                              + [{"@type": "MusicGroup", "name": n} for n in c.get("cartel", [])],
                 "url": abs_url(PAGE) + f"#concierto-{c['id']}", "inLanguage": "es"}
-        node["description"] = c.get("nota") or (
-            f"{nombre} en directo" + (f" en {c['sala']}" if c.get("sala") else f" en {c['titulo']}")
-            + (f" ({c['ciudad']})" if c.get("ciudad") else "") + f", {fecha_texto(c['fecha'])}.")
+        if c.get("nota"):
+            node["description"] = c["nota"]
         if c.get("sala"):
             place = {"@type": "Place", "name": c["sala"]}
             if c.get("ciudad"):
@@ -219,7 +202,7 @@ def build_conciertos(shell, write_text, docs: Path, crumbs_html, crumbs_jsonld, 
     conciertos = load_conciertos() if conciertos is None else conciertos
     if not conciertos:
         return
-    trail = [("Radio Micelio", "/"), ("La banda", "/banda/"), ("Conciertos", None)]
+    trail = [("Radio Micelio", "/"), ("Música", "/banda/"), ("Conciertos", None)]
     intro = resumen(conciertos)
     events = concierto_nodes(conciertos)
     page = {"@id": abs_url(PAGE), "@type": "CollectionPage", "name": "Conciertos de Radio Micelio", "url": abs_url(PAGE),
@@ -230,12 +213,10 @@ def build_conciertos(shell, write_text, docs: Path, crumbs_html, crumbs_jsonld, 
                                                for i, e in enumerate(events, start=1)]}}
     body = (crumbs_html(trail)
             + '<p class="eyebrow">Radio Micelio · Música</p><h1>Conciertos</h1>'
-            + f'<p class="lead">{h(intro)}</p>'
             + f'<div class="gigs">{"".join(concierto_html(c) for c in conciertos)}</div>'
-            + f'<p class="gig-more">Más directos en el canal <a href="{CANAL}" rel="noopener" target="_blank">@radiomicelio</a>.</p>')
+            + f'<p class="gig-more">YouTube: <a href="{CANAL}" rel="noopener" target="_blank">@radiomicelio</a></p>')
     first_video = next((v["id"] for c in conciertos for v in c.get("videos", [])), None)
-    corta = intro.split(". ")[0].rstrip(".") + "."   # la primera frase: lo que cabe en un resultado de búsqueda
-    html = shell(title="Conciertos · La banda · Radio Micelio", description=corta, canonical=abs_url(PAGE),
+    html = shell(title="Conciertos · Música · Radio Micelio", description=intro, canonical=abs_url(PAGE),
                  body_html=body, jsonld_obj={"@context": "https://schema.org", "@graph": [page, *events, crumbs_jsonld(trail)]},
                  active_nav="/banda/", active_section="banda", active_path=PAGE, body_class="page-project",
                  image=miniatura(first_video) if first_video else None)

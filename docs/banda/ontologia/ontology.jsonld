@@ -10,7 +10,7 @@
   },
   "@id": "https://www.radiomicelio.es/banda/ontologia/",
   "@type": "CreativeWork",
-  "name": "Ontología · La banda",
+  "name": "Ontología · Música",
   "isPartOf": {
     "@id": "https://www.radiomicelio.es/ontologia/"
   },
@@ -20,7 +20,7 @@
       "@type": "CreativeWork",
       "name": "Radio Micelio",
       "url": "https://www.radiomicelio.es/",
-      "description": "Radio Micelio: la banda y el cómic. Música, personajes e historias conectadas.",
+      "description": "Radio Micelio fusiona Grunge, Funk y Jazz en una historia de antihéroes, naturaleza y resistencia, que llevamos al escenario … ¡y al cómic!",
       "rm:hasBranch": [
         {
           "@id": "https://www.radiomicelio.es/id/banda"
@@ -33,8 +33,8 @@
     {
       "@id": "https://www.radiomicelio.es/id/banda",
       "@type": "MusicGroup",
-      "name": "La banda · Radio Micelio",
-      "description": "Radio Micelio fusiona grunge, funk y jazz en una historia de antihéroes, naturaleza y resistencia, que lleva al escenario y al cómic.",
+      "name": "Radio Micelio",
+      "description": "Radio Micelio fusiona Grunge, Funk y Jazz en una historia de antihéroes, naturaleza y resistencia, que llevamos al escenario … ¡y al cómic!",
       "url": "https://www.radiomicelio.es/banda/",
       "rm:inProject": {
         "@id": "https://www.radiomicelio.es/id/radio-micelio"
@@ -107,8 +107,8 @@
     {
       "@id": "https://www.radiomicelio.es/id/comic",
       "@type": "ComicSeries",
-      "name": "Cómic · Radio Micelio",
-      "description": "Las historias y los personajes del cómic de Radio Micelio.",
+      "name": "Lore · Radio Micelio",
+      "description": "Lore de Radio Micelio: capítulos del cómic, el videojuego CAR(A)VAN y personajes.",
       "url": "https://www.radiomicelio.es/comic/",
       "rm:inProject": {
         "@id": "https://www.radiomicelio.es/id/radio-micelio"
@@ -695,7 +695,6 @@
       ],
       "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2026-duality-fest",
       "inLanguage": "es",
-      "description": "Radio Micelio en directo en Duality Fest '26, 2026.",
       "image": [
         "https://i.ytimg.com/vi/SvCru9qPTGg/hqdefault.jpg",
         "https://i.ytimg.com/vi/-1768ddVVW8/hqdefault.jpg"
@@ -705,7 +704,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-SvCru9qPTGg",
           "@type": "VideoObject",
           "name": "Radio Micelio - Duality Fest '26",
-          "description": "Directo de Radio Micelio: Radio Micelio - Duality Fest '26.",
           "thumbnailUrl": "https://i.ytimg.com/vi/SvCru9qPTGg/hqdefault.jpg",
           "uploadDate": "2026-12-07",
           "duration": "PT42M58S",
@@ -717,7 +715,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video--1768ddVVW8",
           "@type": "VideoObject",
           "name": "Entrevista para Duality Fest '26",
-          "description": "Entrevista de Radio Micelio: Entrevista para Duality Fest '26.",
           "thumbnailUrl": "https://i.ytimg.com/vi/-1768ddVVW8/hqdefault.jpg",
           "uploadDate": "2026-12-04",
           "duration": "PT5M9S",
@@ -742,7 +739,6 @@
       ],
       "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2026-stoner-club-experience",
       "inLanguage": "es",
-      "description": "Sísmico en directo en Stoner Club Experience, 2026.",
       "image": [
         "https://i.ytimg.com/vi/m_zO6klW_c0/hqdefault.jpg"
       ],
@@ -751,7 +747,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-m_zO6klW_c0",
           "@type": "VideoObject",
           "name": "Sísmico improvisando en el Stoner Club Experience",
-          "description": "Directo de Radio Micelio: Sísmico improvisando en el Stoner Club Experience.",
           "thumbnailUrl": "https://i.ytimg.com/vi/m_zO6klW_c0/hqdefault.jpg",
           "uploadDate": "2026-05-11",
           "duration": "PT5M33S",
@@ -780,7 +775,6 @@
       ],
       "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2026-03-13-sala-vesta",
       "inLanguage": "es",
-      "description": "Radio Micelio en directo en Sala Vesta (Madrid), 13 de marzo de 2026.",
       "location": {
         "@type": "Place",
         "name": "Sala Vesta",
@@ -800,7 +794,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video--K-aPbOGPb4",
           "@type": "VideoObject",
           "name": "Magnosfiera Local - Sala Vesta 2026",
-          "description": "Corto de Radio Micelio: Magnosfiera Local - Sala Vesta 2026.",
           "thumbnailUrl": "https://i.ytimg.com/vi/-K-aPbOGPb4/hqdefault.jpg",
           "uploadDate": "2026-03-14",
           "duration": "PT2M45S",
@@ -812,7 +805,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-pUO3ho3BHHE",
           "@type": "VideoObject",
           "name": "El Vaquero Atómico - Vesta 2026",
-          "description": "Corto de Radio Micelio: El Vaquero Atómico - Vesta 2026.",
           "thumbnailUrl": "https://i.ytimg.com/vi/pUO3ho3BHHE/hqdefault.jpg",
           "uploadDate": "2026-03-14",
           "duration": "PT59S",
@@ -893,7 +885,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-E7TZHxqX3ag",
           "@type": "VideoObject",
           "name": "Directo Fun House '25",
-          "description": "Directo de Radio Micelio: Directo Fun House '25.",
           "thumbnailUrl": "https://i.ytimg.com/vi/E7TZHxqX3ag/hqdefault.jpg",
           "uploadDate": "2026-01-22",
           "duration": "PT45M19S",
@@ -905,7 +896,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-ClQYELlAxD8",
           "@type": "VideoObject",
           "name": "Kale Barroko - live Fun House 29Nov2025",
-          "description": "Corto de Radio Micelio: Kale Barroko - live Fun House 29Nov2025.",
           "thumbnailUrl": "https://i.ytimg.com/vi/ClQYELlAxD8/hqdefault.jpg",
           "uploadDate": "2025-12-02",
           "duration": "PT53S",
@@ -937,7 +927,6 @@
       ],
       "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2024-12-21-siroco",
       "inLanguage": "es",
-      "description": "Radio Micelio en directo en Siroco (Madrid), 21 de diciembre de 2024.",
       "location": {
         "@type": "Place",
         "name": "Siroco",
@@ -955,7 +944,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-Zm3O8IR8vmw",
           "@type": "VideoObject",
           "name": "Directo en Siroco 21 diciembre 2024",
-          "description": "Directo de Radio Micelio: Directo en Siroco 21 diciembre 2024.",
           "thumbnailUrl": "https://i.ytimg.com/vi/Zm3O8IR8vmw/hqdefault.jpg",
           "uploadDate": "2024-12-22",
           "duration": "PT43M28S",
@@ -980,7 +968,6 @@
       ],
       "url": "https://www.radiomicelio.es/banda/conciertos/#concierto-2024-03-el-pez-gato",
       "inLanguage": "es",
-      "description": "Radio Micelio en directo en El Pez Gato (Madrid), marzo de 2024.",
       "location": {
         "@type": "Place",
         "name": "El Pez Gato",
@@ -1000,7 +987,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-9DgbVSRvMP4",
           "@type": "VideoObject",
           "name": "Live El Pez Gato 2024",
-          "description": "Directo de Radio Micelio: Live El Pez Gato 2024.",
           "thumbnailUrl": "https://i.ytimg.com/vi/9DgbVSRvMP4/hqdefault.jpg",
           "uploadDate": "2024-12-22",
           "duration": "PT36M38S",
@@ -1012,7 +998,6 @@
           "@id": "https://www.radiomicelio.es/banda/conciertos/#video-tj_2ZUFo3tY",
           "@type": "VideoObject",
           "name": "El Vaquero Atómico (live)",
-          "description": "Corto de Radio Micelio: El Vaquero Atómico (live).",
           "thumbnailUrl": "https://i.ytimg.com/vi/tj_2ZUFo3tY/hqdefault.jpg",
           "uploadDate": "2024-05-23",
           "duration": "PT4M0S",

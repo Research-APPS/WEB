@@ -91,10 +91,10 @@ class SeoGeoTest(unittest.TestCase):
         self.assertIn("Disallow: /editor/", robots)
         self.assertNotIn("caravan", robots)                 # la ruta oculta del juego no se anuncia
         llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
-        self.assertTrue(llms.startswith("# Radio Micelio\n\n> "))
-        self.assertIn("## Conciertos", llms)
+        self.assertTrue(llms.startswith("# Radio Micelio\n\n> Radio Micelio fusiona Grunge, Funk y Jazz"))   # texto de la banda
+        self.assertIn("## [Conciertos](", llms)
         self.assertIn("Sala Vesta", llms)
-        self.assertNotIn("caravan", llms)
+        self.assertIn("La contraseña la tendrás si compras el cómic.", llms)
 
     def test_sitemap_con_fechas_reales(self):
         import re
