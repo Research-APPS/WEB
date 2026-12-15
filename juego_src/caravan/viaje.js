@@ -384,8 +384,11 @@ window.CaravanViaje = (() => {
     // Sucursales de InventRolla: se entra a pie por la puerta sur; dentro, la nave con el grupo electrógeno.
     for (const rec of recintos) {
       if (!rec.puerta) continue;
-      mapa.puertas.push({ x: rec.puerta.x, y: rec.puerta.y, a: `inv-${rec.id}`, ax: 9, ay: 11, dir: 'arriba' });
-      extra[`inv-${rec.id}`] = rec.tipo === 'taller' ? mapaTaller(rec, cfg) : mapaInventRolla(rec, cfg);
+      const dentro = rec.tipo === 'taller' ? mapaTaller(rec, cfg) : mapaInventRolla(rec, cfg);
+      // se aparece justo encima de la puerta de salida del interior (la nave y el taller no miden lo mismo)
+      const sal = dentro.puertas[0];
+      mapa.puertas.push({ x: rec.puerta.x, y: rec.puerta.y, a: `inv-${rec.id}`, ax: sal.x, ay: sal.y - 1, dir: 'arriba' });
+      extra[`inv-${rec.id}`] = dentro;
     }
     const [s, w, n] = datos.caja;
     const mundo = { cfg, k, cols, filas, g, leer, carreteras, rios, pueblos, recintos, sitios, zonas, senales, mapa,

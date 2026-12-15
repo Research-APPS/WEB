@@ -827,6 +827,9 @@ class RecadosTests(unittest.TestCase):
         self.assertEqual(talleres[0]["pueblo"], "Mérida")
         js = (SRC / "viaje.js").read_text(encoding="utf-8")
         self.assertIn("id: 'bill-taller'", js)
+        # la puerta de fuera deja dentro del interior que toque (el taller es más bajo que la nave de InventRolla)
+        self.assertIn("ax: sal.x, ay: sal.y - 1", js)
+        self.assertNotIn("ax: 9, ay: 11", js)
         self.assertGreater(self.r["taller"]["precio"], 0)
 
     def test_suenos_son_el_texto_del_comic(self):
