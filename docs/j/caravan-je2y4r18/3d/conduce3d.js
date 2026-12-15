@@ -10,7 +10,7 @@
 // sitio): el relieve plano, los edificios, los árboles, los caminos de tierra, los charcos de barro y el ancho de los ríos.
 //
 // Motor: three.js 0.187 (MIT), copiado tal cual en vendor/.
-import * as THREE from './vendor/three-0.187.0/three.module.js';
+import * as THREE from './vendor/three-0.187.0/three.min.js';
 
 const $ = (id) => document.getElementById(id);
 const PRUEBA = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -20,9 +20,9 @@ const CARRIL = 3.5, MED = 4;            // ancho de carril; media mediana de las
 const RIO = 7, ORILLA = 13;             // medio ancho del río y hasta dónde llega el barro de la orilla (inventado)
 const CEL = 100;                        // celdas del índice de carreteras (m)
 const TROZO = 700;                      // trozos de campo generados (m)
-const RADIO_TROZOS = 3;                 // trozos a cada lado del tuyo
+let RADIO_TROZOS = 3;                   // trozos a cada lado del tuyo (según la calidad)
 const PIEZA = 48;                       // puntos por pieza de carretera (~1,2 km)
-const CARGA = 2600, DESCARGA = 3400;    // distancia a la que se montan y se desmontan las piezas
+let CARGA = 2600, DESCARGA = 3400;      // distancia a la que se montan y se desmontan las piezas (según la calidad)
 const LEJOS = 2400;                     // niebla y horizonte
 
 // Superficies: velocidad máxima (fracción de VMAX), agarre lateral, resistencia y cuánto frena si entras más rápido.
@@ -1184,19 +1184,123 @@ function volverACarretera() {
   }
 }
 
+// ------------------------------------------------------------------ calidad y rendimiento
+// Tres niveles. En «automática» baja sola si van menos de 24 fps dos medidas seguidas. La última medida se guarda
+// (caravan3d-rendimiento) y sale en el menú, para saber cómo va en cada móvil.
+
+const CALIDADES = {
+  baja:  { px: 0.75, sombra: 0, carga: 1700, descarga: 2300, trozos: 2, lejos: 1500 },
+  media: { px: 1, sombra: 1024, carga: 2200, descarga: 2900, trozos: 2, lejos: 2000 },
+  alta:  { px: 2, sombra: 2048, carga: 2600, descarga: 3400, trozos: 3, lejos: 2400 },
+};
+const ORDEN = ['baja', 'media', 'alta'];
+const leerLS = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
+const ponerLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* modo privado */ } };
+let calidadElegida = leerLS('caravan3d-calidad', 'auto'), calidad = null, verFps = leerLS('caravan3d-fps', '0') === '1';
+if (!CALIDADES[calidadElegida]) calidadElegida = 'auto';
+function aplicarCalidad(id) {
+  const q = CALIDADES[id]; calidad = id;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, q.px));
+  sol.castShadow = q.sombra > 0;
+  if (q.sombra && sol.shadow.mapSize.x !== q.sombra) { sol.shadow.mapSize.set(q.sombra, q.sombra); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }
+  CARGA = q.carga; DESCARGA = q.descarga; RADIO_TROZOS = q.trozos;
+  scene.fog.far = q.lejos; scene.fog.near = Math.min(260, q.lejos * 0.15);
+  camara.far = q.lejos + 300; camara.updateProjectionMatrix();
+  cupula.scale.setScalar((q.lejos + 250) / LEJOS);
+  trozoActual = '';
+  ajustar();
+}
+const calidadInicial = () => (calidadElegida !== 'auto' ? calidadElegida : movil ? 'media' : 'alta');
+aplicarCalidad(calidadInicial());
+const medida = { n: 0, t: 0, calentar: 3, bajos: 0, fps: 0 };
+function medir(dtReal) {
+  if (medida.calentar > 0) { medida.calentar -= dtReal; return; }     // los primeros segundos montan el mundo
+  medida.n++; medida.t += dtReal;
+  if (medida.t < 2) return;
+  const fps = medida.fps = medida.n / medida.t; medida.n = 0; medida.t = 0;
+  ponerLS('caravan3d-rendimiento', JSON.stringify({ fps: Math.round(fps), calidad, pantalla: `${innerWidth}×${innerHeight}`,
+    dpr: devicePixelRatio, movil, fecha: new Date().toISOString().slice(0, 16) }));
+  if (verFps) { $('fps').hidden = false; $('fps').textContent = `${Math.round(fps)} fps · calidad ${calidad}`; }
+  if (calidadElegida !== 'auto') return;
+  if (fps < 24) {
+    if (++medida.bajos >= 2 && calidad !== 'baja') {
+      const n = ORDEN[ORDEN.indexOf(calidad) - 1];
+      aplicarCalidad(n); medida.bajos = 0; medida.calentar = 3;
+      avisar(`Calidad ${n}: con ${Math.round(fps)} fps no iba fluido`, 2400);
+    }
+  } else medida.bajos = 0;
+}
+function pintarRendimiento() {
+  let r = null;
+  try { r = JSON.parse(leerLS('caravan3d-rendimiento', 'null')); } catch (e) { /* nada */ }
+  $('rendimiento').textContent = r ? `Última medida: ${r.fps} fps con calidad ${r.calidad} (${r.pantalla}${r.movil ? ', móvil' : ''}, ${r.fecha.replace('T', ' ')}).` : 'Aún no hay medida de fps en este navegador.';
+}
+$('calidad').value = calidadElegida;
+$('calidad').addEventListener('change', (e) => { calidadElegida = e.target.value; ponerLS('caravan3d-calidad', calidadElegida); aplicarCalidad(calidadInicial()); });
+$('ver-fps').checked = verFps;
+$('ver-fps').addEventListener('change', (e) => { verFps = e.target.checked; ponerLS('caravan3d-fps', verFps ? '1' : '0'); $('fps').hidden = !verFps; });
+
+// ------------------------------------------------------------------ tu partida (nucleo/partida.js)
+// Si la partida del juego ya tiene la furgo, se sigue con ella: empiezas donde está y, al volver al 2D, la furgo se
+// queda donde la dejes aquí, con la hora que haya pasado. Las salidas de prueba no tocan la partida.
+
+const Partida = window.CaravanPartida, Cielo = window.CaravanCielo;
+let enPartida = false;
+function puebloCercano(x, z, max = 30000) {
+  let mejor = null, dm = max;
+  for (const p of W.pueblos) { const d = Math.hypot(p.x - x, p.z - z); if (d < dm) { dm = d; mejor = p; } }
+  return mejor;
+}
+function montarTuPartida() {
+  const p = Partida && Partida.leer();
+  if (!Partida || !Partida.conFurgo(p)) return;
+  const m = Partida.furgoEnMetros(p);
+  let punto, texto;
+  if (m) {
+    const c = carreteraCerca(m.x, m.z, 400), pb = puebloCercano(m.x, m.z);
+    punto = { x: m.x, z: m.z, a: m.a, exacto: true };
+    texto = `La furgo${c ? ` en la ${c.v.ref}` : ' en el campo'}${pb ? `, cerca de ${pb.nombre}` : ''}`;
+  } else {
+    const nombre = Partida.ciudadDe(p), pb = W.pueblos.find((q) => q.nombre === nombre);
+    if (!pb) return;
+    punto = { x: pb.x, z: pb.z };
+    texto = `Estás en ${nombre}: sales a su carretera (las ciudades en 3D llegan más adelante)`;
+  }
+  const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `▶ Seguir tu partida<small>${texto}</small>`;
+  b.addEventListener('click', () => { iniciarSonido(); enPartida = true; if (Cielo) Cielo.cargar(p.reloj); empezar(punto); });
+  $('tu-partida-botones').appendChild(b);
+  $('tu-partida').hidden = false;
+  $('salidas-titulo').textContent = 'O una prueba suelta (no toca tu partida):';
+}
+function salidaDePrueba(punto) { iniciarSonido(); enPartida = false; if (Cielo) Cielo.cargar(); empezar(punto); }
+function volverAl2D() {
+  const p = Partida && Partida.leer();
+  if (p && enPartida) { Partida.desde3D(p, { x: coche.x, z: coche.z, a: coche.a, reloj: Cielo ? Cielo.guardar() : undefined }); Partida.escribir(p); }
+  jugando = false;
+  location.href = '../';
+}
+
 let jugando = false, ultimo = 0, empezado = false;
 function abrirMenu() {
   jugando = false;
   $('juego').hidden = true; $('salida').hidden = false;
+  pintarRendimiento();
   const seguir = document.getElementById('seguir');
   if (!seguir) {
     const b = document.createElement('button'); b.id = 'seguir'; b.type = 'button'; b.innerHTML = '▶ Seguir conduciendo';
     b.addEventListener('click', () => empezar());
     $('salidas-lista').prepend(b);
+    const v = document.createElement('button'); v.id = 'volver-2d'; v.type = 'button'; v.innerHTML = '⇦ Volver al 2D<small>con la furgo donde está</small>';
+    v.addEventListener('click', volverAl2D);
+    $('salidas-lista').prepend(v);
   }
+  $('volver-2d').hidden = !enPartida;
 }
 function empezar(punto) {
-  if (punto) {
+  if (punto && punto.exacto) {
+    Object.assign(coche, { x: punto.x, z: punto.z, a: punto.a || 0, vx: 0, vz: 0, giro: 0, yaw: 0, atascado: 0, hundir: 0 });
+    trozoActual = '';
+  } else if (punto) {
     // sin carretera grande cerca (los datos solo traen autovías y nacionales): se empieza en el sitio, campo a través
     if (punto.rapida === false || !colocar(punto.x, punto.z, true)) {
       const c = carreteraCerca(punto.x, punto.z, 1500);
@@ -1206,6 +1310,8 @@ function empezar(punto) {
     trozoActual = '';
   }
   $('salida').hidden = true; $('puerta').hidden = true; $('juego').hidden = false;
+  $('b-2d').hidden = !enPartida;
+  medida.calentar = 3; medida.n = medida.t = 0;
   ajustar();
   actualizarPiezas(coche.x, coche.z, true); rellenarTrozos(coche.x, coche.z); moverSuelo(coche.x, coche.z); revisarSitios();
   if (!empezado) { for (let i = 0; i < 22; i++) { const c = { malla: hacerCoche(i), v: null, x: 0, z: 0, a: 0, vel: 0 }; scene.add(c.malla); trafico.push(c); } empezado = true; }
@@ -1223,7 +1329,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && jug
 let sitiosT = 0;
 function bucle(ahora) {
   if (!jugando) return;
-  const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
+  const dtReal = Math.max(0, (ahora - ultimo) / 1000), dt = Math.min(0.05, dtReal); ultimo = ahora;
+  medir(dtReal);
+  if (Cielo) Cielo.avanzar(dt);                                 // el reloj del juego: 1 s = 1 min
   const ent = leerEntrada();
   let r = { vF: 0, vR: 0 };
   for (let s = 0; s < 2; s++) r = fisica(dt / 2, ent);
@@ -1275,15 +1383,17 @@ async function cargarMundo() {
     const p = W.pueblos.find((q) => q.nombre === s.pueblo);
     if (!p) continue;
     const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${p.nombre}<small>${s.texto}</small>`;
-    b.addEventListener('click', () => { iniciarSonido(); empezar({ x: p.x, z: p.z }); });
+    b.addEventListener('click', () => salidaDePrueba({ x: p.x, z: p.z }));
     lista.appendChild(b);
   }
   const e = W.espacios.find((q) => q.aparcamiento);
   if (e) {
     const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `Campamento WTF<small>${e.nombre}</small>`;
-    b.addEventListener('click', () => { iniciarSonido(); empezar({ x: e.x, z: e.z, rapida: false }); });
+    b.addEventListener('click', () => salidaDePrueba({ x: e.x, z: e.z, rapida: false }));
     lista.appendChild(b);
   }
+  montarTuPartida();
+  pintarRendimiento();
   $('cargando').hidden = true; $('salidas').hidden = false;
 }
 function tablaSuperficies() {
@@ -1298,6 +1408,7 @@ $('b-menu').addEventListener('click', (e) => { e.currentTarget.blur(); abrirMenu
 $('b-camara').addEventListener('click', (e) => { e.currentTarget.blur(); cambiarCamara(); });
 $('b-carretera').addEventListener('click', (e) => { e.currentTarget.blur(); volverACarretera(); });
 $('b-sonido').addEventListener('click', (e) => { e.currentTarget.blur(); alternarSonido(); });
+$('b-2d').addEventListener('click', (e) => { e.currentTarget.blur(); volverAl2D(); });
 let guardada = null;
 try { guardada = localStorage.getItem('caravan-clave'); } catch (e) { /* modo privado */ }
 if (guardada === window.CARAVAN_CLAVE) abrirSalida();

@@ -344,6 +344,8 @@
       if (!P || escena || dialogo) return;
       if (P.abierta) P.cerrar(); else P.abrir('menu');
     });
+    // 🧪 3D: se guarda la partida antes de irse, para que la vista 3D empiece donde está la furgo
+    $('demo3d').addEventListener('click', () => { guardarPartida(); });
     // 🗺: el mapa (el botón de la esquina y el del minimapa), igual que M
     for (const id of ['mapa-boton', 'minimapa-abrir']) $(id).addEventListener('click', (e) => {
       e.currentTarget.blur();
@@ -616,7 +618,7 @@
   // transiciones) y al cerrar o cambiar de pestaña. Dura hasta que se borren los datos del sitio; además se pide
   // al navegador almacenamiento persistente para que no lo limpie él solo cuando le falte espacio.
 
-  const PARTIDA = 'caravan-partida-v1';
+  const PARTIDA = window.CaravanPartida ? window.CaravanPartida.CLAVE : 'caravan-partida-v1';   // nucleo/partida.js
   let ultimaGuardada = null, borrando = false;
 
   function leerPartida() {

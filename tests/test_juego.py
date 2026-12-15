@@ -42,7 +42,8 @@ class JuegoPublicadoTests(unittest.TestCase):
         html = (DOCS / RUTA / "index.html").read_text(encoding="utf-8")
         js = (SRC / "motor.js").read_text(encoding="utf-8")
         self.assertIn('id="reiniciar"', html)
-        self.assertIn("const PARTIDA = 'caravan-partida-v1'", js)
+        self.assertIn("CaravanPartida.CLAVE", js)
+        self.assertIn("CLAVE = 'caravan-partida-v1'", (SRC / "nucleo" / "partida.js").read_text(encoding="utf-8"))
         self.assertIn("navigator.storage.persist()", js)
 
     def test_musica(self):
@@ -1134,13 +1135,17 @@ class Demo3DTests(unittest.TestCase):
     def test_sin_dependencias_de_fuera_y_licencia(self):
         js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
         imports = re.findall(r"^import .* from '([^']+)'", js, re.M)
-        self.assertEqual(imports, ["./vendor/three-0.187.0/three.module.js"])
+        self.assertEqual(imports, ["./vendor/three-0.187.0/three.min.js"])
         for nombre in ("index.html", "conduce3d.js", "conduce3d.css"):
             texto = (SRC_3D / nombre).read_text(encoding="utf-8")
             self.assertNotRegex(texto, r"(src|href)=\"https?://", nombre)
         lic = (SRC_3D / "vendor" / "three-0.187.0" / "LICENSE").read_text(encoding="utf-8")
         self.assertIn("The MIT License", lic)
         self.assertIn("three.js authors", lic)
+        empaquetado = (SRC_3D / "vendor" / "three-0.187.0" / "three.min.js").read_text(encoding="utf-8")
+        self.assertIn("SPDX-License-Identifier: MIT", empaquetado[:200])
+        self.assertIn('"187"', empaquetado[:400])
+        self.assertNotRegex(empaquetado, r"^import |from ['\"]\./", "un solo archivo, sin imports")
         # no toca la partida del juego 2D: solo lee la clave
         self.assertNotIn("caravan-partida", js)
 
@@ -1157,4 +1162,40 @@ class Demo3DTests(unittest.TestCase):
         html = (SRC / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="demo3d"', html)
         self.assertIn('href="3d/"', html)
+
+    def test_puente_con_la_partida(self):
+        """nucleo/partida.js: la furgo pasa de píxeles 2D a metros 3D y vuelve al mismo sitio, con la hora."""
+        js = (SRC / "nucleo" / "partida.js").read_text(encoding="utf-8")
+        prueba = js + """
+        const P = window.CaravanPartida;
+        const p = { v: 2, mapa: 'espana', modo: 'furgo', flags: ['llaves'], reloj: 1000,
+                    furgo: { mapa: 'espana', x: 3200, y: 6400, ang: 1.5 }, jugador: { x: 0, y: 0, dir: 'arriba' } };
+        const m = P.furgoEnMetros(p);
+        P.desde3D(p, { x: m.x + 500, z: m.z, a: 0.25, reloj: 5000 });
+        const ciudad = { v: 2, flags: ['llaves'], furgo: { mapa: 'badajoz', x: 1, y: 1 } };
+        process.stdout.write(JSON.stringify({ m, p, sin: P.conFurgo({ v: 2, flags: [] }),
+                                              ciudad: [P.furgoEnMetros(ciudad), P.ciudadDe(ciudad)] }));
+        """
+        pre = "global.window={CARAVAN:{mundo:{id:'espana',metrosPorCasilla:500}}};"
+        r = json.loads(subprocess.run(["node", "-e", pre + prueba], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(r["m"], {"x": 100000, "z": 200000, "a": 1.5})
+        self.assertEqual((r["p"]["furgo"]["x"], r["p"]["furgo"]["y"], r["p"]["furgo"]["ang"]), (3216, 6400, 0.25))
+        self.assertEqual((r["p"]["jugador"]["x"], r["p"]["jugador"]["y"], r["p"]["jugador"]["dir"]), (201, 400, "arriba"))
+        self.assertEqual((r["p"]["modo"], r["p"]["reloj"]), ("furgo", 5000))
+        self.assertFalse(r["sin"])
+        self.assertEqual(r["ciudad"], [None, "Badajoz"])
+
+    def test_3d_sigue_tu_partida_y_mide_fps(self):
+        html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        for script in ("../datos.js?v=", "../nucleo/partida.js?v=", "../cielo.js?v="):
+            self.assertIn(script, html)
+        for ident in ('id="tu-partida"', 'id="b-2d"', 'id="calidad"', 'id="ver-fps"', 'id="rendimiento"', 'id="fps"', 'id="hora"'):
+            self.assertIn(ident, html)
+        self.assertIn("window.CaravanPartida", js)
+        self.assertIn("Partida.desde3D(", js)
+        self.assertIn("Cielo.avanzar(dt)", js)
+        self.assertIn("'caravan3d-rendimiento'", js)
+        for q in ("baja", "media", "alta"):
+            self.assertIn(f"  {q}:", js)
 

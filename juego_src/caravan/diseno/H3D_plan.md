@@ -81,6 +81,21 @@ y push cuando lo digas. El número de sesiones es orientativo.
 - Medidor de fps y presupuesto: 30 fps en un móvil medio. **Probar la demo en un móvil de verdad** antes de seguir.
 - three.js empaquetado (si se permite) y carga por trozos del mundo.
 
+**Estado (2026-12-15).** Hecho:
+- `nucleo/partida.js` (`window.CaravanPartida`): una sola partida para las dos vistas. Sigue en formato v1/v2; la v3 se
+  hará cuando la 3D tenga que guardar algo más que la furgo y la hora.
+- Puente: «🧪 3D» guarda y abre la 3D; «▶ Seguir tu partida» empieza donde está la furgo (o en la carretera de tu
+  ciudad si estás a pie); «2D» / «⇦ Volver al 2D» deja la furgo donde estés, con la hora que haya pasado (`cielo.js`
+  compartido). Las salidas de prueba no tocan la partida.
+- Calidad baja/media/alta (resolución, sombras, distancia de carga y niebla), automática por fps, y la última medida
+  guardada en el navegador y visible en el menú.
+- three.js empaquetado y minificado con esbuild: 749 KB en un archivo (antes 2,1 MB en dos), con la licencia MIT dentro.
+
+Pendiente:
+- La medida en un móvil de verdad.
+- La carga del mundo por trozos pasa a F2, con las teselas de OSM.
+- La salida de Mérida del 2D cae en el campo en 3D (la carretera 3D va suavizada): se cuadra en F1.
+
 ### Fase 1 · Carretera a la par con el 2D (2–3 sesiones)
 Todo lo que hoy pasa en `viaje.js`, en 3D:
 - Tráfico por carril con adelantamientos e intermitentes; roces y combo de derrapes (ya hay base en la demo).
