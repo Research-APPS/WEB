@@ -58,7 +58,7 @@ class ProjectTests(unittest.TestCase):
         for path in DOCS.rglob("*.html"):
             with self.subTest(page=str(path.relative_to(DOCS))):
                 parsed = PageParser(path.read_text(encoding="utf-8"))
-                if path.parent != DOCS / RUTA:  # el juego es una página oculta (noindex): sin JSON-LD
+                if not path.is_relative_to(DOCS / RUTA):  # el juego (y su demo 3D) son páginas ocultas (noindex): sin JSON-LD
                     self.assertTrue(parsed.jsonld, "Falta JSON-LD")
                 for link in parsed.links:
                     url = urlsplit(link)

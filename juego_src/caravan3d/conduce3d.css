@@ -1,0 +1,85 @@
+/* CAR(A)VAN 3D · demo de conducción */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #14121a; color: #f2ead8; font: 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+a { color: #ffd54a; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* Puerta y menú de salida */
+.puerta, .salida { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px; text-align: center; overflow: auto; }
+.salida { justify-content: flex-start; padding-top: max(24px, 6vh); }
+.puerta h1, .salida h1 { margin: 0; font-size: clamp(28px, 7vw, 52px); letter-spacing: .04em; color: #ffd54a; }
+.puerta h1 small, .salida h1 small { color: #ff3df0; font-size: .55em; }
+.sub { margin: 0; opacity: .8; max-width: 560px; }
+#form-clave { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+#form-clave input { font: inherit; padding: 8px 10px; border-radius: 6px; border: 2px solid #f2ead8aa; background: #1e1b26; color: #f2ead8; }
+#form-clave button, .salidas-lista button { padding: 8px 16px; border-radius: 6px; border: 0; background: #ffd54a; color: #14121a; font-weight: bold; }
+.error { width: 100%; color: #ff6b6b; margin: 0; }
+.cargando { opacity: .8; }
+.salidas p { margin: 4px 0 8px; }
+.salidas-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
+.salidas-lista button small { display: block; font-weight: normal; font-size: 11px; opacity: .75; }
+.leyenda { max-width: 640px; text-align: left; background: #1e1b26; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.leyenda summary { cursor: pointer; color: #ffd54a; }
+.leyenda ul { padding-left: 18px; }
+.leyenda table { border-collapse: collapse; width: 100%; }
+.leyenda th, .leyenda td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #f2ead822; }
+.leyenda td:nth-child(2) { text-align: right; }
+.nota { opacity: .7; font-size: 12px; }
+.creditos { max-width: 640px; font-size: 11px; opacity: .65; }
+.volver { margin: 0; }
+
+/* Juego */
+.juego { position: fixed; inset: 0; }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud-izq { position: absolute; left: max(10px, env(safe-area-inset-left)); top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 60vw; }
+.via, .superficie, .descubiertos { padding: 3px 8px; border-radius: 4px; background: #14121acc; font-size: clamp(11px, 1.8vw, 14px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.via:empty, .descubiertos:empty { display: none; }
+.via.autovia, .via.autopista { background: #1f4fa8; color: #fff; font-weight: bold; }
+.via.nacional { background: #c62828; color: #fff; font-weight: bold; }
+.superficie b { color: #ffd54a; }
+.minimapa { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 54px; width: clamp(110px, 20vw, 170px); height: auto; aspect-ratio: 1;
+  border-radius: 50%; box-shadow: 0 0 0 2px #14121a, 0 0 0 4px #f2ead8, 0 4px 14px #000a; background: #2a3020; }
+.derrape { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); font-size: clamp(16px, 3.4vw, 30px); font-weight: bold;
+  color: #ff3df0; text-shadow: 2px 2px 0 #14121a, -1px -1px 0 #14121a; white-space: nowrap; }
+.derrape small { color: #ffd54a; font-size: .7em; }
+.cartel { position: absolute; left: 50%; top: 26%; transform: translateX(-50%); background: #fff; color: #111; border: 5px solid #111;
+  outline: 3px solid #fff; padding: 6px 22px; font: bold clamp(18px, 4vw, 34px)/1.1 Arial, Helvetica, sans-serif; letter-spacing: .02em;
+  text-transform: uppercase; animation: cartel 2.6s ease forwards; position: absolute; overflow: hidden; }
+.cartel.fin::after { content: ""; position: absolute; left: -10%; top: 46%; width: 120%; height: 6px; background: #d32f2f; transform: rotate(-14deg); }
+@keyframes cartel { 0% { opacity: 0; transform: translate(-50%, -12px) scale(.9); } 12%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; } }
+.aviso { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); max-width: 90vw; text-align: center; font-size: clamp(12px, 2vw, 16px); }
+.aviso:not(:empty) { background: #14121add; padding: 6px 12px; border-radius: 6px; border: 2px solid #f2ead8; }
+.velocimetro { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: 12px; display: flex; flex-direction: column; align-items: flex-end;
+  text-shadow: 2px 2px 0 #14121a; }
+.velocimetro b { font-size: clamp(34px, 7vw, 64px); line-height: 1; color: #fff; }
+.velocimetro small { opacity: .85; }
+.tope { width: clamp(90px, 16vw, 150px); height: 6px; background: #14121a; border-radius: 3px; overflow: hidden; margin-top: 4px; box-shadow: 0 0 0 1px #f2ead866; }
+.tope span { display: block; height: 100%; width: 0; background: #ffd54a; }
+.botones-arriba { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; gap: 6px; }
+.botones-arriba button { width: 38px; height: 38px; border-radius: 8px; border: 2px solid #f2ead8aa; background: #14121acc; font-size: 17px; padding: 0; }
+
+/* Controles táctiles: solo con dedo */
+.tactil { display: none; position: absolute; inset: auto 0 0 0; padding: 10px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  justify-content: space-between; align-items: flex-end; pointer-events: none; }
+@media (pointer: coarse) {
+  .tactil { display: flex; }
+  .velocimetro { bottom: auto; top: 54px; right: auto; left: 50%; transform: translateX(-50%); align-items: center; }
+  .velocimetro b { font-size: 30px; }
+  .minimapa { top: 54px; }
+  .aviso { bottom: 34%; }
+}
+.tactil button { pointer-events: auto; touch-action: none; border-radius: 50%; border: 3px solid #f2ead8aa; background: #2c2836cc; color: #f2ead8; font-weight: bold; }
+.tactil button.pulsado { background: #ffd54a; color: #14121a; }
+.tactil-giro { display: flex; gap: 14px; }
+.tactil-giro button { width: 78px; height: 78px; font-size: 28px; }
+.tactil-pedales { display: flex; gap: 10px; align-items: flex-end; }
+.t-gas { width: 92px; height: 120px; border-radius: 18px !important; background: #2e7d32cc !important; }
+.t-gas.pulsado { background: #66bb6a !important; }
+.t-freno { width: 70px; height: 80px; border-radius: 14px !important; background: #c62828cc !important; }
+.t-freno.pulsado { background: #ef5350 !important; }
+.t-mano { width: 64px; height: 64px; font-size: 11px; background: #6a1b9acc !important; }
+.t-mano.pulsado { background: #ff3df0 !important; }

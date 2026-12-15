@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14121a">
+<title>CAR(A)VAN · demo 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%9A%90%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="conduce3d.css">
+</head>
+<body>
+<!-- Demo de conducción 3D con vista trasera. Es un apartado aparte: no comparte partida ni código con el juego 2D
+     (../), solo el mapa de carreteras (../mundo/) y la clave. -->
+<main id="puerta" class="puerta">
+  <h1>CAR(A)VAN <small>3D</small></h1>
+  <p class="sub">Demo de conducción · experimental</p>
+  <form id="form-clave" autocomplete="off">
+    <label for="clave">Clave del cómic</label>
+    <input id="clave" name="clave" type="password" autocapitalize="off" spellcheck="false" required>
+    <button type="submit">Entrar</button>
+    <p id="clave-error" class="error" role="alert" hidden>Esa no es. Mira bien el cómic.</p>
+  </form>
+  <p class="volver"><a href="../">← Volver al juego</a></p>
+</main>
+
+<main id="salida" class="salida" hidden>
+  <h1>CAR(A)VAN <small>3D</small></h1>
+  <p class="sub">Demo de conducción: carretera de verdad (OpenStreetMap), vista trasera, superficies con su agarre.</p>
+  <p id="cargando" class="cargando">Cargando el mapa de carreteras…</p>
+  <div id="salidas" class="salidas" hidden>
+    <p>¿Dónde empiezas?</p>
+    <div id="salidas-lista" class="salidas-lista"></div>
+  </div>
+  <details class="leyenda">
+    <summary>Controles y superficies</summary>
+    <ul>
+      <li><b>Teclado:</b> ↑ / W acelera · ↓ / S frena y marcha atrás · ← → / A D gira · Espacio: freno de mano (derrape) · C: cámara · R: volver a la carretera · M: sonido · Esc: menú</li>
+      <li><b>Mando:</b> gatillo derecho acelera, izquierdo frena · stick izquierdo gira · ✕ / A freno de mano · △ / Y cámara · □ / X volver a la carretera</li>
+      <li><b>Móvil:</b> ◀ ▶ giran, el pedal grande acelera, el pequeño frena; el botón de derrape es el freno de mano</li>
+    </ul>
+    <table>
+      <thead><tr><th>Superficie</th><th>Velocidad</th><th>Cómo va</th></tr></thead>
+      <tbody id="tabla-superficies"></tbody>
+    </table>
+    <p class="nota">Cifras orientativas, para ajustarlas jugando.</p>
+  </details>
+  <p class="creditos">Carreteras, ríos, pueblos, gasolineras y sitios: © colaboradores de OpenStreetMap (ODbL), IGN, Wikidata.
+    El terreno es plano; los edificios, árboles, caminos de tierra, charcos de barro y el ancho de los ríos son inventados (generados al vuelo).
+    Motor: three.js (licencia MIT).</p>
+  <p class="volver"><a href="../">← Volver al juego</a></p>
+</main>
+
+<main id="juego" class="juego" hidden>
+  <canvas id="lienzo" aria-label="Conducción en 3D"></canvas>
+  <div class="hud">
+    <div class="hud-izq">
+      <span id="via" class="via"></span>
+      <span id="superficie" class="superficie"></span>
+      <span id="descubiertos" class="descubiertos"></span>
+    </div>
+    <canvas id="minimapa" class="minimapa" width="320" height="320" aria-hidden="true"></canvas>
+    <div id="derrape" class="derrape" hidden></div>
+    <div id="cartel" class="cartel" hidden><span id="cartel-nombre"></span></div>
+    <div id="aviso" class="aviso" aria-live="polite"></div>
+    <div class="velocimetro"><b id="kmh">0</b><small>km/h</small><span class="tope"><span id="tope"></span></span></div>
+  </div>
+  <div class="botones-arriba">
+    <button type="button" id="b-menu" title="Menú (Esc)">☰</button>
+    <button type="button" id="b-camara" title="Cámara (C)">🎥</button>
+    <button type="button" id="b-carretera" title="Volver a la carretera (R)">↺</button>
+    <button type="button" id="b-sonido" title="Sonido (M)">🔇</button>
+  </div>
+  <div class="tactil" aria-hidden="true">
+    <div class="tactil-giro">
+      <button type="button" data-t="izq">◀</button>
+      <button type="button" data-t="der">▶</button>
+    </div>
+    <div class="tactil-pedales">
+      <button type="button" data-t="mano" class="t-mano">derrape</button>
+      <button type="button" data-t="freno" class="t-freno">freno</button>
+      <button type="button" data-t="gas" class="t-gas">gas</button>
+    </div>
+  </div>
+</main>
+
+<script>window.CARAVAN_CLAVE = "__CLAVE_SHA256__"; window.CARAVAN3D_MUNDO = "../__MUNDO_ARCHIVO__?v=__MUNDO_V__";</script>
+<script type="module" src="conduce3d.js"></script>
+</body>
+</html>

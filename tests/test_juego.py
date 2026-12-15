@@ -6,7 +6,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from juego_pages import ARCHIVOS, CLAVE, COMIC, RUTA, SRC, huella, suenos
+from juego_pages import ARCHIVOS, ARCHIVOS_3D, CLAVE, COMIC, MUNDO_3D, RUTA, SRC, SRC_3D, huella, suenos
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -1111,3 +1111,50 @@ class InformaticaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Demo3DTests(unittest.TestCase):
+    """Demo de conducción 3D: apartado aparte (<RUTA>/3d/), con la misma clave, sin CDN y sin tocar la partida del 2D."""
+
+    def test_publicada_con_clave_y_sin_indexar(self):
+        html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
+        self.assertIn(huella(CLAVE), html)
+        self.assertIn('name="robots" content="noindex, nofollow"', html)
+        self.assertNotIn("rel=\"canonical\"", html)
+        for marca in ("__CLAVE_SHA256__", "__MUNDO_ARCHIVO__", "__MUNDO_V__"):
+            self.assertNotIn(marca, html)
+        self.assertRegex(html, r'"\.\./mundo/a5\.json\?v=[0-9a-f]{10}"')
+        for nombre in ARCHIVOS_3D:
+            self.assertTrue((DOCS / RUTA / "3d" / nombre).exists(), nombre)
+        self.assertRegex(html, r'"conduce3d\.js\?v=[0-9a-f]{10}"')
+        # el mapa que lee es el mismo que publica el juego
+        self.assertIn(f'archivo: "{MUNDO_3D}"', (SRC / "datos.js").read_text(encoding="utf-8"))
+        self.assertTrue((DOCS / RUTA / MUNDO_3D).exists())
+
+    def test_sin_dependencias_de_fuera_y_licencia(self):
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        imports = re.findall(r"^import .* from '([^']+)'", js, re.M)
+        self.assertEqual(imports, ["./vendor/three-0.187.0/three.module.js"])
+        for nombre in ("index.html", "conduce3d.js", "conduce3d.css"):
+            texto = (SRC_3D / nombre).read_text(encoding="utf-8")
+            self.assertNotRegex(texto, r"(src|href)=\"https?://", nombre)
+        lic = (SRC_3D / "vendor" / "three-0.187.0" / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("The MIT License", lic)
+        self.assertIn("three.js authors", lic)
+        # no toca la partida del juego 2D: solo lee la clave
+        self.assertNotIn("caravan-partida", js)
+
+    def test_superficies_de_la_tabla(self):
+        """Las velocidades relativas de la tabla de diseño (orientativas, para ajustarlas jugando)."""
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        esperado = {"autovia": 1.00, "nacional": 0.85, "calle": 0.70, "tierra": 0.60, "campo": 0.40, "barro": 0.25}
+        for clave, vel in esperado.items():
+            m = re.search(rf"^  {clave}: +\{{ nombre: '[^']+', vel: ([0-9.]+)", js, re.M)
+            self.assertIsNotNone(m, clave)
+            self.assertAlmostEqual(float(m.group(1)), vel, msg=clave)
+
+    def test_enlace_desde_el_juego(self):
+        html = (SRC / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="demo3d"', html)
+        self.assertIn('href="3d/"', html)
+

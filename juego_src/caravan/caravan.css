@@ -145,6 +145,7 @@ body.en-escena .rotulo { top: 6px; bottom: auto; z-index: 8; }
 .mini { font: inherit; font-size: 11px; padding: 2px 8px; color: #f2ead8; background: #14121a99; border: 1px solid #f2ead855;
   border-radius: 4px; opacity: .55; cursor: pointer; }
 .mini:hover { opacity: 1; }
+a.mini { text-decoration: none; }
 #musica-boton[aria-pressed="false"] { text-decoration: line-through; }
 
 /* Joystick táctil (sustituye a la cruceta) */

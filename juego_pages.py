@@ -24,6 +24,12 @@ RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.e
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
 ARCHIVOS = ("index.html", "caravan.css", "datos.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js")
+# Demo de conducción 3D (vista trasera): un apartado aparte en <RUTA>/3d/, con la misma clave. No comparte código ni
+# partida con el juego; lee el mapa de carreteras que ya publica el juego (../mundo/). three.js va copiado en vendor/.
+SRC_3D = ROOT / "juego_src" / "caravan3d"
+ARCHIVOS_3D = ("index.html", "conduce3d.css", "conduce3d.js", "vendor/three-0.187.0/three.module.js",
+               "vendor/three-0.187.0/three.core.js", "vendor/three-0.187.0/LICENSE")
+MUNDO_3D = "mundo/a5.json"
 # El cómic publicado (lo vuelca Comic Stage): de él salen los sueños de la furgo.
 COMIC = ROOT / "content" / "comic"
 
@@ -97,9 +103,27 @@ def build_juego(docs: Path, write_text) -> Path:
              f"window.CaravanSuenos = {json.dumps(suenos(), ensure_ascii=False)};\n")
     versiones["suenos.js"] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
     write_text(dst / "suenos.js", texto)
+    build_juego_3d(docs, write_text, mundo.hexdigest()[:10])
     html = (SRC / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
     html = html.replace("__MUSICA_V__", musica.hexdigest()[:10]).replace("__MUNDO_V__", mundo.hexdigest()[:10])
     html = html.replace("__COMPETENCIAS_V__", hashlib.sha256(competencias.encode("utf-8")).hexdigest()[:10])
     for nombre, v in versiones.items():
         html = html.replace(f'"{nombre}"', f'"{nombre}?v={v}"')
+    return write_text(dst / "index.html", html)
+
+
+def build_juego_3d(docs: Path, write_text, mundo_v: str) -> Path:
+    """La demo 3D en docs/<RUTA>/3d/: los archivos tal cual, con la huella de la clave y versiones contra la caché."""
+    dst = docs / RUTA / "3d"
+    versiones = {}
+    for nombre in ARCHIVOS_3D:
+        if nombre == "index.html":
+            continue
+        texto = (SRC_3D / nombre).read_text(encoding="utf-8")
+        versiones[nombre] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
+        write_text(dst / nombre, texto)
+    html = (SRC_3D / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
+    html = html.replace("__MUNDO_ARCHIVO__", MUNDO_3D).replace("__MUNDO_V__", mundo_v)
+    for nombre in ("conduce3d.css", "conduce3d.js"):
+        html = html.replace(f'"{nombre}"', f'"{nombre}?v={versiones[nombre]}"')
     return write_text(dst / "index.html", html)
