@@ -111,7 +111,7 @@ window.CaravanPantallas = (() => {
     { id: 'competencias', txt: '✦ Competencias', tecla: '' },
     { id: 'movil', txt: '📱 Móvil', tecla: 'T' },
     { id: 'cielo', txt: '☀ Mirar al cielo', tecla: 'V' },
-    { id: 'dormir', txt: '🛏 Dormir en la furgo', tecla: '' },
+    { id: 'dormir', txt: '🛏 Dormir (de día, esperas a la noche)', tecla: 'N' },
     { id: 'comandos', txt: '⌨ Comandos', tecla: '' },
   ];
   let sel = 0, menuPausa = false;
@@ -122,6 +122,7 @@ window.CaravanPantallas = (() => {
       <p class="menu-hora">${C() && C().t !== null ? `${C().fecha()} · ${C().hora()}` : ''}</p>
       ${OPCIONES.map((o, i) => `<button type="button" role="menuitem" data-op="${o.id}" class="${i === sel ? 'sel' : ''}">${o.txt}${o.tecla ? `<kbd>${o.tecla}</kbd>` : ''}</button>`).join('')}
       ${hartometro()}
+      ${encargos()}
       ${p && p.record ? `<p class="menu-record">Récord de esquiva: ${p.record.toLocaleString('es-ES')}</p>` : ''}</div>`);
     raiz.querySelectorAll('[data-op]').forEach((b) => b.addEventListener('click', () => elegir(b.dataset.op)));
     return true;
@@ -131,6 +132,12 @@ window.CaravanPantallas = (() => {
     const hs = J && J.hartos ? J.hartos().filter((h) => h.valor >= 1) : [];
     if (!hs.length) return '';
     return `<p class="menu-harto">😤 Hartómetro: ${hs.map((h) => `${h.nombre} <span class="harto-caja"><span style="width:${Math.round(h.valor)}%"></span></span> ${Math.round(h.valor)} %`).join(' · ')}</p>`;
+  }
+  // Lo que te han pedido en sueños Atómico, Sísmico, Tamen y Amethystos (recados.js).
+  function encargos() {
+    const R = window.CaravanRecados, ls = R && R.suenos ? R.suenos().filter((e) => e.tarea) : [];
+    if (!ls.length) return '';
+    return `<p class="menu-harto">🌙 Encargos de los sueños: ${ls.map((e) => `${e.nombre}: ${e.tarea.texto} (${Math.min(e.lleva, e.tarea.n)}/${e.tarea.n})`).join(' · ')}</p>`;
   }
   function teclaMenu(n) {
     if (n === 'b' || n === 'menu' || n === 'pausa') return cerrar();
@@ -163,7 +170,9 @@ window.CaravanPantallas = (() => {
     ['Radio de la furgo', 'R', 'L1 o R1', '📻'],
     ['Palanca: sales, das la vuelta a la furgo y apartas los coches que te encajonan', 'Q', '△', '🔧'],
     ['Limpiabajos (desde el contrato con InventRolla): mantén Q junto a la furgo y los coches salen volando', 'Q mantenida o botón «Q quitar»', '△ mantenido', 'Q quitar'],
-    ['Dormir en la furgo (camperizada en el taller de Bill)', 'Menú → 🛏 Dormir', 'Select → 🛏 Dormir', '☰ Menú → 🛏 Dormir'],
+    ['Dormir donde estés (parado): de noche, hasta las 8; de día, esperas a que anochezca. En la furgo camperizada se descansa más', 'N mantenida', 'L3 (pulsar la palanca)', 'D mantenido'],
+    ['Bolsa de basura (contenedores; en carretera, de la basura que lleva la furgo): mantén A y suelta para tirarla delante de un coche', 'Z mantenida', 'X (✕) mantenido', 'A mantenido'],
+    ['Robar un coche parado por una bolsa: A a su lado. El conductor sale: A para tumbarlo antes de que te pegue (si te pega, A otra vez · B dejarlo)', 'Z', 'X (✕)', 'A'],
     ['Recoger basura desde la furgo (al lado y despacio: sale un recuadro con «A»)', 'Z o Espacio', 'X (✕)', 'A'],
     ['Rescatar un animal desmayado: A a su lado (en brazos) y A junto a la furgo (al transportín)', 'Z', 'X (✕)', 'A'],
     ['Menú', 'C o Tab', 'Select', '☰ Menú'],
@@ -178,7 +187,7 @@ window.CaravanPantallas = (() => {
     montar('comandos', `<div class="comandos-caja"><h2>Comandos</h2>
       <table><thead><tr><th>Para</th><th>Teclado</th><th>Mando</th><th>Táctil</th></tr></thead>
       <tbody>${COMANDOS.map((f) => `<tr>${f.map((c, i) => (i ? `<td><kbd>${c}</kbd></td>` : `<td>${c}</td>`)).join('')}</tr>`).join('')}</tbody></table>
-      <p>Basura: a pie o en bici, pasa por encima; en la furgo, arrímate despacio y pulsa A. Se lleva al centro de reciclaje de WTF. Animales desmayados por el humo: al hospital de fauna de WTF. Atropellos: con dinero viene el dron del seguro privado; sin dinero, la ambulancia chunga.</p>
+      <p>Basura: a pie o en bici, pasa por encima; en la furgo, arrímate despacio y pulsa A. Se lleva al centro de reciclaje de WTF. Animales desmayados por el humo: al hospital de fauna de WTF. Atropellos: con dinero viene el dron del seguro privado; sin dinero, la ambulancia chunga. Cada choque rompe un poco la furgo (🔧 %): Bill el Púas la arregla en Mérida. En los campamentos de WTF tu huella baja sola, despacio.</p>
       <button type="button" data-volver>◀ Volver</button></div>`);
     raiz.querySelector('[data-volver]').addEventListener('click', () => abrir(menuPausa ? 'pausa' : 'menu'));
     return true;

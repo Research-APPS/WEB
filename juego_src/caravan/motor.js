@@ -77,10 +77,10 @@
   const Teclas = (() => {
     const caja = $('teclas');
     const NOMBRE = { a: 'A', b: 'B', radio: 'radio', menu: 'menú', mapa: 'mapa', movil: 'móvil', cielo: 'cielo', bici: 'bici',
-      pausa: 'pausa', palanca: 'palanca' };
+      pausa: 'pausa', palanca: 'palanca', dormir: 'dormir' };
     const TXT = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ' ': 'Espacio', Enter: 'Intro', Escape: 'Esc',
       Backspace: '⌫', Tab: 'Tab', Shift: '⇧', Control: 'Ctrl', Alt: 'Alt', Meta: '⌘' };
-    const MANDO = { a: '✕', b: '○', bici: '□', palanca: '△', radio: 'L1/R1', menu: 'Select', pausa: 'Start',
+    const MANDO = { a: '✕', b: '○', bici: '□', palanca: '△', radio: 'L1/R1', menu: 'Select', pausa: 'Start', dormir: 'L3',
       arriba: '↑', abajo: '↓', izquierda: '←', derecha: '→' };
     const vivas = new Map();   // etiqueta → { el, timer }
     let visible = guardado.get('caravan-teclas') !== '0';
@@ -129,9 +129,9 @@
       ArrowLeft: 'izquierda', a: 'izquierda', A: 'izquierda', ArrowRight: 'derecha', d: 'derecha', D: 'derecha',
       z: 'a', Z: 'a', ' ': 'a', Enter: 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', r: 'radio', R: 'radio',
       c: 'menu', C: 'menu', Tab: 'menu', m: 'mapa', M: 'mapa', t: 'movil', T: 'movil', v: 'cielo', V: 'cielo',
-      b: 'bici', B: 'bici', p: 'pausa', P: 'pausa', q: 'palanca', Q: 'palanca',
+      b: 'bici', B: 'bici', p: 'pausa', P: 'pausa', q: 'palanca', Q: 'palanca', n: 'dormir', N: 'dormir',
     };
-    const BOTONES = ['arriba', 'abajo', 'izquierda', 'derecha', 'a', 'b', 'radio', 'menu', 'mapa', 'movil', 'cielo', 'bici', 'pausa', 'palanca'];
+    const BOTONES = ['arriba', 'abajo', 'izquierda', 'derecha', 'a', 'b', 'radio', 'menu', 'mapa', 'movil', 'cielo', 'bici', 'pausa', 'palanca', 'dormir'];
     const teclado = {}, tactil = {}, retenido = {};   // retenido: toques más cortos que un fotograma
     let ahora = {}, antes = {}, ultima = null, joy = null, palanca = null, gatillos = { gas: 0, freno: 0 }, mandoAntes = {};
 
@@ -180,8 +180,8 @@
 
     // Mando: con el mapa «standard» del navegador (la mayoría, también el de PS3 en Chrome) o, si el navegador no
     // lo reconoce, con el orden de botones del DualShock 3 tal cual.
-    const DS3 = { a: 14, b: 13, cuadrado: 15, triangulo: 12, l1: 10, r1: 11, l2: 8, r2: 9, arriba: 4, abajo: 6, izquierda: 7, derecha: 5, select: 0, start: 3 };
-    const STD = { a: 0, b: 1, cuadrado: 2, triangulo: 3, l1: 4, r1: 5, l2: 6, r2: 7, arriba: 12, abajo: 13, izquierda: 14, derecha: 15, select: 8, start: 9 };
+    const DS3 = { a: 14, b: 13, cuadrado: 15, triangulo: 12, l1: 10, r1: 11, l2: 8, r2: 9, arriba: 4, abajo: 6, izquierda: 7, derecha: 5, select: 0, start: 3, l3: 1 };
+    const STD = { a: 0, b: 1, cuadrado: 2, triangulo: 3, l1: 4, r1: 5, l2: 6, r2: 7, arriba: 12, abajo: 13, izquierda: 14, derecha: 15, select: 8, start: 9, l3: 10 };
     let avisado = null;
     function mando() {
       const out = {};
@@ -192,7 +192,7 @@
         gatillos = { gas: ps3.gas, freno: ps3.freno };
         out.arriba = ps3.arriba; out.abajo = ps3.abajo; out.izquierda = ps3.izquierda; out.derecha = ps3.derecha;
         out.a = ps3.x; out.b = ps3.circulo; out.bici = ps3.cuadrado; out.radio = ps3.l1 || ps3.r1; out.palanca = ps3.triangulo; out.menu = ps3.select;
-        out.pausa = ps3.start;
+        out.pausa = ps3.start; out.dormir = ps3.l3;
         return out;
       }
       const lista = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -208,7 +208,7 @@
         gatillos = { gas: v('r2'), freno: v('l2') };
         out.arriba = b('arriba'); out.abajo = b('abajo'); out.izquierda = b('izquierda'); out.derecha = b('derecha');
         out.a = b('a'); out.b = b('b'); out.bici = b('cuadrado'); out.radio = b('l1') || b('r1'); out.palanca = b('triangulo'); out.menu = b('select');
-        out.pausa = b('start');
+        out.pausa = b('start'); out.dormir = b('l3');
         break;
       }
       return out;
@@ -277,6 +277,11 @@
   // Limpiabajos (el plus del tío Pedro al conseguir el contrato): mientras mantienes Q junto a la furgo, petardazos de
   // aire por debajo del chasis que empujan a los coches de alrededor. Y el perro del tío Pedro cuando te sigue.
   let soplo = null, ondas = [], perro = null, psicoSueno = false, quitarVisto = null;
+  // Golpes de la furgo (0–100 %); el robo de un coche en curso y el coche robado que conduces (tu furgo se queda
+  // aparcada); textos grandes y puntos de las peleas a pie; conductores tumbados; N mantenida para dormir.
+  let danio = 0, robo = null, robado = null, gritos = [], tirados = [], sueno = 0, wtfVisto = null;
+  const comboPie = { mult: 1, t: 0, total: 0 };
+  const bolsasSuelo = {};     // mapa → [{x, y, t}] en píxeles: bolsas de basura tiradas en la calzada
   let coches = [], drones = [], cruce = null, temblor = 0, chispas = [], radioIdx = 0, pitido = 0, escaneado = false;
   const marcas = {};          // mapa → derrapes en el asfalto   // contaminado: huella de gasoil que aún no ha matado conejos
   const cam = { x: 0, y: 0 };
@@ -284,7 +289,7 @@
   const pisado = {};          // mapa → { "x,y": tile }: césped muerto, charcos limpios
   const sueltos = {};         // mapa → [{x, y}]: lo que has lanzado y sigue en el suelo
   const conejosVivos = {};    // mapa → cuántos conejos mutantes quedan
-  const inventario = { lanzables: 0 };
+  const inventario = { lanzables: 0, bolsas: 0 };
   let spriteFurgo;
 
   function arrancar() {
@@ -404,7 +409,7 @@
     } else if (tactil) {
       const estilo = getComputedStyle($('juego'));
       alto = window.innerHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom)
-        - document.querySelector('.tactil').offsetHeight - 12;
+        - document.querySelector('.tactil').offsetHeight - 12 - 62;   // 62: la fila de 📻, Q y D, encima de B y A
     }
     let s = Math.min(ancho / W, alto / H);
     s = s >= 2 && !tactil ? Math.floor(s) : Math.max(1, s);
@@ -552,8 +557,10 @@
   }
 
   // Experiencia por acciones (competencias.js; la tabla viene de AIRAM). `una`: solo cuenta la primera vez.
+  // Si cuenta, también avanza los encargos que te dan en sueños (recados.js).
   function experiencia(accion, una) {
-    if (window.CaravanCompetencias) window.CaravanCompetencias.accion(accion, una);
+    const r = window.CaravanCompetencias ? window.CaravanCompetencias.accion(accion, una) : undefined;
+    if (r !== false && window.CaravanRecados) window.CaravanRecados.accion(accion, recadosAPI);
   }
 
   function perder(lista) {
@@ -574,6 +581,10 @@
     $('huella').classList.toggle('peligro', huella > D.limiteHuella * 0.75);
     const inv = [];
     if (inventario.lanzables) inv.push(`🔩 ${inventario.lanzables}`);
+    if (inventario.bolsas) inv.push(`🛍 ${inventario.bolsas}`);
+    if (robado) inv.push('🚗 robado');
+    const d = Math.round(danioDe());
+    if (d > 0) inv.push(`${d >= 80 ? '🔥' : '🔧'} ${d} %`);
     if (flags.has('bici')) inv.push(enBici ? '🚲 en bici' : '🚲');
     inv.push(`💶 ${dinero} €`);
     // lo que lleva la furgo: basura para reciclar y animales en el transportín (ecosim.js); y lo que llevas en brazos
@@ -610,11 +621,14 @@
   }
 
   function guardarPartida() {
-    if (PRUEBA || !mapa || borrando || escena || dialogo || transicion || jugador.paso || enTerminal()) return;
+    if (PRUEBA || !mapa || borrando || escena || dialogo || transicion || jugador.paso || robo || enTerminal()) return;
+    // con un coche robado se guarda a pie donde está el coche, y tu furgo donde la dejaste
+    const F = robado ? robado.furgo : furgo;
     const p = {
-      v: 2, nombre, mapa: mapaId, modo, bici: enBici,
-      jugador: { x: jugador.x, y: jugador.y, dir: jugador.dir },
-      furgo: { mapa: furgo.mapa, x: Math.round(furgo.x), y: Math.round(furgo.y), ang: +furgo.ang.toFixed(3) },
+      v: 2, nombre, mapa: mapaId, modo: robado ? 'pie' : modo, bici: enBici,
+      jugador: robado ? { x: Math.floor(furgo.x / T), y: Math.floor(furgo.y / T), dir: jugador.dir } : { x: jugador.x, y: jugador.y, dir: jugador.dir },
+      furgo: { mapa: F.mapa, x: Math.round(F.x), y: Math.round(F.y), ang: +F.ang.toFixed(3) },
+      danio: Math.round(danio), bolsas: inventario.bolsas,
       flags: [...flags], huella: +huella.toFixed(2), contaminado: +contaminado.toFixed(2),
       lanzables: inventario.lanzables, pisado, sueltos, conejos: conejosVivos, radio: radioIdx,
       // v2: experiencia y competencias (las partidas v1 se leen igual, empezando de cero)
@@ -637,7 +651,7 @@
     if (!D.mapas[p.mapa]) Object.assign(p, { mapa: D.inicio.mapa, modo: 'pie', jugador: { x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir } });
     p.flags.forEach((f) => flags.add(f));
     huella = p.huella || 0; contaminado = p.contaminado || 0;
-    inventario.lanzables = p.lanzables || 0;
+    inventario.lanzables = p.lanzables || 0; inventario.bolsas = p.bolsas || 0; danio = p.danio || 0;
     radioIdx = p.radio || 0;
     if (window.CaravanCompetencias) window.CaravanCompetencias.cargar(p.competencias);
     if (window.CaravanCielo) window.CaravanCielo.cargar(p.reloj);
@@ -838,12 +852,20 @@
     moverConejos(dt);
     moverTrafico(dt);
     moverDrones(dt);
+    moverBolsas(dt);
+    for (const g of gritos) g.t += dt;
+    gritos = gritos.filter((g) => g.t < g.vida);
+    comboPie.t = Math.max(0, comboPie.t - dt);
+    for (const t of tirados) t.t -= dt;
+    tirados = tirados.filter((t) => t.t > 0);
     if (proyectil) avanzarProyectil(dt);
 
     const aPie = modo !== 'furgo';                 // si te bajas en este fotograma, la B ya está gastada
     if (modo === 'furgo' && !detencion && Entrada.pulsa('bici')) bajarEnBici();
     palancaEspera = Math.max(0, palancaEspera - dt);
-    if (flags.has('limpiabajos')) {
+    if (robado) {
+      if (Entrada.pulsa('palanca')) rotulo('Esto no es tu furgo: aquí no hay ni palanca ni limpiabajos.', 1800);
+    } else if (flags.has('limpiabajos')) {
       if (!detencion && !emergencia && Entrada.mantiene('palanca') && junto()) actualizarSoplo(dt);
       else {
         if (soplo && !Entrada.mantiene('palanca')) soplo = null;
@@ -858,7 +880,8 @@
     moverVolando(dt);
     for (const q of polvo) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.92; q.vy *= 0.92; }
     polvo = polvo.filter((q) => q.t < q.vida);
-    const quieto = !!(emergencia || detencion);     // atropellado o detenido: quieto hasta que acaba
+    if (robo) actualizarRobo(dt);
+    const quieto = !!(emergencia || detencion || (robo && robo.fase === 'paliza'));   // atropellado, detenido o tumbado
     if (emergencia) actualizarEmergencia(dt);
     if (detencion) actualizarDetencion(dt);
     ecoT -= dt;
@@ -876,6 +899,8 @@
     vigilar(dt);
     moverPerro(dt);
     if (window.CaravanRecados) window.CaravanRecados.actualizar(dt, recadosAPI);
+    huellaWtf(dt);
+    mantenerDormir(dt);
     moverCamara(dt);
     comprobarHuella();
   }
@@ -905,10 +930,13 @@
 
     if (carga) {                                  // apuntando: la fuerza sube y baja sola
       if (Entrada.mantiene('a')) { carga.t += dt; return; }
-      lanzar(fuerza(carga.t)); carga = null; return;
+      lanzar(fuerza(carga.t), carga.bolsa); carga = null; return;
     }
     if (Entrada.pulsa('a')) {
-      if (!interactuar() && inventario.lanzables > 0) carga = { t: 0 };
+      if (robo || interactuar() || intentarRobo() || bolsasDeLaFurgo()) return;
+      // en la calle, primero las bolsas de basura; los tornillos, para distraer a los vigilantes
+      const bolsa = inventario.bolsas > 0 && !!mapa.exterior;
+      if (bolsa || inventario.lanzables > 0) carga = { t: 0, bolsa };
       return;
     }
     if (Entrada.pulsa('b') || Entrada.pulsa('bici')) { alternarBici(); return; }
@@ -1051,7 +1079,7 @@
 
   // El botón «Q quitar» aparece en pantalla junto a la furgo (en el móvil, el 🔧 de los botones cambia a «Q»).
   function botonQuitar() {
-    const visto = flags.has('limpiabajos') && junto() && !detencion && !emergencia;
+    const visto = flags.has('limpiabajos') && !robado && junto() && !detencion && !emergencia;
     if (visto === quitarVisto) return;
     quitarVisto = visto;
     $('quitar').hidden = !visto;
@@ -1108,32 +1136,276 @@
   function furgoEnCasa() {
     const R = window.CaravanRecados;
     if (!R) return false;
-    const c = R.casa();
-    return furgo.mapa === c.mapa && Math.hypot(furgo.x - (c.x * T + 8), furgo.y - (c.y * T + 8)) < c.radio * T;
+    const c = R.casa(), F = robado ? robado.furgo : furgo;
+    return F.mapa === c.mapa && Math.hypot(F.x - (c.x * T + 8), F.y - (c.y * T + 8)) < c.radio * T;
   }
   function furgoEnTaller() {
     const V = window.CaravanViaje, M = V && V.datos;
-    if (!M || !D.mundo || furgo.mapa !== D.mundo.id) return false;
+    const F = robado ? robado.furgo : furgo;
+    if (!M || !D.mundo || F.mapa !== D.mundo.id) return false;
     const r = M.recintos.find((q) => q.tipo === 'taller');
-    return !!r && Math.hypot(furgo.x - r.x, furgo.y - r.y) < r.r + T * 5;
+    return !!r && Math.hypot(F.x - r.x, F.y - r.y) < r.r + T * 16;   // la explanada, hasta la salida a la carretera
   }
 
-  // 🛏 Dormir en la furgo (menú): solo camperizada, parada, a tu lado y fuera de líos. De noche, hasta las 8; de día,
-  // una siesta de cuatro horas. Luego, el sueño (recados.js).
-  function dormir() {
-    if (!flags.has('camper')) { rotulo('🛏 Para dormir en la furgo hay que camperizarla (taller de Bill el Púas, Mérida).', 3200); return; }
-    if (!flags.has('independiente')) { rotulo('🛏 Aún vives en casa del tío Pedro. Primero díselo a él.', 3000); return; }
-    if (!furgoAqui() || !junto()) { rotulo('🛏 Ve a la furgo para dormir.', 2200); return; }
-    if (Math.abs(furgo.v) > 5 || detencion || emergencia || (inaba && inaba.persigue)) { rotulo('🛏 Ahora no se puede dormir.', 2000); return; }
+  // 🛏 Dormir (N mantenida, botón D en el móvil, L3 en el mando, o desde el menú): donde estés, parado y fuera de líos.
+  // De noche, hasta las 8; de día, primero esperas a que anochezca. En la furgo camperizada se descansa de verdad; en
+  // cualquier otro sitio, a medias. Luego, el sueño (recados.js): a veces te visita alguien de Radio Micelio.
+  function esNoche() {
     const C = window.CaravanCielo;
-    let minutos = 240;
-    if (C && C.t !== null) {
-      const l = C.local(), m = l.h * 60 + l.min;
-      if (m >= 20 * 60 || m < 8 * 60) minutos = (8 * 60 - m + 1440) % 1440 || 1440;
-    }
-    furgo.v = 0;
-    transicion = { fase: 'espera', t: 0, dur: 2.2, minutos, texto: 'Zzz…', alLlegar: () => window.CaravanRecados.dormir(recadosAPI) };
+    if (!C || C.t === null) return true;
+    const h = C.local().h;
+    return h >= 21 || h < 7;
   }
+  function puedeDormir() {
+    if (dialogo || escena || transicion || robo) return false;
+    if (mapa.nivel) { rotulo('🛏 Aquí no se duerme: estás en plena misión.', 2000); return false; }
+    if (modo === 'furgo' && Math.abs(furgo.v) > 5) { rotulo('🛏 Para antes de dormir.', 1800); return false; }
+    if (detencion || emergencia || (inaba && inaba.persigue)) { rotulo('🛏 Ahora no se puede dormir.', 2000); return false; }
+    return true;
+  }
+  function dormir() {
+    if (!puedeDormir()) return;
+    const C = window.CaravanCielo, enCamper = flags.has('camper') && !robado && junto();
+    if (modo === 'furgo') furgo.v = 0;
+    carga = null;
+    const aDormir = () => {
+      let minutos = 480;
+      if (C && C.t !== null) { const l = C.local(), m = l.h * 60 + l.min; minutos = (8 * 60 - m + 1440) % 1440 || 1440; }
+      transicion = { fase: 'espera', t: 0, dur: 2.2, minutos, texto: enCamper ? 'Zzz… (en la furgo)' : 'Zzz…',
+        alLlegar: () => window.CaravanRecados.dormir(recadosAPI, enCamper) };
+    };
+    if (esNoche()) { aDormir(); return; }
+    const l = C.local(), m = l.h * 60 + l.min;
+    transicion = { fase: 'espera', t: 0, dur: 1.6, minutos: (21 * 60 - m + 1440) % 1440, texto: 'Esperas a que se haga de noche…', alLlegar: aDormir };
+  }
+  // Mantener N (o el botón D) un poco más de medio segundo; hasta soltarla no vuelve a contar.
+  const DORMIR_TRAS = 0.8;
+  function mantenerDormir(dt) {
+    if (!Entrada.mantiene('dormir') || dialogo || escena || transicion) { sueno = 0; return; }
+    if (sueno < 0) return;
+    sueno += dt;
+    if (sueno >= DORMIR_TRAS) { sueno = -1; dormir(); }
+  }
+
+  // En un campamento de WTF la huella baja sola, despacio (unos cuatro minutos de juego para vaciarla entera).
+  function huellaWtf(dt) {
+    if (!mapa.espacio) { wtfVisto = null; return; }
+    if (wtfVisto !== mapaId) { wtfVisto = mapaId; if (huella > 0) rotulo('🌱 Campamento WTF: aquí tu huella de carbono baja poco a poco.', 2800); }
+    if (huella <= 0) return;
+    huella = Math.max(0, huella - D.limiteHuella * 0.004 * dt);
+    if (Math.random() < dt) actualizarHud();
+  }
+
+  // ------------------------------------------------------------------ golpes: la furgo (o el coche robado) se rompe
+
+  const danioDe = () => (robado ? robado.danio : danio);
+  const AVISO_DANIO = {
+    furgo: { 50: '🔧 La furgo empieza a sonar a chatarra. Bill el Púas la arregla (Mérida).', 80: '🔥 ¡Sale humo del motor! A Bill el Púas, ya.',
+      100: '💀 La furgo está destrozada: apenas anda. Llévala a Bill, o llama a su grúa desde una gasolinera.' },
+    robado: { 50: '🚗 Este coche ya hace ruidos raros.', 80: '🚗 Le sale humo del capó.', 100: '🚗 Está para el desguace.' },
+  };
+  function romper(v) {
+    const antes = danioDe(), n = Math.min(100, antes + (v - 40) * 0.22 * (robado ? 1.5 : 1));
+    if (robado) robado.danio = n; else danio = n;
+    for (const u of [100, 80, 50]) if (antes < u && n >= u) { rotulo(AVISO_DANIO[robado ? 'robado' : 'furgo'][u], 3200); break; }
+    actualizarHud();
+  }
+
+  // ------------------------------------------------------------------ bolsas de basura: delante de un coche, frena
+
+  const MAX_BOLSAS = 6, VIDA_BOLSA = 25;
+  function cogerBolsa() {
+    if (inventario.bolsas >= MAX_BOLSAS) { rotulo(`🛍 Ya llevas ${MAX_BOLSAS} bolsas. No te caben más.`, 1800); return; }
+    inventario.bolsas += 1;
+    rotulo(flags.has('bolsa_vista') ? `🛍 Bolsa de basura (${inventario.bolsas}/${MAX_BOLSAS})`
+      : '🛍 Una bolsa de basura. Mantén A y suelta para tirarla a la calzada: el coche que venga frenará en seco.', 3200);
+    flags.add('bolsa_vista');
+    actualizarHud();
+  }
+  // En el mapa abierto no hay contenedores: las bolsas salen de la basura que llevas en la furgo para reciclar.
+  function bolsasDeLaFurgo() {
+    const Eco = window.CaravanEco;
+    if (!mapa.mundo || !Eco || inventario.bolsas > 0 || modo === 'furgo' || !junto()) return false;
+    const lote = Eco.estado.carga.residuos;
+    let n = 0;
+    for (const k of Object.keys(lote)) while (lote[k] > 0 && n < 3) { lote[k] -= 1; n += 1; }
+    if (!n) return false;
+    inventario.bolsas += n;
+    rotulo(`🛍 Sacas ${n} bolsa${n > 1 ? 's' : ''} de la basura que llevabas para reciclar.`, 2400);
+    actualizarHud();
+    return true;
+  }
+  function moverBolsas(dt) {
+    const lista = bolsasSuelo[mapaId];
+    if (!lista || !lista.length) return;
+    for (const b of lista) b.t -= dt;
+    bolsasSuelo[mapaId] = lista.filter((b) => b.t > 0);
+  }
+
+  // ------------------------------------------------------------------ robar un coche
+  // A lo bestia, a la manera de los juegos de acción vistos desde arriba: un golpe tumba al conductor, un golpe suyo
+  // te tumba a ti, y entonces A para volver a intentarlo al momento (o B para aceptar la paliza y lo que cuesta).
+  // Solo se puede con un coche que has parado tirándole una bolsa de basura delante.
+
+  const ROBO = { cerca: 24, huye: 0.35, corre: 78, alcance: 15, carga: 0.45, golpe: 23, rinde: 14 };
+  const CONDUCTORES = [
+    { pelo: '#2a1d14', piel: '#e0b08a', camisa: '#3a6ea5', pantalon: '#2e2e36' },
+    { pelo: '#c9c9c9', piel: '#f1c79a', camisa: '#8a8d96', pantalon: '#1d1b24' },
+    { pelo: '#14121a', piel: '#8d5a3b', camisa: '#d8312a', pantalon: '#3b2a20' },
+    { pelo: '#e8c547', piel: '#f5d2b0', camisa: '#4cb84a', pantalon: '#2f3f8a' },
+  ];
+  const dirHacia = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'derecha' : 'izquierda') : (dy > 0 ? 'abajo' : 'arriba'));
+
+  function cochesRobables() {
+    if (mapa.mundo) { const M = window.CaravanViaje.datos; return M ? M.coches.filter((c) => !c.vuelo && !c.siniestro) : []; }
+    return coches.filter((c) => !c.oculto && !c.vuelo && !c.siniestro && !c.persigue);
+  }
+
+  function intentarRobo() {
+    if (modo !== 'pie' || robo || robado || !mapa.exterior || emergencia || detencion) return false;
+    const yo = { x: jugador.px + 8, y: jugador.py + 8 };
+    const c = cochesRobables().find((o) => o.tipo !== 'patrulla' && Math.abs(o.v) < 10 && Math.hypot(o.x - yo.x, o.y - yo.y) < ROBO.cerca);
+    if (!c) return false;
+    if (!c.porBolsa) {
+      if (flags.has('pista-robo')) return false;
+      flags.add('pista-robo');
+      rotulo('🛍 Así no se para. Tírale antes una bolsa de basura delante (los contenedores tienen).', 2800);
+      return true;
+    }
+    enBici = false;
+    c.robando = true;
+    if (mapa.mundo) c.parado = 1e9;
+    const ang = c.ang !== undefined ? c.ang : angCoche(c), lx = -Math.sin(ang), ly = Math.cos(ang);
+    const lado = (yo.x - c.x) * lx + (yo.y - c.y) * ly > 0 ? 1 : -1;
+    robo = { coche: c, puerta: { x: c.x + lx * lado * 11, y: c.y + ly * lado * 11 }, huye: Math.random() < ROBO.huye,
+      aspecto: CONDUCTORES[Math.floor(Math.random() * CONDUCTORES.length)], foto: { x: jugador.x, y: jugador.y, dir: jugador.dir }, intentos: 0 };
+    salirConductor();
+    if (robo.huye) gritar('¡SOCORRO!', '#2fe6ff', 0.9); else gritar('¡EH, TÚ!', '#ff3df0', 0.9);
+    vibrar(0.4, 80);
+    return true;
+  }
+
+  function salirConductor() {
+    Object.assign(robo, { fase: 'pelea', t: 0, x: robo.puerta.x, y: robo.puerta.y, carga: 0, dir: 'abajo', pie: 0 });
+  }
+
+  function actualizarRobo(dt) {
+    const R = robo;
+    R.t += dt;
+    if (R.fase === 'paliza') {
+      if (R.t < 0.35) return;
+      if (Entrada.pulsa('a')) reintentarRobo();
+      else if (Entrada.pulsa('b')) rendirse();
+      return;
+    }
+    if (R.fase === 'ko' || R.fase === 'huido') { if (R.t > 0.7) entrarRobado(); return; }
+    const yo = { x: jugador.px + 8, y: jugador.py + 8 }, dx = yo.x - R.x, dy = yo.y - R.y, d = Math.hypot(dx, dy) || 1;
+    R.pie = (R.pie + dt * 8) % 2;
+    if (R.huye) {
+      R.x -= dx / d * ROBO.corre * 1.15 * dt; R.y -= dy / d * ROBO.corre * 1.15 * dt; R.dir = dirHacia(-dx, -dy);
+      if (R.t > 1.1) { R.fase = 'huido'; R.t = 0; gritar('¡LIBRE!', '#7bd66b'); puntosPie(150, R.x, R.y); }
+      return;
+    }
+    if (Entrada.pulsa('a')) {
+      if (d < ROBO.golpe) { tumbarConductor(); return; }
+      gritos.push({ texto: 'fallo', x: R.x, y: R.y - 14, t: 0, vida: 0.6, color: '#9aa0aa' });
+    }
+    if (R.carga > 0) {                               // coge carrerilla: si sigues a tiro cuando acaba, te tumba
+      R.carga += dt;
+      if (R.carga >= ROBO.carga) { if (d < ROBO.alcance + 7) paliza(); else R.carga = 0; }
+      return;
+    }
+    if (d < ROBO.alcance) { R.carga = 0.001; return; }
+    R.x += dx / d * ROBO.corre * dt; R.y += dy / d * ROBO.corre * dt; R.dir = dirHacia(dx, dy);
+    if (R.t > ROBO.rinde) { soltarCoche(); rotulo('El conductor se vuelve a su coche, echa el seguro y arranca.', 2400); }
+  }
+
+  function tumbarConductor() {
+    const R = robo;
+    R.fase = 'ko'; R.t = 0;
+    temblor = Math.max(temblor, 3); vibrar(0.8, 160);
+    if (window.CaravanMusica && window.CaravanMusica.efecto) window.CaravanMusica.efecto('golpe');
+    for (let i = 0; i < 12; i++) chispas.push({ x: R.x, y: R.y - 4, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, t: 0 });
+    tirados.push({ mapa: mapaId, x: R.x, y: R.y, aspecto: R.aspecto, t: 20 });
+    gritar(R.intentos ? '¡AHORA SÍ!' : '¡KO!', '#ff3df0');
+    puntosPie(R.intentos ? 250 : 400, R.x, R.y);
+    experiencia('pelea_ganada');
+  }
+
+  function paliza() {
+    const R = robo;
+    R.fase = 'paliza'; R.t = 0; R.intentos += 1;
+    temblor = Math.max(temblor, 5); vibrar(1, 320);
+    if (window.CaravanMusica && window.CaravanMusica.efecto) window.CaravanMusica.efecto('golpe');
+    for (let i = 0; i < 16; i++) chispas.push({ x: jugador.px + 8, y: jugador.py + 4, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.5) * 160, t: 0 });
+    comboPie.mult = 1; comboPie.t = 0;
+    carga = null;
+  }
+
+  // A tras la paliza: vuelves a donde empezaste y el conductor, a su puerta. Sin fundidos ni esperas.
+  function reintentarRobo() {
+    const f = robo.foto;
+    Object.assign(jugador, { x: f.x, y: f.y, px: f.x * T, py: f.y * T, dir: f.dir, paso: null, quieto: true });
+    robo.huye = false;
+    salirConductor();
+    gritar('OTRA VEZ', '#2fe6ff', 0.7);
+  }
+
+  // B tras la paliza: te quedas en la acera y te falta dinero.
+  function rendirse() {
+    const quita = Math.floor(dinero * 0.3);
+    soltarCoche();
+    dinero -= quita;
+    transicion = { fase: 'espera', t: 0, dur: 2, minutos: 45, texto: 'Te quedas tirado en la acera…',
+      alLlegar: () => { rotulo(quita ? `🤕 Te levantas como puedes. Te faltan ${quita} € de la cartera.` : '🤕 Te levantas como puedes.', 3200); actualizarHud(); } };
+  }
+
+  function soltarCoche() {
+    const c = robo && robo.coche;
+    if (c) { c.robando = false; c.porBolsa = false; if (mapa.mundo) c.parado = 1.5; }
+    robo = null;
+  }
+
+  // El coche es tuyo: sale del tráfico y lo conduces tú. Tu furgo se queda donde estaba.
+  function entrarRobado() {
+    const c = robo.coche, lista = mapa.mundo ? window.CaravanViaje.datos.coches : coches;
+    const i = lista.indexOf(c);
+    if (i >= 0) lista.splice(i, 1);
+    const ang = c.ang !== undefined ? c.ang : angCoche(c);
+    robado = { tipo: c.tipo, danio: 0, furgo: { ...furgo, v: 0 } };
+    robo = null;
+    Object.assign(furgo, { mapa: mapaId, x: c.x, y: c.y, ang, rumbo: ang, v: 0 });
+    modo = 'furgo'; enBici = false; carga = null;
+    gritar('¡ES TUYO!', '#7bd66b', 1.2);
+    rotulo('🚗 Coche robado: corre más que la furgo y contamina más. B parado: bajarte (lo dejas tirado).', 3400);
+    actualizarHud();
+  }
+
+  // Al bajarte, el coche se queda tirado un rato y vuelves a tener tu furgo donde la dejaste.
+  function abandonarRobado() {
+    const tirado = { tipo: robado.tipo, x: furgo.x, y: furgo.y, ang: furgo.ang, v: 0, siniestro: 20, bocina: 0 };
+    if (mapa.mundo) window.CaravanViaje.datos.coches.push(Object.assign(tirado, { c: -1, s: 0, sentido: 1, k: 0, lat: 0, parado: 0, cambioT: 9 }));
+    else if (mapa.carriles && mapa.carriles.length) coches.push(Object.assign(tirado, { carril: mapa.carriles[0], vmax: 42 + Math.random() * 30, oculto: false, decidido: null, espera: 0 }));
+    Object.assign(furgo, robado.furgo, { v: 0 });
+    robado = null;
+    rotulo('🚗 Dejas el coche robado tirado. Tu furgo sigue donde la dejaste.', 2800);
+  }
+
+  function bajoAparcada(px, py) {           // tu furgo aparcada mientras conduces el robado
+    if (!robado || robado.furgo.mapa !== mapaId) return false;
+    const f = robado.furgo, dx = px - f.x, dy = py - f.y, c = Math.cos(f.ang), s = Math.sin(f.ang);
+    return Math.abs(dx * c + dy * s) <= LARGO / 2 && Math.abs(-dx * s + dy * c) <= ANCHO / 2;
+  }
+
+  // Puntos de las peleas a pie: encadenadas en pocos segundos, multiplican.
+  function puntosPie(n, x, y) {
+    comboPie.mult = comboPie.t > 0 ? Math.min(8, comboPie.mult + 1) : 1;
+    comboPie.t = 8;
+    const p = n * comboPie.mult;
+    comboPie.total += p;
+    gritos.push({ texto: `+${p}${comboPie.mult > 1 ? ` x${comboPie.mult}` : ''}`, x, y: y - 14, t: 0, vida: 1.3, color: '#ffd54a' });
+  }
+  function gritar(texto, color = '#ff3df0', vida = 1.1) { gritos.push({ texto, grande: true, t: 0, vida, color }); }
 
   function lanzar_(o, vx, vy, cadena = 0) {
     if (o.ang === undefined) o.ang = angCoche(o);
@@ -1400,7 +1672,8 @@
 
     const cartel = buscarCartel(x, y);
     if (cartel && !D.pasable.includes(tile(x, y))) {
-      if ((cartel.wtf || cartel.turno) && window.CaravanViaje && window.CaravanViaje.centro(cartel, mapa, viajeAPI)) {
+      if (cartel.bolsa) cogerBolsa();
+      else if ((cartel.wtf || cartel.turno) && window.CaravanViaje && window.CaravanViaje.centro(cartel, mapa, viajeAPI)) {
         /* hospital de fauna, reciclaje, recepción, taller o turno en la nave */
       } else if (cartel.analisis && window.CaravanViaje && window.CaravanViaje.analizar) {
         analizar(cartel.analisis);
@@ -1464,19 +1737,20 @@
 
   // ------------------------------------------------------------------ lanzar para distraer
 
-  function lanzar(f) {
+  // `bolsa`: una bolsa de basura (cae en cualquier sitio por donde se pueda andar, también la carretera del mapa abierto).
+  function lanzar(f, bolsa = false) {
     const [dx, dy] = DIRS[jugador.dir];
     const alcance = 1 + Math.round(f * 6);
     let x = jugador.x, y = jugador.y, cae = null;
     for (let i = 1; i <= alcance; i++) {
       const tx = jugador.x + dx * i, ty = jugador.y + dy * i;
-      if (opaco(tx, ty)) break;                       // choca con paredes y cajas
+      if (bolsa ? !pasa(tile(tx, ty), null) : opaco(tx, ty)) break;   // choca con paredes y cajas
       x = tx; y = ty;
-      if (D.pasable.includes(tile(tx, ty))) cae = [tx, ty];
+      if (bolsa || D.pasable.includes(tile(tx, ty))) cae = [tx, ty];
     }
     if (!cae) { rotulo('No hay sitio para lanzarlo ahí'); return; }
-    inventario.lanzables -= 1;
-    proyectil = { x0: jugador.px + 8, y0: jugador.py + 4, x1: cae[0] * T + 8, y1: cae[1] * T + 8, t: 0, dur: 0.25 + 0.06 * alcance, cae };
+    if (bolsa) inventario.bolsas -= 1; else inventario.lanzables -= 1;
+    proyectil = { x0: jugador.px + 8, y0: jugador.py + 4, x1: cae[0] * T + 8, y1: cae[1] * T + 8, t: 0, dur: 0.25 + 0.06 * alcance, cae, bolsa };
     actualizarHud();
   }
 
@@ -1484,6 +1758,13 @@
     proyectil.t += dt;
     if (proyectil.t < proyectil.dur) return;
     const [x, y] = proyectil.cae;
+    if (proyectil.bolsa) {                           // tirar basura a la calle también deja huella
+      (bolsasSuelo[mapaId] = bolsasSuelo[mapaId] || []).push({ x: x * T + 8, y: y * T + 8, t: VIDA_BOLSA });
+      huella += 0.5;
+      proyectil = null;
+      actualizarHud();
+      return;
+    }
     sueltos[mapaId].push({ x, y });
     ruido(x, y, 6);
     proyectil = null;
@@ -1766,6 +2047,7 @@
     harta: (q) => !!(window.CaravanRecados && window.CaravanRecados.harta(recadosAPI, q)),
     humoEn: (x, y, r) => humoEn(x, y, r),
     get enBrazos() { return enBrazos; },
+    get bolsas() { return bolsasSuelo[mapaId] || []; },
   };
 
   // Lo que recados.js necesita del juego (recados del tío Pedro, hartómetro, taller de Bill, dormir).
@@ -1791,6 +2073,8 @@
     perroCerca: () => perroCerca(),
     llevarPerro: () => llevarPerro(),
     soltarPerro: () => soltarPerro(),
+    get danio() { return danio; },               // los golpes de tu furgo (no los del coche robado)
+    reparar() { danio = 0; actualizarHud(); },
   };
 
   // Lo que el menú, el mapa, el móvil y el cielo necesitan saber del juego.
@@ -1870,6 +2154,7 @@
     const dir = horiz ? (s.x * T + 8 > furgo.x ? 'derecha' : 'izquierda') : (s.y * T + 8 > furgo.y ? 'abajo' : 'arriba');
     Object.assign(jugador, { x: s.x, y: s.y, px: s.x * T, py: s.y * T, dir, paso: null, quieto: true, avisoRio: false });
     if (perroFuera()) colocarPerro();
+    if (robado) { abandonarRobado(); actualizarHud(); return; }
     if (mapa.mundo) {
       enBici = flags.has('bici');
       rotulo(enBici ? '🚲 Bajas la bici del portabicis. En bici cruzas los ríos; la furgo se queda aquí (o llama a Bill desde una gasolinera).'
@@ -1896,6 +2181,7 @@
       }
       if (D.furgo[tile(tx, ty)] === undefined) return true;
       if (vivos().some((n) => n.x === tx && n.y === ty) || objetoEn(tx, ty)) return true;
+      if (bajoAparcada(px, py)) return true;
       const coche = cocheEn(px, py);
       if (coche) { coche.bocina = Math.max(coche.bocina, 0.8); return true; }
     }
@@ -1904,7 +2190,12 @@
 
   function echarHumo(rapidez, dt) {
     const c = Math.cos(furgo.ang), s = Math.sin(furgo.ang);
-    const h2 = flags.has('hidrogeno');
+    const h2 = flags.has('hidrogeno') && !robado;
+    const d = danioDe();                             // con golpes, humo negro del motor; muy roto, chispas
+    if (d > 40 && Math.random() < dt * (d - 40) / 10) {
+      humo.push({ x: furgo.x + c * 12 + (Math.random() - 0.5) * 4, y: furgo.y + s * 12 - 3, vx: (Math.random() - 0.5) * 6, t: 0, vida: 1.4, tam: 3 + Math.random() * 3 });
+    }
+    if (d > 75 && Math.random() < dt * 6) chispas.push({ x: furgo.x + c * 13, y: furgo.y + s * 13 - 2, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 30, t: 0 });
     const ritmo = h2 ? 2 + rapidez / 40 : 9 + rapidez / 5;          // sin mejorar, humea muchísimo
     let n = ritmo * dt;
     while (n > 0) {
@@ -1960,7 +2251,12 @@
     }
 
     const suelo = D.furgo[tile(Math.floor(furgo.x / T), Math.floor(furgo.y / T))] ?? 0.5;
-    const vmax = V_MAX * suelo;
+    const d = danioDe();
+    let vmax = V_MAX * suelo * (robado ? 1.25 : 1) * (1 - 0.5 * d / 100);
+    if (d >= 100) {                                  // destrozada: va a trompicones y se cala
+      vmax *= 0.6;
+      if (rapidezAntes > 20 && Math.random() < dt * 0.35) { furgo.v *= 0.3; rotulo('¡Pof! El motor tose y se cala.', 1200); }
+    }
     const { acel, freno, giro } = mandos(dt);
     const manoFreno = Entrada.mantiene('b') && rapidezAntes > 12;   // B en marcha: freno de mano para derrapar
     if (acel) furgo.v += ACEL * dt * acel;
@@ -1995,9 +2291,10 @@
     }
     echarHumo(rapidez, dt);
     if (rapidez > 5) {
-      const sube = rapidez * dt * (flags.has('hidrogeno') ? HUELLA_H2 : HUELLA_GASOIL) * (mapa.mundo ? D.mundo.huella : 1);
+      const h2 = flags.has('hidrogeno') && !robado;
+      const sube = rapidez * dt * (h2 ? HUELLA_H2 : HUELLA_GASOIL) * (mapa.mundo ? D.mundo.huella : 1) * (robado ? 1.5 : 1);
       huella += sube;
-      if (!flags.has('hidrogeno')) contaminado += sube;
+      if (!h2) contaminado += sube;
       pisarHierba();
     }
     if (Math.random() < dt * 3) actualizarHud();
@@ -2006,6 +2303,7 @@
   // Golpe: tiembla la pantalla y saltan chispas, más cuanto más rápido ibas.
   function impacto(v) {
     if (v < 45) return;
+    romper(v);
     if (v > 60 && !flags.has('lidar') && !flags.has('pista-lidar')) {   // una vez: dónde ver venir los choques
       flags.add('pista-lidar');
       setTimeout(() => rotulo('Con un LiDAR lo habrías visto venir. En el almacén de InventRolla hay un robot desguazado que tiene uno…', 4200), 1100);
@@ -2115,8 +2413,9 @@
   }
 
   function moverTrafico(dt) {
+    const bolsas = bolsasSuelo[mapaId] || [];
     for (const c of coches) {
-      if (c.persigue || c.vuelo) continue;
+      if (c.persigue || c.vuelo || c.robando) continue;
       if (c.oculto) { if (Math.random() < dt) colocar(c, false); continue; }
       if (c.siniestro) {                          // tirado tras la palanca: humea, y luego se lo lleva la grúa
         c.siniestro -= dt;
@@ -2135,9 +2434,10 @@
       const [dx, dy] = ejeCoche(c);
       if (c.bocina > 0) c.bocina -= dt;
       // ¿Algo delante? Furgo, persona, otro coche.
-      let bloqueado = false, porTi = false, teVe = false;
+      let bloqueado = false, porTi = false, teVe = false, porBolsa = false;
       for (let k = 14; k <= 34; k += 5) {
         const px = c.x + dx * k, py = c.y + dy * k;
+        for (const b of bolsas) if (Math.abs(b.x - px) < 8 && Math.abs(b.y - py) < 8) { bloqueado = true; porBolsa = true; }
         if (furgoAqui() && bajoFurgo(px, py, 2)) { bloqueado = true; porTi = modo === 'furgo'; }
         // a pie: el conductor tarda un poco en reaccionar (si te cruzas sin mirar, te pilla)
         if (modo === 'pie' && Math.abs(jugador.px + 8 - px) < 9 && Math.abs(jugador.py + 8 - py) < 9) {
@@ -2173,6 +2473,7 @@
         }
       } else c.espera = 0;
       c.reaccion = teVe ? (c.reaccion || 0) + dt : 0;
+      c.porBolsa = porBolsa;
       const objetivo = bloqueado ? 0 : c.vmax * (dentro ? 0.75 : 1);
       c.v += Math.max(-220 * dt, Math.min(90 * dt, objetivo - c.v));
       c.x += dx * c.v * dt; c.y += dy * c.v * dt;
@@ -2563,6 +2864,7 @@
 
     for (const o of mapa.objetos || []) if (visibleObjeto(o)) dibujarObjeto(o.sprite || 'tarjeta', o.x * T - cx, o.y * T - cy);
     for (const s of sueltos[mapaId]) dibujarObjeto('tornillo', s.x * T - cx, s.y * T - cy);
+    for (const b of bolsasSuelo[mapaId] || []) dibujarBolsa(b.x - cx, b.y - cy, b.t);
 
     const ents = npcs.map((n) => ({ y: n.py + 16, f: () => {
       if (n.ko) { dibujarKo(n, n.px - cx, n.py - cy); return; }
@@ -2573,6 +2875,12 @@
     } }));
     for (const c of conejos) ents.push({ y: c.py + 16, f: () => dibujarConejo(ctx, c.px - cx, c.py - cy, c.dir, c.paso ? c.pie + 1 : 0, true, true) });
     if (furgoAqui()) ents.push({ y: furgo.y + 6, f: () => dibujarFurgo(furgo.x - cx, furgo.y - cy, furgo.ang) });
+    if (robado && robado.furgo.mapa === mapaId) {
+      const F = robado.furgo;
+      ents.push({ y: F.y + 6, f: () => dibujarFurgo(F.x - cx, F.y - cy, F.ang, true) });
+    }
+    for (const t of tirados) if (t.mapa === mapaId) ents.push({ y: t.y + 6, f: () => dibujarKo({ aspecto: t.aspecto }, t.x - 8 - cx, t.y - 10 - cy) });
+    if (robo && robo.fase !== 'ko') ents.push({ y: robo.y + 8, f: () => dibujarConductor(cx, cy) });
     if (perro && modo !== 'furgo') ents.push({ y: perro.py + 16, f: () => dibujarPerro(ctx, perro.px - cx, perro.py - cy, perro.dir, perro.paso ? perro.pie + 1 : 0, true) });
     for (const c of coches) if (!c.oculto && visible(c.x, c.y)) ents.push({ y: c.y + 4, f: () => dibujarCoche(c, c.x - cx, c.y - cy) });
     // atropellado: en el suelo (en carretera, por encima del tráfico, que se dibuja aparte)
@@ -2582,6 +2890,8 @@
     };
     if (modo === 'pie' && emergencia) {
       if (!mapa.mundo) ents.push({ y: jugador.py + 16, f: dibujarAtropello });
+    } else if (modo === 'pie' && robo && robo.fase === 'paliza') {
+      ents.push({ y: jugador.py + 16, f: () => dibujarKo({ aspecto: D.prota.camisa === 'arcoiris' ? { ...D.prota, camisa: '#e43b3b' } : D.prota }, jugador.px - cx, jugador.py - cy) });
     } else if (modo === 'pie' && !detencion) {
       ents.push({ y: jugador.py + 16, f: () => {
         if (enBici) dibujarBici(jugador.px - cx, jugador.py - cy, jugador.dir);
@@ -2602,7 +2912,14 @@
     if (proyectil) {
       const k = Math.min(1, proyectil.t / proyectil.dur);
       const x = proyectil.x0 + (proyectil.x1 - proyectil.x0) * k, y = proyectil.y0 + (proyectil.y1 - proyectil.y0) * k - Math.sin(Math.PI * k) * 18;
-      r(ctx, Math.round(x - cx) - 1, Math.round(y - cy) - 1, 3, 3, '#c8c8d0');
+      if (proyectil.bolsa) r(ctx, Math.round(x - cx) - 3, Math.round(y - cy) - 3, 6, 6, '#1d1b24');
+      else r(ctx, Math.round(x - cx) - 1, Math.round(y - cy) - 1, 3, 3, '#c8c8d0');
+    }
+    if (sueno > 0.1) {                              // N mantenida: la barra se llena y a dormir
+      const bx = Math.round(jugador.px - cx) - 2, by = Math.round(jugador.py - cy) - 12, k = Math.min(1, sueno / DORMIR_TRAS);
+      const [sx, sy] = modo === 'furgo' ? [Math.round(furgo.x - cx) - 10, Math.round(furgo.y - cy) - 18] : [bx, by];
+      r(ctx, sx, sy, 20, 5, '#14121a'); r(ctx, sx + 1, sy + 1, Math.round(18 * k), 3, '#b48cff');
+      ctx.fillStyle = '#e8dcff'; ctx.font = 'bold 7px monospace'; ctx.fillText('Zz', sx + 22, sy + 5);
     }
     if (carga) {                                   // barra de fuerza encima del personaje
       const f = fuerza(carga.t), bx = Math.round(jugador.px - cx) - 2, by = Math.round(jugador.py - cy) - 10;
@@ -2645,6 +2962,7 @@
     }
 
     if (mapa.tinte) { ctx.fillStyle = mapa.tinte; ctx.fillRect(0, 0, W, H); }
+    dibujarGritos(cx, cy);
     if (mapa.exterior && window.CaravanCielo) {    // día y noche: el sol de verdad para donde estás
       const yo = posicion(), luces = [{ x: yo.x - cx, y: yo.y - cy, r: modo === 'furgo' ? 34 : 26 }];
       if (furgoAqui() && modo === 'furgo') luces.push({ x: furgo.x - cx, y: furgo.y - cy, ang: furgo.ang, faros: true });
@@ -3219,19 +3537,78 @@
     return cv;
   }
 
-  function dibujarFurgo(x, y, ang) {
+  // `real`: tu furgo aparcada mientras conduces un coche robado (si no, lo que conduces: la furgo o el robado).
+  function dibujarFurgo(x, y, ang, real = false) {
+    const coche = robado && !real, d = real ? danio : danioDe();
+    const [w, h] = coche ? [22, 12] : [30, 18];
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y) + 2);
     ctx.rotate(ang);
     ctx.fillStyle = 'rgba(0,0,0,.3)';
-    ctx.fillRect(-15, -9, 30, 18);
+    ctx.fillRect(-w / 2, -h / 2, w, h);
     ctx.restore();
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.rotate(ang);
-    ctx.drawImage(spriteFurgo, -16, -10);
-    if (flags.has('hidrogeno')) { ctx.fillStyle = '#5fd0f0'; ctx.fillRect(-12, -2, 4, 4); }   // pegatina H₂
+    if (coche) ctx.drawImage(spritesCoche[robado.tipo], -12, -7);
+    else {
+      ctx.drawImage(spriteFurgo, -16, -10);
+      if (flags.has('hidrogeno')) { ctx.fillStyle = '#5fd0f0'; ctx.fillRect(-12, -2, 4, 4); }   // pegatina H₂
+    }
+    // abolladuras y rayones: uno más cada 10 % de golpes, siempre en el mismo sitio; muy rota, el parabrisas roto
+    for (let i = 0; i < Math.floor(d / 10); i++) {
+      const hx = (hash(i + 3, 7) % (w - 4)) - w / 2 + 2, hy = (hash(i + 11, 5) % (h - 4)) - h / 2 + 2;
+      r(ctx, hx, hy, 2 + (i % 2), 1 + ((i >> 1) % 2), i % 3 ? 'rgba(20,18,26,.6)' : 'rgba(200,200,210,.75)');
+    }
+    if (d >= 80) { const px = coche ? 9 : 10; r(ctx, px, -3, 1, 2, '#f2f2f2'); r(ctx, px + 1, -1, 1, 2, '#f2f2f2'); r(ctx, px, 1, 1, 3, '#f2f2f2'); }
     ctx.restore();
+  }
+
+  function dibujarBolsa(x, y, t) {
+    if (t < 3 && Math.floor(t * 6) % 2) return;     // parpadea antes de que alguien la quite
+    x = Math.round(x); y = Math.round(y);
+    r(ctx, x - 4, y + 3, 9, 2, 'rgba(0,0,0,.3)');
+    r(ctx, x - 4, y - 2, 8, 6, '#1d1b24'); r(ctx, x - 3, y - 4, 6, 2, '#1d1b24'); r(ctx, x - 1, y - 6, 2, 2, '#3a3844');
+    r(ctx, x - 2, y - 1, 2, 1, '#4a4858');
+  }
+
+  function dibujarConductor(cx, cy) {
+    const R = robo, x = R.x - 8 - cx, y = R.y - 12 - cy;
+    dibujarPersona(ctx, R.aspecto, x, y, R.dir, R.fase === 'pelea' ? Math.floor(R.pie) + 1 : 0, true);
+    if (R.carga > 0 && R.fase === 'pelea') {        // va a pegar: aviso rojo que parpadea
+      if (Math.floor(reloj * 16) % 2) { ctx.strokeStyle = '#ff2a4a'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(x) - 1, Math.round(y) - 1, 18, 19); }
+      r(ctx, Math.round(x) + 6, Math.round(y) - 9, 5, 7, '#ff2a4a');
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'; ctx.fillText('!', Math.round(x) + 8.5, Math.round(y) - 3); ctx.textAlign = 'start';
+    }
+  }
+
+  // Textos grandes que laten (¡KO!, PALIZA…), los puntos que suben y el multiplicador de las peleas a pie.
+  function textoGrande(txt, x, y, tam, color, giro = 0) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(giro);
+    ctx.font = `bold ${Math.round(tam)}px monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#14121a'; ctx.fillText(txt, 2, 2);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#14121a'; ctx.strokeText(txt, 0, 0);
+    ctx.fillStyle = color; ctx.fillText(txt, 0, 0);
+    ctx.restore();
+  }
+  function dibujarGritos(cx, cy) {
+    if (robo && robo.fase === 'paliza') {
+      ctx.fillStyle = `rgba(140,0,40,${0.55 * Math.min(1, robo.t / 0.25)})`; ctx.fillRect(0, 0, W, H);
+      textoGrande('PALIZA', W / 2, H / 2 - 12, 24 + Math.sin(reloj * 10) * 2, Math.floor(reloj * 8) % 2 ? '#ff3df0' : '#ffffff', Math.sin(reloj * 3) * 0.07);
+      if (robo.t > 0.35) textoGrande('A: otra vez  ·  B: dejarlo', W / 2, H / 2 + 14, 8, '#f2ead8');
+    }
+    let fila = 0;
+    for (const g of gritos) {
+      ctx.globalAlpha = Math.min(1, (1 - g.t / g.vida) * 3);
+      if (g.grande) {
+        const tam = 18 + 8 * Math.max(0, 1 - g.t * 6) + Math.sin(reloj * 14) * 1.2;
+        textoGrande(g.texto, W / 2, 46 + fila * 24, tam, Math.floor(reloj * 10) % 2 ? g.color : '#ffffff', Math.sin(reloj * 5 + fila) * 0.08);
+        fila += 1;
+      } else textoGrande(g.texto, g.x - cx, g.y - cy - g.t * 14, 8, g.color);
+    }
+    ctx.globalAlpha = 1;
+    if (comboPie.t > 0 && comboPie.mult > 1) textoGrande(`x${comboPie.mult}  ${comboPie.total.toLocaleString('es-ES')}`, W - 40, 14, 9, '#ffd54a');
   }
 
   // Solo en local: estado y atajos para las pruebas automáticas. En la web publicada no existe.
@@ -3263,6 +3640,15 @@
         quitar: !$('quitar').hidden, dinero, npcs: npcs.map((n) => n.id) }),
       dormir: () => dormir(),
       pasar: (min) => window.CaravanCielo && window.CaravanCielo.pasar(min),
+      // golpes, bolsas, robo y coche robado
+      danio: (n) => { if (n !== undefined) { if (robado) robado.danio = n; else danio = n; actualizarHud(); } return danioDe(); },
+      golpe: (v) => impacto(v),
+      bolsas: (n) => { inventario.bolsas = n; actualizarHud(); },
+      bolsaEn: (x, y) => { (bolsasSuelo[mapaId] = bolsasSuelo[mapaId] || []).push({ x, y, t: VIDA_BOLSA }); },
+      robo: () => ({ robo: robo && { fase: robo.fase, huye: robo.huye, carga: robo.carga, x: Math.round(robo.x), y: Math.round(robo.y), intentos: robo.intentos },
+        robado: robado && { tipo: robado.tipo, danio: robado.danio, furgo: { mapa: robado.furgo.mapa, x: Math.round(robado.furgo.x), y: Math.round(robado.furgo.y) } },
+        bolsas: inventario.bolsas, suelo: (bolsasSuelo[mapaId] || []).length, combo: { ...comboPie }, gritos: gritos.map((g) => g.texto) }),
+      cochesCerca: () => cochesRobables().map((c) => ({ x: Math.round(c.x), y: Math.round(c.y), v: Math.round(c.v), porBolsa: !!c.porBolsa, tipo: c.tipo, ang: +(c.ang ?? angCoche(c)).toFixed(2), robando: !!c.robando })),
       // Hitos de prueba: la partida tal cual está guardada, y cargar otra (null = desde cero) recargando la página.
       partida: () => leerPartida(),
       cargarPartida: (p) => {

@@ -192,7 +192,7 @@ window.CARAVAN = {
     },
     // Lo que sube cada encargo (además de los de cada recado).
     sube: { tarea1: 15, tarea2: 15, tarea3: 15, turno: 20, voluntariado: 10, furgoSms: 5 },
-    dormir: { baja: 50, psico: 25 },
+    dormir: { baja: 50, bajaFuera: 25, psico: 25 },
     pedro: [
       {
         id: "cerveza", harto: 20, paga: 8,
@@ -256,6 +256,71 @@ window.CARAVAN = {
     },
   },
 
+  // Sueños (recados.js): al dormir (N mantenida, botón D en el móvil) te visita al azar uno de estos cuatro de Radio
+  // Micelio, cada uno en su paisaje. Te piden encargos que se cumplen con acciones del juego (las de la tabla de
+  // experiencia de AIRAM); al volver a soñar con él, te da experiencia extra en su rama del árbol de competencias. Así,
+  // a quién haces caso decide hacia dónde crece tu árbol.
+  // Rama: la de AIRAM que más se acerca a su descripción pública (/personajes/): Sísmico, sonido y sensores → acústica;
+  // Tamen, nuevas redes → comunicaciones; Amethystos, botánica → biología y medioambiente; Atómico → radiación.
+  // Aspecto, paisaje y textos: provisionales (los escribí yo; el cómic aún no los tiene), salvo lo que cuenta
+  // Sísmico, que es el cómic publicado (suenos.js).
+  encuentros: {
+    bonus: 15,
+    atomico: {
+      nombre: "Atómico Vaquero", rama: "radiacion", paisaje: "hielo",
+      aspecto: { pelo: "#e8e8e8", piel: "#f1c79a", camisa: "#d8312a", pantalon: "#2d5bd3", gorra: "#8a5a2b" },
+      entrar: "Hace un frío que pela. Hielo hasta donde alcanza la vista, y una aurora verde encima.",
+      saludo: ["Tranquilo, {corto}. Esto es el Polo Norte. Me están descongelando, poco a poco.", "Mientras tanto, necesito unas piernas que se muevan por ahí abajo."],
+      vuelta: ["Ya se me mueven los dedos de los pies. Algo es algo."],
+      tareas: [
+        { accion: "km_mundo", n: 4, texto: "Haz 20 km de carretera", pide: ["Lo que no se mueve no evoluciona. Sal a la carretera: 20 kilómetros, por lo menos."], hecho: ["Has visto mundo. Se te nota en la cara."] },
+        { accion: "rescate_fauna", n: 1, texto: "Rescata un animal y llévalo a WTF", pide: ["Ahí abajo hay bichos que se desmayan con el humo. Salva a uno. Sin ellos no hay evolución que valga."], hecho: ["Uno más que sigue en el juego. Así funciona esto."] },
+        { accion: "espacio_natura", n: 2, texto: "Visita 2 espacios de la Red Natura 2000", pide: ["Ve a dos sitios que estén protegidos. Quiero saber qué queda."], hecho: ["Queda más de lo que creía. Y menos de lo que debería."] },
+      ],
+      final: ["Ya casi estoy fuera del hielo. Cuando salga, te buscaré."],
+    },
+    sismico: {
+      nombre: "Sísmico", rama: "acustica", paisaje: "celda", comic: true,
+      aspecto: { pelo: "#1d1b24", punta: true, piel: "#c9b8a8", camisa: "#ffb02e", pantalon: "#3a3a44" },
+      entrar: "Una celda oscura, muy abajo. Por la claraboya entra un destello que parpadea.",
+      saludo: ["Shhh. Escucha. ¿Lo oyes? Todo vibra, {corto}. Hasta el silencio."],
+      vuelta: ["Te oía venir desde lejos. Tus pasos suenan distintos."],
+      cuenta: "Te cuento lo que pasó aquí abajo:",
+      tareas: [
+        { accion: "radio_tema", n: 3, texto: "Pon 3 temas distintos en la radio de la furgo", pide: ["Aprende a escuchar. Pon tres temas distintos en la radio de la furgo."], hecho: ["Ahora sabes cómo suena cada uno. Eso es el principio."] },
+        { accion: "vigilante_esquivado", n: 2, texto: "Pasa junto a 2 vigilantes sin que te vean", pide: ["Y ahora, al revés: que no te oigan. Pasa junto a dos vigilantes sin que te vean."], hecho: ["Ni un ruido. Así me gusta."] },
+        { accion: "pelea_ganada", n: 1, texto: "Gana una pelea", pide: ["Las vibraciones también se dan con los puños. Gana una pelea."], hecho: ["Ese golpe lo he sentido desde aquí."] },
+      ],
+      final: ["Ya me queda poco aquí dentro. La señal se hace más fuerte."],
+    },
+    tamen: {
+      nombre: "Tamen", rama: "electromagnetismo", paisaje: "micelio",
+      aspecto: { pelo: "#2a1a12", largo: true, piel: "#d9a37a", camisa: "#b388ff", pantalon: "#1d1b24" },
+      entrar: "Bajo tierra, hilos de luz que van de un nodo a otro. Laten como si hablaran.",
+      saludo: ["Bienvenido a la red, {corto}. Aquí todo está conectado con todo.", "Pero hay que saber engancharse."],
+      vuelta: ["Te he visto pasar por la red. Dejas rastro, ¿sabes?"],
+      tareas: [
+        { accion: "terminal", n: 2, texto: "Usa 2 veces el terminal de la red", pide: ["Busca un ordenador con terminal y conéctate. Dos veces."], hecho: ["Bien. Ya sabes que hay otra red debajo de la red."] },
+        { accion: "despiece", n: 1, texto: "Monta un módulo en la furgo", pide: ["Tu furgo también puede ser un nodo. Móntale algo."], hecho: ["Ahora la furgo escucha y habla."] },
+        { accion: "lidar_aviso", n: 2, texto: "Que el LiDAR te avise de 2 choques", pide: ["Deja que las máquinas te avisen: que el LiDAR te salve de dos choques."], hecho: ["¿Ves? No estás solo al volante."] },
+      ],
+      final: ["La red crece cada vez que alguien se engancha. Sigue enganchando."],
+    },
+    amethystos: {
+      nombre: "Amethystos", rama: "quimica", paisaje: "amatista",
+      aspecto: { pelo: "#7bd66b", largo: true, piel: "#e9c8f0", camisa: "#9b59b6", pantalon: "#4a2a5a" },
+      entrar: "Un bosque de cristales morados. Entre ellos crecen helechos que brillan.",
+      saludo: ["Hola, {corto}. Mira estas plantas: crecen entre piedras y aun así crecen.", "Ahí abajo también podrían, si las dejáis."],
+      vuelta: ["Has vuelto. Hueles a tierra mojada."],
+      tareas: [
+        { accion: "analisis_campo", n: 2, texto: "Analiza 2 veces un espacio natural (árboles, aves o agua)", pide: ["Mira de verdad: árboles, aves o agua en un espacio natural. Dos veces, y apúntalo."], hecho: ["Ahora sabes sus nombres. Eso cambia cómo los miras."] },
+        { accion: "reciclaje", n: 1, texto: "Lleva basura clasificada al reciclaje de WTF", pide: ["Lo que tiráis acaba en sus raíces. Recoge basura y llévala al reciclaje de WTF."], hecho: ["Un poco menos de veneno en la tierra."] },
+        { accion: "voluntariado_wtf", n: 1, texto: "Haz un voluntariado con WTF", pide: ["Echa una mano a los de WTF. Un turno de voluntariado."], hecho: ["Las manos sucias, el bosque un poco más limpio."] },
+      ],
+      final: ["Ya sabes cuidar un bosque. Ahora, a ver si te dejan."],
+    },
+  },
+
   // Los agentes del INABA: arlequines locos con un chip de la IMT en el cuello.
   // Cada agente tiene su paleta fija (rombos y gorro) y es siempre el mismo en toda la partida: las patrullas los
   // asignan por turno (motor.js → agenteINABA) y el número se guarda.
@@ -312,7 +377,7 @@ window.CARAVAN = {
         "T...-.....-...-|||-...---------....T",
         "T....T........-|||-...-------S-....T",
         "T..........T..-|||-...---------....T",
-        "T.............-|||-.............F..T",
+        "T............x-|||-.............F..T",
         "T.............-|||-................T",
         "T~~~~~~~~~~~~~~|||~~~~~~~~~~~~~~~~~T",
         "T~~~~~~~~~~~~~~|||~~~~~~~~~~~~~~~~~T",
@@ -345,6 +410,7 @@ window.CARAVAN = {
         { x: 4, y: 5, texto: "Casa del tío Pedro.\nEstá cerrada: él está ahí fuera." },
         { x: 3, y: 17, texto: "ULTRAMARINOS DEL BARRIO\nPan, latas, pilas y cerveza. Se fía a los de siempre." },
         { x: 9, y: 17, texto: "CLÍNICA VETERINARIA\nVacunas, chips y lo que haga falta." },
+        { x: 13, y: 21, bolsa: true, texto: "Un contenedor de basura." },
         { x: 35, y: 9, texto: "Barrera de InventRolla. Solo personal con contrato." },
         { x: 35, y: 10, texto: "Barrera de InventRolla. Solo personal con contrato." },
         { x: 35, y: 11, texto: "Barrera de InventRolla. Solo personal con contrato." },
@@ -417,7 +483,7 @@ window.CARAVAN = {
         "===============+++======================",
         "===============+++======================",
         "T--------------|||---||----------------T",
-        "T.............-|||-..||.......-........T",
+        "T............x-|||-..||.......-........T",
         "T..T..T..T..S.-|||-..||.......-........T",
         "T.............-|||-..||.######D######..T",
         "T...F.........-|||-..||.#############..T",
@@ -466,6 +532,7 @@ window.CARAVAN = {
         { x: 34, y: 8, texto: "La puerta está cerrada. Una nota: «La profe está fuera»." },
         { x: 30, y: 20, texto: "COMISARÍA DEL INABA\n«Su huella, nuestra preocupación.»\n\nEn la puerta, un arlequín pintado en la pared te guiña un ojo." },
         { x: 12, y: 19, texto: "PARQUE\nProhibido aparcar en el césped. (Alguien lo ha hecho igual.)" },
+        { x: 13, y: 18, bolsa: true, texto: "Un contenedor de basura." },
       ],
       objetos: [
         { id: "tarjeta", x: 5, y: 24, hace: "tarjeta", texto: "Una tarjeta de fichar de InventRolla. Pone «FERMÍN».\nTe la guardas." },

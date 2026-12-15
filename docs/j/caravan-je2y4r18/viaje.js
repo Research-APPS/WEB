@@ -1413,6 +1413,7 @@ window.CaravanViaje = (() => {
     const obst = [{ x: yo.x, y: yo.y, r: enFurgo ? 9 : 5, vx: vf.x, vy: vf.y, yo: true }];
     if (!enFurgo && J.furgoEnMundo) obst.push({ x: f.x, y: f.y, r: 9, vx: 0, vy: 0 });
     for (const p of M.inaba.patrullas) obst.push({ x: p.x, y: p.y, r: 7, vx: Math.cos(p.ang) * p.v, vy: Math.sin(p.ang) * p.v });
+    for (const b of J.bolsas || []) obst.push({ x: b.x, y: b.y, r: 5, vx: 0, vy: 0, bolsa: true });   // basura tirada: frenan
     const P = M.puntos;
     for (let n = cars.length - 1; n >= 0; n--) {
       const car = cars[n], c = M.carreteras[car.c];
@@ -1446,15 +1447,18 @@ window.CaravanViaje = (() => {
           hueco0 = ds; vDelante = o.sentido === car.sentido ? o.v : -o.v;
         }
       }
-      let veYo = false;
+      let veYo = false, porBolsa = false;
       for (const ob of obst) {
         const rel = enMarco(car, ob);
         if (!(rel.a > 0 && rel.a < hueco0 && Math.abs(rel.l) < 6 + ob.r)) continue;          // 6: medio coche
         // a pie o en bici: el conductor tarda en reaccionar (si te cruzas de golpe, te lleva por delante)
         if (ob.yo && !enFurgo) { if (rel.a > 170) continue; veYo = true; if ((car.veoT || 0) < 0.45 && !J.emergencia && !J.recienBajado) continue; }
-        hueco0 = rel.a; vDelante = ob.vx * Math.cos(car.ang) + ob.vy * Math.sin(car.ang); porTi = !!ob.yo;
+        hueco0 = rel.a; vDelante = ob.vx * Math.cos(car.ang) + ob.vy * Math.sin(car.ang); porTi = !!ob.yo; porBolsa = !!ob.bolsa;
       }
       car.veoT = veYo ? (car.veoT || 0) + dt : 0;
+      // una bolsa delante: frena y se queda quieto (sin buscar otro carril) mientras siga ahí
+      car.porBolsa = porBolsa && hueco0 < 60;
+      if (car.porBolsa) { car.cambioT = Math.max(car.cambioT, 0.5); car.adelanta = null; }
       // Velocidad: la suya, o la del de delante con distancia de seguridad.
       let objetivo = car.vmax * (car.adelanta ? 1.15 : 1);
       if (hueco0 < 100) objetivo = Math.min(objetivo, Math.max(0, vDelante + (hueco0 - 30) * 2.2));

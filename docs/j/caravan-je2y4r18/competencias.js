@@ -73,14 +73,25 @@ window.CaravanCompetencias = (() => {
 
   // Una acción del juego da experiencia según la tabla de AIRAM (experiencia → acción → {rama: puntos}).
   // `una`: clave para que la misma cosa (un tema de radio, un espacio natural) solo cuente la primera vez.
+  // Devuelve false si esa misma cosa ya había contado (así los encargos de los sueños no se cuentan dos veces).
   function accion(id, una) {
-    if (!C || !C.experiencia || !C.experiencia[id]) return;
-    if (una) { const k = `${id}:${una}`; if (cuenta[k]) return; cuenta[k] = 1; }
+    if (!C || !C.experiencia || !C.experiencia[id]) return undefined;
+    if (una) { const k = `${id}:${una}`; if (cuenta[k]) return false; cuenta[k] = 1; }
     for (const [rama, n] of Object.entries(C.experiencia[id])) {
       if (typeof n === 'number' && rama in xp) xp[rama] += n;
     }
     revisar();
+    return true;
   }
+
+  // Experiencia extra en una rama: la que dan los personajes de los sueños al cumplir sus encargos (recados.js).
+  function bonus(rama, n) {
+    if (!C || !(rama in xp)) return false;
+    xp[rama] += n;
+    revisar();
+    return true;
+  }
+  const nombreRama = (id) => ((C && C.ramas.find((r) => r.id === id)) || {}).nombre || id;
 
   const guardar = () => ({ xp: { ...xp }, tiene: [...tiene], cuenta: { ...cuenta } });
   function cargar(p) {
@@ -417,7 +428,7 @@ window.CaravanCompetencias = (() => {
   }
 
   return {
-    preparar, revisar, accion, guardar, cargar, abrir, cerrar, tecla, estado,
+    preparar, revisar, accion, bonus, nombreRama, guardar, cargar, abrir, cerrar, tecla, estado,
     get abierto() { return abierto; },
     get listo() { return !!C; },
     get datos() { return C; },

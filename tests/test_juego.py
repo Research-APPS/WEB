@@ -832,6 +832,53 @@ class RecadosTests(unittest.TestCase):
         self.assertNotIn("ax: 9, ay: 11", js)
         self.assertGreater(self.r["taller"]["precio"], 0)
 
+    def test_encuentros_en_suenos(self):
+        """Atómico, Sísmico, Tamen y Amethystos: cada uno con su paisaje, su rama y encargos que dan experiencia."""
+        en = self.d["encuentros"]
+        quienes = {k: v for k, v in en.items() if isinstance(v, dict)}
+        self.assertEqual({v["nombre"] for v in quienes.values()}, {"Atómico Vaquero", "Sísmico", "Tamen", "Amethystos"})
+        from competencias_pages import DATOS
+        comp = json.loads(DATOS.read_text(encoding="utf-8"))
+        ramas, acciones = {r["id"] for r in comp["ramas"]}, set(comp["experiencia"])
+        js = (SRC / "recados.js").read_text(encoding="utf-8")
+        self.assertEqual(len({v["paisaje"] for v in quienes.values()}), len(quienes))   # un paisaje distinto cada uno
+        self.assertEqual(len({v["rama"] for v in quienes.values()}), len(quienes))
+        for q, v in quienes.items():
+            self.assertIn(v["rama"], ramas, q)
+            self.assertIn(f"    {v['paisaje']}(c, W, H, t, r)", js, q)
+            for campo in ("entrar", "saludo", "vuelta", "final"):
+                self.assertTrue(v[campo], f"{q}: {campo}")
+            self.assertTrue(v["tareas"], q)
+            for t in v["tareas"]:
+                self.assertIn(t["accion"], acciones, f"{q}: {t['accion']}")
+                self.assertGreater(t["n"], 0)
+                self.assertTrue(t["texto"] and t["pide"] and t["hecho"], q)
+        self.assertGreater(en["bonus"], 0)
+        # los encargos avanzan con la experiencia que ya da el juego
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("window.CaravanRecados.accion(accion, recadosAPI)", motor)
+
+    def test_dormir_bolsas_robo_y_golpes(self):
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        html = (SRC / "index.html").read_text(encoding="utf-8")
+        # N mantenida, botón D en el móvil, L3 en el mando
+        self.assertIn("n: 'dormir', N: 'dormir'", motor)
+        self.assertIn('data-tecla="dormir"', html)
+        self.assertIn("out.dormir = b('l3')", motor)
+        # contenedores de basura en el barrio y el centro
+        for mid in ("barrio", "centro"):
+            m = self.d["mapas"][mid]
+            bolsas = [c for c in m.get("carteles", []) if c.get("bolsa")]
+            self.assertTrue(bolsas, mid)
+            for c in bolsas:
+                self.assertEqual(m["filas"][c["y"]][c["x"]], "x", mid)
+        # las bolsas frenan el tráfico de la ciudad y el de carretera
+        self.assertIn("porBolsa = true", motor)
+        self.assertIn("bolsa: true", (SRC / "viaje.js").read_text(encoding="utf-8"))
+        # la furgo se rompe con los choques y Bill la arregla
+        self.assertIn("romper(v);", motor)
+        self.assertIn("J.reparar()", (SRC / "recados.js").read_text(encoding="utf-8"))
+
     def test_suenos_son_el_texto_del_comic(self):
         """Lo que cuentan los personajes en sueños es el texto publicado del cómic, tal cual."""
         lista = suenos()

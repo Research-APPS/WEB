@@ -10,7 +10,8 @@
 // Los textos están en datos.js → recados. El motor llama a hablar(), actualizar(), objetivo() y dormir() con su API
 // (motor.js → recadosAPI); aquí no se toca el lienzo salvo en la escena del sueño.
 (() => {
-  const D = window.CARAVAN, R = D.recados;
+  const D = window.CARAVAN, R = D.recados, EN = D.encuentros;
+  const QUIENES = Object.keys(EN).filter((k) => EN[k] && EN[k].tareas);
   const nuevo = () => ({
     harto: Object.fromEntries(Object.keys(R.hartometro).map((q) => [q, 0])),
     recado: null,            // { id, fase: 'pedido' | 'listo' }
@@ -18,8 +19,11 @@
     veces: {},               // cuántas veces has hecho cada recado
     furgo: { lejos: null, activo: false, sms: 0 },
     entrega: -1e9,           // minuto del juego de la última entrega (Pedro descansa una hora)
-    suenos: 0,
+    suenos: 0,               // páginas del cómic que ya te ha contado Sísmico
     horaVista: null,
+    // encargos de los sueños: por personaje, la tarea en curso (índice), cuánto llevas y si ya os conocéis
+    sueno: Object.fromEntries(QUIENES.map((q) => [q, { tarea: -1, lleva: 0, visto: false }])),
+    ultimoSueno: null,
   });
   let E = nuevo();
 
@@ -131,6 +135,20 @@
 
   function taller(npc, J) {
     const T = R.taller, extra = { precio: T.precio, dinero: J.dinero };
+    // los golpes: Bill arregla la furgo (2 € por cada punto de daño), y luego lo de camperizar
+    const danio = Math.ceil(J.danio || 0);
+    if (danio > 0) {
+      const precio = danio * 2;
+      J.dialogo(lineas(J, [`Madre mía, cómo me la has traído. Tiene un ${danio} % de golpes.`]), npc, () => {
+        if (!J.furgoEnTaller()) { J.dialogo(['¿Y la furgo? Tráela a la explanada de fuera y le echo un ojo.'], npc); return; }
+        if (J.dinero < precio) { J.dialogo([`Arreglarla son ${precio} €. Llevas ${J.dinero} €.`], npc); return; }
+        J.pregunta([], npc, `¿Arreglas la furgo por ${precio} €?`, () => {
+          J.cobrar(-precio);
+          J.fundido(60, () => { J.reparar(); J.dialogo(['Chapa, pintura y un par de tornillos que le faltaban. Como nueva. Bueno, como antes.'], npc); }, 'Bill arregla la furgo…');
+        }, () => J.dialogo(lineas(J, T.noQuiere, extra), npc));
+      });
+      return;
+    }
     if (J.tiene('camper')) { J.dialogo(lineas(J, T.yaEsta, extra), npc); return; }
     J.dialogo(lineas(J, [...T.saludo, T.oferta], extra), npc, () => {
       if (!J.furgoEnTaller()) { J.dialogo(lineas(J, T.sinFurgo, extra), npc); return; }
@@ -186,41 +204,154 @@
     }
     if (J.tiene('quiero_irme') && !J.tiene('camper')) return `😤 ${R.objetivoHarto}`;
     if (J.tiene('camper') && !J.tiene('independiente') && E.harto.pedro >= 100) return `🚐 ${R.objetivoIrse}`;
+    const q = QUIENES.find((k) => tareaDe(k));
+    if (q) {
+      const t = tareaDe(q), s = E.sueno[q];
+      return s.lleva >= t.n ? `🌙 ${EN[q].nombre}: vuelve a soñar con él (encargo hecho)` : `🌙 ${EN[q].nombre}: ${t.texto} (${s.lleva}/${t.n})`;
+    }
     return '';
+  }
+
+  // ------------------------------------------------------------------ encargos de los sueños
+
+  const tareaDe = (q) => { const s = E.sueno[q]; return s && s.tarea >= 0 ? EN[q].tareas[s.tarea] : null; };
+
+  // El motor avisa de cada acción que da experiencia: cuenta para los encargos que la piden.
+  function accion(id, J) {
+    for (const q of QUIENES) {
+      const t = tareaDe(q), s = E.sueno[q];
+      if (t && t.accion === id && s.lleva < t.n) {
+        s.lleva += 1;
+        if (s.lleva >= t.n) J.rotulo(`🌙 Encargo de ${EN[q].nombre} cumplido. Duerme para contárselo.`, 3000);
+        J.hud();
+      }
+    }
+  }
+
+  // Quién te visita: al azar, nunca el mismo dos veces seguidas, y más a menudo quien tiene un encargo cumplido.
+  function elegir() {
+    const pesos = QUIENES.map((q) => {
+      if (q === E.ultimoSueno && QUIENES.length > 1) return 0;
+      const t = tareaDe(q), s = E.sueno[q];
+      return t && s.lleva >= t.n ? 4 : 1;
+    });
+    let r = Math.random() * pesos.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < QUIENES.length; i++) { r -= pesos[i]; if (r <= 0) return QUIENES[i]; }
+    return QUIENES[0];
+  }
+
+  // Lo que pasa en el sueño con `q`: las líneas, y qué cambia al despertar.
+  function encuentro(J, q) {
+    const P = EN[q], s = E.sueno[q], t = tareaDe(q), out = [txt(J, P.entrar)];
+    const cambios = [];
+    out.push(...lineas(J, s.visto ? P.vuelta : P.saludo));
+    if (P.comic) {                                                // Sísmico cuenta el cómic publicado, tal cual
+      const lista = window.CaravanSuenos || [];
+      if (lista.length) {
+        const pg = lista[E.suenos % lista.length];
+        out.push(P.cuenta, ...pg.lineas, `— ${pg.obra}, página ${pg.pagina}. (radiomicelio.es${pg.ruta})`);
+        cambios.push(() => { E.suenos += 1; });
+      }
+    }
+    const Cons = window.CaravanCompetencias, rama = Cons && Cons.nombreRama ? Cons.nombreRama(P.rama) : P.rama;
+    if (t && s.lleva >= t.n) {
+      out.push(...lineas(J, t.hecho), `(+${EN.bonus} XP en ${rama.toLowerCase()})`);
+      const sig = P.tareas[s.tarea + 1];
+      if (sig) out.push(...lineas(J, sig.pide), `Encargo: ${sig.texto}.`);
+      else out.push(...lineas(J, P.final));
+      cambios.push(() => {
+        if (Cons) Cons.bonus(P.rama, EN.bonus);
+        s.tarea = sig ? s.tarea + 1 : -2; s.lleva = 0;            // -2: ya no le quedan encargos
+      });
+    } else if (t) {
+      out.push(`Aún te falta: ${t.texto} (${s.lleva}/${t.n}).`);
+    } else if (s.tarea === -1) {
+      out.push(...lineas(J, P.tareas[0].pide), `Encargo: ${P.tareas[0].texto}.`);
+      cambios.push(() => { s.tarea = 0; s.lleva = 0; });
+    } else out.push(...lineas(J, P.final));
+    cambios.push(() => { s.visto = true; E.ultimoSueno = q; });
+    return { lineas: out, cambios };
   }
 
   // ------------------------------------------------------------------ dormir y soñar
 
-  function dormir(J) {
-    const lista = window.CaravanSuenos || [];
-    const sueno = lista.length ? lista[E.suenos % lista.length] : null;
-    J.escena('sueno', { sueno }, () => {
-      if (sueno) E.suenos += 1;
-      for (const q of Object.keys(E.harto)) E.harto[q] = Math.max(0, E.harto[q] - R.dormir.baja);
+  function dormir(J, enCamper) {
+    const q = QUIENES.length ? elegir() : null;
+    const enc = q ? encuentro(J, q) : null;
+    J.escena('sueno', { quien: q, personaje: q && EN[q], lineas: enc ? enc.lineas : null }, () => {
+      if (enc) enc.cambios.forEach((f) => f());
+      const baja = enCamper ? R.dormir.baja : R.dormir.bajaFuera;
+      for (const k of Object.keys(E.harto)) E.harto[k] = Math.max(0, E.harto[k] - baja);
       J.psico(R.dormir.psico);
-      J.rotulo('🌅 Te despiertas en la furgo. El hartómetro ha bajado.', 3000);
+      J.rotulo(enCamper ? '🌅 Te despiertas en la furgo. El hartómetro ha bajado mucho.' : '🌅 Te despiertas con la espalda hecha polvo. El hartómetro ha bajado un poco.', 3200);
       J.hud();
     });
   }
 
-  // Pantalla del sueño: colores que respiran, setas, el personaje en medio y su historia abajo, línea a línea.
+  // Pantalla del sueño: el paisaje de quien te visita, el personaje en medio y lo que dice abajo, línea a línea.
+  const PAISAJES = {
+    // Polo Norte: cielo de noche, aurora que ondula, hielo con grietas
+    hielo(c, W, H, t, r) {
+      r(c, 0, 0, W, H, '#0b1430');
+      for (let i = 0; i < 40; i++) r(c, (i * 53) % W, (i * 29) % 70, 1, 1, i % 3 ? '#cfd8ff' : '#ffffff');
+      for (let x = 0; x < W; x += 2) {
+        const y = 30 + Math.sin(x / 18 + t * 1.3) * 10 + Math.sin(x / 7 + t) * 3;
+        c.fillStyle = `rgba(90,255,160,${0.25 + 0.2 * Math.sin(x / 30 + t * 2)})`; c.fillRect(x, y, 2, 22);
+      }
+      r(c, 0, H * 0.62, W, H * 0.38, '#dfeef7');
+      c.strokeStyle = '#a9c4d6'; c.lineWidth = 1; c.beginPath();
+      for (let i = 0; i < 6; i++) { c.moveTo(20 + i * 40, H * 0.66); c.lineTo(35 + i * 40, H * 0.8); c.lineTo(28 + i * 40, H * 0.95); }
+      c.stroke();
+    },
+    // la celda del zoológico de la IMT: paredes, barrotes y el destello que entra por la claraboya
+    celda(c, W, H, t, r) {
+      r(c, 0, 0, W, H, '#16141c');
+      for (let y = 0; y < H; y += 12) for (let x = (y / 12) % 2 ? 0 : 10; x < W; x += 20) r(c, x, y, 19, 11, '#1f1c27');
+      const luz = 0.35 + 0.35 * Math.max(0, Math.sin(t * 5));
+      c.fillStyle = `rgba(255,245,190,${luz * 0.4})`;
+      c.beginPath(); c.moveTo(W / 2 - 14, 0); c.lineTo(W / 2 + 14, 0); c.lineTo(W / 2 + 40, H * 0.75); c.lineTo(W / 2 - 40, H * 0.75); c.fill();
+      r(c, W / 2 - 14, 0, 28, 4, `rgba(255,250,210,${0.5 + luz})`);
+      for (let x = 6; x < W; x += 16) { r(c, x, 0, 3, H * 0.78, '#3a3844'); }
+      r(c, 0, H * 0.78, W, H * 0.22, '#24212c');
+    },
+    // la red de micelio: hilos de luz entre nodos que laten
+    micelio(c, W, H, t, r) {
+      r(c, 0, 0, W, H, '#1a120c');
+      const nodos = [];
+      for (let i = 0; i < 14; i++) nodos.push([(i * 71 + 20) % W, (i * 37 + 15) % (H - 20) + 10]);
+      c.lineWidth = 1;
+      for (let i = 0; i < nodos.length; i++) for (let j = i + 1; j < nodos.length; j++) {
+        const [x1, y1] = nodos[i], [x2, y2] = nodos[j];
+        if (Math.hypot(x2 - x1, y2 - y1) > 80) continue;
+        c.strokeStyle = `rgba(255,236,180,${0.15 + 0.35 * Math.max(0, Math.sin(t * 2 + i + j))})`;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      }
+      for (const [i, [x, y]] of nodos.entries()) r(c, x - 1, y - 1, 3, 3, `hsl(${40 + i * 8},90%,${55 + 20 * Math.sin(t * 3 + i)}%)`);
+    },
+    // bosque de amatistas: cristales morados y helechos que brillan
+    amatista(c, W, H, t, r) {
+      r(c, 0, 0, W, H, '#2a1638');
+      r(c, 0, H * 0.7, W, H * 0.3, '#3b2a20');
+      for (let i = 0; i < 12; i++) {
+        const x = (i * 47 + 8) % W, h = 20 + (i * 13) % 34, y = H * 0.72 - h;
+        c.fillStyle = `hsl(${275 + (i % 3) * 10},60%,${45 + 10 * Math.sin(t * 2 + i)}%)`;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + 7, y + h); c.lineTo(x - 7, y + h); c.fill();
+      }
+      for (let i = 0; i < 16; i++) {
+        const x = (i * 31 + 4) % W, y = H * 0.7 + (i * 7) % 20;
+        r(c, x, y - 6, 1, 6, '#7bd66b'); r(c, x - 3, y - 4 - Math.sin(t * 2 + i), 3, 1, '#9bf08b'); r(c, x + 1, y - 3 + Math.sin(t * 2 + i), 3, 1, '#9bf08b');
+      }
+    },
+  };
+
   (window.CaravanEscenas = window.CaravanEscenas || {}).sueno = (API, op, fin) => {
-    const s = op.sueno;
-    const textos = s
-      ? [`Duermes. La furgo zumba bajito y la radio se queda en el 27. Alguien llama a la ventanilla…`,
-        `Es ${s.personaje}. Se sienta en el capó y te cuenta:`, ...s.lineas,
-        `— ${s.obra}, página ${s.pagina}. (radiomicelio.es${s.ruta})`]
-      : ['Duermes del tirón. Esta vez no sueñas nada.'];
+    const P = op.personaje;
+    const textos = op.lineas && op.lineas.length ? op.lineas : ['Duermes del tirón. Esta vez no sueñas nada.'];
     const ui = API.ui();
     ui.classList.add('sueno-ui');
     ui.innerHTML = '<p class="sueno-texto"></p><p class="sueno-pie">A / Z: seguir</p>';
     const p = ui.querySelector('.sueno-texto');
     let i = 0, chars = 0, t = 0;
-    // un aspecto por personaje, siempre el mismo (el cómic no tiene sprites: es un sueño, no un retrato)
-    let h = 7;
-    for (const ch of s ? s.id : 'nadie') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const col = (k) => `hsl(${(h >> k) % 360},70%,60%)`;
-    const aspecto = { pelo: col(3), piel: '#f4efe6', camisa: col(9), pantalon: col(15), largo: !!(h & 1) };
     const avanzar = () => {
       if (chars < textos[i].length) { chars = textos[i].length; return; }
       i += 1; chars = 0;
@@ -236,22 +367,15 @@
       },
       dibujar(c) {
         const { W, H } = API;
-        for (let k = 14; k >= 0; k--) {                      // anillos de colores que giran
-          c.fillStyle = `hsl(${(t * 60 + k * 24) % 360},65%,${18 + (k % 2) * 10}%)`;
-          c.beginPath(); c.arc(W / 2, H / 2 - 10, 10 + k * 11 + Math.sin(t * 2 + k) * 3, 0, Math.PI * 2); c.fill();
-        }
-        for (let k = 0; k < 7; k++) {                        // setas (el micelio) alrededor
-          const a = t * 0.4 + k * (Math.PI * 2 / 7), x = W / 2 + Math.cos(a) * 92, y = H / 2 - 10 + Math.sin(a) * 52;
-          API.r(c, Math.round(x - 1), Math.round(y), 3, 5, '#f4efe6');
-          API.r(c, Math.round(x - 4), Math.round(y - 3), 9, 3, `hsl(${(k * 50 + t * 90) % 360},80%,55%)`);
-        }
+        (PAISAJES[P && P.paisaje] || PAISAJES.micelio)(c, W, H, t, API.r);
+        if (!P) return;
         c.save();
-        c.globalAlpha = 0.75 + 0.25 * Math.sin(t * 3);
-        c.translate(W / 2 - 16, H / 2 - 42); c.scale(2, 2);
-        API.persona(c, aspecto, 0, 0, 'abajo', Math.floor(t * 2) % 2);
+        c.globalAlpha = 0.8 + 0.2 * Math.sin(t * 3);
+        c.translate(W / 2 - 16, H / 2 - 46); c.scale(2, 2);
+        API.persona(c, P.aspecto, 0, 0, 'abajo', Math.floor(t * 2) % 2);
         c.restore();
-        c.fillStyle = '#fff'; c.font = 'bold 8px monospace'; c.textAlign = 'center';
-        if (s) c.fillText(s.personaje, W / 2, H / 2 + 4);
+        c.fillStyle = '#fff'; c.strokeStyle = '#14121a'; c.lineWidth = 3; c.font = 'bold 8px monospace'; c.textAlign = 'center';
+        c.strokeText(P.nombre, W / 2, H / 2 + 2); c.fillText(P.nombre, W / 2, H / 2 + 2);
       },
     };
   };
@@ -259,13 +383,21 @@
   // ------------------------------------------------------------------ partida
 
   window.CaravanRecados = {
-    hablar, harto, harta, actualizar, objetivo, dormir, quienDe,
+    hablar, harto, harta, actualizar, objetivo, dormir, quienDe, accion,
+    // encargos de los sueños, para el menú
+    suenos: () => QUIENES.map((q) => ({ nombre: EN[q].nombre, tarea: tareaDe(q), lleva: E.sueno[q].lleva, hechas: E.sueno[q].tarea === -2 ? EN[q].tareas.length : Math.max(0, E.sueno[q].tarea), total: EN[q].tareas.length })),
     get perroFuera() { return !!(E.recado && recadoDe(E.recado.id) && recadoDe(E.recado.id).perro); },
     nivel: (q) => E.harto[q] || 0,
     barra(npc) { const q = quienDe(npc); return q ? { nombre: R.hartometro[q].nombre, valor: E.harto[q] } : null; },
     todos: () => Object.entries(R.hartometro).map(([q, cfg]) => ({ id: q, nombre: cfg.nombre, valor: E.harto[q] })),
     casa: () => { const p = pedroNpc(); return { mapa: 'barrio', x: p.x, y: p.y, radio: R.furgoCasa.radio }; },
     guardar: () => JSON.parse(JSON.stringify(E)),
-    cargar(p) { E = Object.assign(nuevo(), p || {}); E.harto = Object.assign(nuevo().harto, (p && p.harto) || {}); E.horaVista = null; },
+    cargar(p) {
+      const n = nuevo();
+      E = Object.assign(n, p || {});
+      E.harto = Object.assign(nuevo().harto, (p && p.harto) || {});
+      E.sueno = Object.assign(nuevo().sueno, (p && p.sueno) || {});
+      E.horaVista = null;
+    },
   };
 })();

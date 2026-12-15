@@ -60,7 +60,7 @@ window.CaravanPS3 = (() => {
     crudo = [...new Uint8Array(v.buffer, v.byteOffset, Math.min(v.byteLength, 26))];
     const b1 = b(1), b2 = b(2), eje = (x) => (x - 128) / 127;
     estado = {
-      select: !!(b1 & 1), start: !!(b1 & 8),
+      select: !!(b1 & 1), l3: !!(b1 & 2), start: !!(b1 & 8),
       arriba: !!(b1 & 16), derecha: !!(b1 & 32), abajo: !!(b1 & 64), izquierda: !!(b1 & 128),
       l2: !!(b2 & 1), r2: !!(b2 & 2), l1: !!(b2 & 4), r1: !!(b2 & 8),
       triangulo: !!(b2 & 16), circulo: !!(b2 & 32), x: !!(b2 & 64), cuadrado: !!(b2 & 128), ps: !!(b(3) & 1),
