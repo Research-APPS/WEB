@@ -770,6 +770,7 @@
     if (modo === 'furgo' && !detencion && Entrada.pulsa('bici')) bajarEnBici();
     palancaEspera = Math.max(0, palancaEspera - dt);
     if (modo === 'furgo' && !palanca && !detencion && Entrada.pulsa('palanca')) sacarPalanca();
+    else if (aPie && !palanca && Entrada.pulsa('palanca')) rotulo('🔧 La palanca está en el maletero: súbete a la furgo y pulsa Q cuando te encajonen.', 2200);
     if (palanca) actualizarPalanca(dt);
     else if (modo === 'furgo') conducir(dt);
     moverVolando(dt);
@@ -868,7 +869,8 @@
   }
 
   function sacarPalanca() {
-    if (dialogo || transicion || !furgoAqui()) return;
+    if (dialogo || transicion) return;
+    if (!furgoAqui()) { rotulo('🔧 La furgo no está aquí.', 1600); return; }
     if (Math.abs(furgo.v) > 30) { rotulo('Para la furgo para sacar la palanca'); return; }
     if (palancaEspera > 0) return;
     const cerca = apartables().filter((o) => !o.vuelo && Math.hypot(o.x - furgo.x, o.y - furgo.y) < 62);
