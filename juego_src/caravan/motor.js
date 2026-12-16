@@ -399,6 +399,8 @@
       requestAnimationFrame(bucle);
     };
     requestAnimationFrame(bucle);
+    // venías del 3D (o de cargar): fuera la portada en cuanto se dibuja; si vas a la carretera 3D, se queda
+    if (window.CaravanPortada && !irA3D) window.CaravanPortada.quitar();
   }
 
   // En horizontal con pantalla táctil, el lienzo ocupa todo el alto y los controles van encima, translúcidos.
@@ -482,7 +484,11 @@
   // (con un hito del panel de pruebas cargado, no: los hitos prueban la carretera 2D)
   const carretera3D = () => !PRUEBA && !guardado.get('caravan-hito-activo') && window.CaravanPartida && window.CaravanPartida.carretera === '3d';
   function pasarA3D() {
-    if (!irA3D || !mapa || !mapa.mundo || robado || detencion || flags.has('detenido')) { irA3D = false; return false; }
+    if (!irA3D || !mapa || !mapa.mundo || robado || detencion || flags.has('detenido')) {
+      irA3D = false;
+      if (window.CaravanPortada) window.CaravanPortada.quitar(0);
+      return false;
+    }
     if (transicion || dialogo || escena) return false;
     if (!guardarPartida()) return false;
     irA3D = false;
@@ -493,6 +499,8 @@
   function cargar(id, destino) {
     mapaId = id; mapa = D.mapas[id];
     irA3D = !!(mapa && mapa.mundo && carretera3D());
+    // la carretera va en 3D: la portada tapa el mapa abierto del 2D mientras se pasa (nucleo/portada.js)
+    if (irA3D && window.CaravanPortada) window.CaravanPortada.mostrar();
     pisado[id] = pisado[id] || {};
     sueltos[id] = sueltos[id] || [];
     recalcularCambios();
@@ -3854,6 +3862,9 @@
     if (window.CaravanMusica) window.CaravanMusica.desbloquear();
     $('puerta').hidden = true;
     $('juego').hidden = false;
+    // partida guardada en la carretera y la carretera va en 3D: la portada desde ya, sin enseñar el 2D
+    const p = PRUEBA ? null : leerPartida();
+    if (p && D.mundo && p.mapa === D.mundo.id && carretera3D() && window.CaravanPortada) window.CaravanPortada.mostrar();
     prepararMundo().then(arrancar);
   }
 
@@ -3873,6 +3884,7 @@
   }
 
   if (PRUEBA || guardado.get(LLAVE) === window.CARAVAN_CLAVE) abrir();
+  else if (window.CaravanPortada) window.CaravanPortada.quitar(0);
   $('form-clave').addEventListener('submit', async (e) => {
     e.preventDefault();
     const h = await huellaClave($('clave').value);

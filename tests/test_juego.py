@@ -1339,3 +1339,21 @@ class Demo3DTests(unittest.TestCase):
         html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="barrio"', html)
         self.assertTrue((DOCS / RUTA / "mundo" / "barrios.json").exists())
+
+    def test_portada_de_carga_entre_2d_y_3d(self):
+        """Entre el 2D y el 3D, una viñeta del cómic publicado tapa el cambio (nucleo/portada.js), sin texto."""
+        self.assertIn("nucleo/portada.js", ARCHIVOS)
+        js = (SRC / "nucleo" / "portada.js").read_text(encoding="utf-8")
+        for pagina in re.findall(r"pagina: '([^']+)'", js):
+            # recorta páginas ya publicadas: tienen que existir
+            self.assertTrue((DOCS / "assets" / "img" / "comic" / "el-despertar-de-sismico" / pagina).exists(), pagina)
+        for html in ((DOCS / RUTA / "index.html"), (DOCS / RUTA / "3d" / "index.html")):
+            texto = html.read_text(encoding="utf-8")
+            cuerpo = texto.split("<body>", 1)[1].lstrip()
+            self.assertTrue(cuerpo.startswith('<script src="') and "nucleo/portada.js" in cuerpo.split("\n", 1)[0], html)
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("if (irA3D && window.CaravanPortada) window.CaravanPortada.mostrar();", motor)
+        self.assertIn("if (window.CaravanPortada && !irA3D) window.CaravanPortada.quitar();", motor)
+        c3d = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        self.assertIn("function irAl2D() { if (Portada) Portada.mostrar();", c3d)
+        self.assertNotIn("location.href = '../';\n", c3d.replace("function irAl2D() { if (Portada) Portada.mostrar(); jugando = false; location.href = '../'; }", ""))

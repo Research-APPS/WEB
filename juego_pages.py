@@ -23,7 +23,7 @@ NIVELES = ROOT / "content" / "juego" / "niveles"
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "nucleo/partida.js", "nucleo/personas.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "nucleo/portada.js", "nucleo/partida.js", "nucleo/personas.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js")
 # Demo de conducción 3D (vista trasera): un apartado aparte en <RUTA>/3d/, con la misma clave. No comparte código ni
 # partida con el juego; lee el mapa de carreteras que ya publica el juego (../mundo/). three.js va en vendor/, en un solo
 # archivo minificado con su licencia dentro (esbuild 0.25: export * from three/build/three.module.js, --bundle --minify

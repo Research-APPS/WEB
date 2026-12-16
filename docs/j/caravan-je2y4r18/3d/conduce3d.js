@@ -2034,7 +2034,7 @@ $('ver-fps').addEventListener('change', (e) => { verFps = e.target.checked; pone
 // (ecosim.js, compartido). Las ciudades con mapa propio (Badajoz) y los campamentos de WTF se juegan en el 2D.
 
 const D = window.CARAVAN || {};
-const Eco = window.CaravanEco || null, Personas = window.CaravanPersonas || null;
+const Eco = window.CaravanEco || null, Personas = window.CaravanPersonas || null, Portada = window.CaravanPortada || null;
 const LIMITE = D.limiteHuella || 100;
 // motor.js: V_MAX × HUELLA_GASOIL × mundo.huella, y en 3D por HUELLA_3D: decisión del usuario (2026-12-16) de que en la
 // carretera 3D la furgo contamine mucho más desde el principio (a tope, el límite en ~1 min).
@@ -2457,7 +2457,7 @@ function actualizarDetencion(dt) {
 function encarcelar(d) {
   if (enPartida) {
     guardarEnPartida({ pendiente: { tipo: 'carcel', agente: d.n } });
-    jugando = false; location.href = '../';
+    jugando = false; irAl2D();
     return;
   }
   // en una prueba suelta no hay calabozo: se sigue, con la huella a medias
@@ -2514,7 +2514,7 @@ function entrarAl2D(mapa, furgo2d, nombre, retorno) {
     else Object.assign(cambios, { modo: 'pie', bici: false, jugador: { x: Math.floor(furgo2d.x / T), y: Math.floor(furgo2d.y / T), dir: 'abajo' } });
     if (retorno) cambios.retorno3d = retorno;
     guardarEnPartida(cambios);
-    location.href = '../';
+    irAl2D();
   });
 }
 // Escribe en la partida del juego lo que ha pasado aquí: dónde está la furgo (y tú), la hora, la huella, los golpes,
@@ -2775,12 +2775,14 @@ function montarTuPartida() {
   if (location.hash === '#seguir') { history.replaceState(null, '', location.pathname + location.search); b.click(); }
 }
 function salidaDePrueba(punto) { iniciarSonido(); enPartida = false; partidaNueva(); if (Cielo) Cielo.cargar(); empezar(punto); }
+// Al 2D (ciudad, campamento, calabozo o el botón «2D»): con la portada puesta, que el 2D quita al dibujar.
+function irAl2D() { if (Portada) Portada.mostrar(); jugando = false; location.href = '../'; }
 // «2D»: la carretera vuelve a jugarse en 2D (hasta que en el juego pulses «🧪 3D»)
 function volverAl2D() {
   guardarEnPartida();
   if (Partida) Partida.ponerCarretera('2d');
   jugando = false;
-  location.href = '../';
+  irAl2D();
 }
 
 let jugando = false, ultimo = 0, empezado = false;
@@ -2823,6 +2825,7 @@ function empezar(punto) {
   moverCamara(0, true);
   jugando = true; ultimo = performance.now();
   requestAnimationFrame(bucle);
+  if (Portada) Portada.quitar();                 // venías del 2D: fuera la portada cuando ya se ve la carretera
 }
 function ajustar() {
   const w = innerWidth, h = innerHeight;
@@ -2926,7 +2929,8 @@ function tablaSuperficies() {
 }
 function abrirSalida() {
   $('puerta').hidden = true; $('salida').hidden = false;
-  cargarMundo().catch((e) => { $('cargando').textContent = `No se ha podido cargar el mapa (${e.message}).`; });
+  cargarMundo().then(() => { if (Portada && !jugando) Portada.quitar(0); })
+    .catch((e) => { if (Portada) Portada.quitar(0); $('cargando').textContent = `No se ha podido cargar el mapa (${e.message}).`; });
 }
 tablaSuperficies();
 $('b-menu').addEventListener('click', (e) => { e.currentTarget.blur(); abrirMenu(); });
@@ -2939,6 +2943,7 @@ $('dialogo').addEventListener('pointerdown', (e) => { e.preventDefault(); seguir
 let guardada = null;
 try { guardada = localStorage.getItem('caravan-clave'); } catch (e) { /* modo privado */ }
 if (guardada === window.CARAVAN_CLAVE) abrirSalida();
+else if (Portada) Portada.quitar(0);
 $('form-clave').addEventListener('submit', async (e) => {
   e.preventDefault();
   const h = await huellaClave($('clave').value);
