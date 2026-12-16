@@ -49,8 +49,8 @@
   <details class="leyenda">
     <summary>Controles y superficies</summary>
     <ul>
-      <li><b>Teclado:</b> ↑ / W acelera · ↓ / S frena y marcha atrás · ← → / A D gira · Espacio: freno de mano (derrape) · E / Intro: acción (bajar y subir de la furgo, recoger basura, entrar a un campamento) · C: cámara (a pie, la gira) · R: volver a la carretera · M: sonido · Esc: menú</li>
-      <li><b>Mando:</b> gatillo derecho acelera, izquierdo frena · stick izquierdo gira · ✕ / A freno de mano · ○ / B acción · △ / Y cámara · □ / X volver a la carretera · a pie, el stick izquierdo anda</li>
+      <li><b>Teclado:</b> ↑ / W acelera · ↓ / S frena y marcha atrás · ← → / A D gira · Espacio: freno de mano (derrape) · E / Intro: acción (bajar y subir de la furgo, recoger basura, entrar a un campamento, taller, puesto WTF) · a pie: Espacio salta, Mayús corre (o anda 1 s seguido) · C: cámara (a pie, la gira) · R: volver a la carretera · M: mapa (clic marca destino) · O: sonido · Esc: menú</li>
+      <li><b>Mando:</b> gatillo derecho acelera, izquierdo frena · stick izquierdo gira · ✕ / A freno de mano · ○ / B acción · △ / Y cámara · □ / X volver a la carretera · Select: mapa (L1/R1 zoom, ✕ destino) · a pie, el stick izquierdo anda y ✕ salta</li>
       <li><b>Móvil:</b> ◀ ▶ giran, el pedal grande acelera, el pequeño frena; el botón de derrape es el freno de mano; ✋ es la acción (a pie, los pedales y ◀ ▶ te mueven y el derrape corre)</li>
     </ul>
     <table>
@@ -62,7 +62,8 @@
   <p class="creditos">Carreteras, ríos, pueblos, gasolineras y sitios: © colaboradores de OpenStreetMap (ODbL), IGN, Wikidata.
     Relieve: «Obra derivada de MDT CC-BY 4.0 ign.es» (malla de 200 m remuestreada a 300 m). Inventados (generados al vuelo): el detalle fino
     del relieve, Portugal (el MDT es de España), los edificios, árboles, caminos de tierra, charcos de barro, el ancho de los ríos y los
-    cambios de sentido con glorieta elevada. El mapa va comprimido para que los viajes sean de juego: distancias a 1/10,
+    cambios de sentido con glorieta elevada, las gasolineras de relleno (una cada pocos km donde OSM no tiene), los puestos WTF
+    de carretera y los talleres. El mapa va comprimido para que los viajes sean de juego: distancias a 1/10,
     alturas a 1/5 (cuestas el doble que las reales), pueblos a 1/4 de su tamaño y las curvas más cerradas suavizadas.
     Motor: three.js (licencia MIT).</p>
   <p class="volver"><a href="../">← Volver al juego</a></p>
@@ -73,6 +74,8 @@
   <div class="hud">
     <div class="hud-izq">
       <span id="hora" class="hora"></span>
+      <span id="dinero" class="dinero"></span>
+      <span id="destino" class="destino"></span>
       <span id="via" class="via"></span>
       <span id="superficie" class="superficie"></span>
       <span id="descubiertos" class="descubiertos"></span>
@@ -91,7 +94,8 @@
     <button type="button" id="b-menu" title="Menú (Esc)">☰</button>
     <button type="button" id="b-camara" title="Cámara (C)">🎥</button>
     <button type="button" id="b-carretera" title="Volver a la carretera (R)">↺</button>
-    <button type="button" id="b-sonido" title="Sonido (M)">🔇</button>
+    <button type="button" id="b-mapa" title="Mapa (M)">🗺</button>
+    <button type="button" id="b-sonido" title="Sonido (O)">🔇</button>
     <button type="button" id="b-2d" title="Volver al juego 2D con la furgo aquí" hidden>2D</button>
   </div>
   <div class="tactil" aria-hidden="true">
@@ -106,6 +110,21 @@
     </div>
   </div>
   <button type="button" id="b-accion" class="b-accion" title="Acción (E, Intro, ○)">✋</button>
+  <div id="dialogo" class="dialogo" hidden>
+    <canvas id="dialogo-cara" class="dialogo-cara" width="16" height="20" aria-hidden="true"></canvas>
+    <div><b id="dialogo-nombre"></b><p id="dialogo-texto"></p><small>E / Intro / ✕ / toca: seguir</small></div>
+  </div>
+  <div id="mapa" class="mapa" hidden>
+    <canvas id="mapa-lienzo" aria-label="Mapa del tramo"></canvas>
+    <div class="mapa-barra">
+      <button type="button" id="mapa-menos" title="Alejar (−, L1)">−</button>
+      <button type="button" id="mapa-mas" title="Acercar (+, R1)">+</button>
+      <span id="mapa-escala"></span>
+      <button type="button" id="mapa-cerrar" title="Cerrar (M, Esc)">✕</button>
+    </div>
+    <p class="mapa-leyenda"><i class="l-gas"></i>gasolinera <i class="l-wtf"></i>WTF <i class="l-puesto"></i>puesto WTF <i class="l-taller"></i>taller
+      <i class="l-cruce"></i>cambio de sentido <i class="l-destino"></i>destino · clic o E/✕: marcar destino · arrastrar o flechas: mover</p>
+  </div>
   <div id="fundido" class="fundido" hidden></div>
 </main>
 

@@ -271,7 +271,7 @@
   let enBrazos = null, ecoT = 0;                              // animal desmayado que llevas en brazos (rescate)
   let detencion = null, agentesN = 0;              // la paliza del INABA en curso; agentes que han salido
   let dinero = 0, emergencia = null, psico = 0, psicoT = 0, globos = [], bajadoT = -99;
-  const PRECIO_MEDICO = 60, DINERO_INICIAL = 100;
+  const PRECIO_MEDICO = D.atropello.precio, DINERO_INICIAL = 100;
   // Palanca del maletero: la vuelta corriendo alrededor de la furgo, el polvo y lo que sale volando.
   let palanca = null, palancaEspera = 0, polvo = [], volando = [];
   // Limpiabajos (el plus del tío Pedro al conseguir el contrato): mientras mantienes Q junto a la furgo, petardazos de
@@ -1674,9 +1674,8 @@
 
   // ------------------------------------------------------------------ atropellos: dron ambulancia o ambulancia chunga
 
-  const SANITARIO = { nombre: 'Sanitario de Ambulancias Chungas S.L.',
-    aspecto: { pelo: '#5a4632', piel: '#d9a37a', camisa: '#c9d36a', pantalon: '#3b4a3b', gorra: '#9aa000' } };
-  const SEGURO = { nombre: 'Dron de Salud Privada Plus', aspecto: { pelo: '#e8edf2', piel: '#cfe8ff', camisa: '#e8edf2', pantalon: '#9aa0aa' } };
+  // personajes y textos en datos.js (atropello), compartidos con la carretera 3D
+  const SANITARIO = D.atropello.sanitario, SEGURO = D.atropello.seguro;
 
   function atropellar(v) {
     if (emergencia || detencion || modo === 'furgo' || dialogo || escena || transicion || flags.has('detenido')) return;
@@ -1696,12 +1695,10 @@
     const yo = { x: jugador.px + 8, y: jugador.py + 8 };
     if (e.fase === 'suelo' && e.t > 1.6) {
       if (dinero >= PRECIO_MEDICO) {
-        abrirDialogo(['Desde el suelo, sacas la tarjeta del seguro de salud privado. El móvil vibra solo.',
-          `«Salud Privada Plus: un dron ambulancia va de camino. Se le cargarán ${PRECIO_MEDICO} € por la atención a domicilio… o a asfalto.»`],
+        abrirDialogo(D.atropello.llamada(PRECIO_MEDICO),
         SEGURO, () => Object.assign(e, { fase: 'dron', t: 0, vx: yo.x + 140, vy: yo.y - 160 }));
       } else {
-        abrirDialogo([`Buscas la cartera: ${dinero} €. No llega para el médico privado (${PRECIO_MEDICO} €).`,
-          'A lo lejos, una sirena desafinada. Viene la ambulancia de la concertada… la chunga.'],
+        abrirDialogo(D.atropello.sinDinero(dinero, PRECIO_MEDICO),
         null, () => Object.assign(e, { fase: 'ambulancia', t: 0, ax: yo.x - 220, ay: yo.y + 6 }));
       }
       return;
@@ -1712,8 +1709,7 @@
       if (e.t > 2.4 && e.t < 4.2 && Math.random() < dt * 14) chispas.push({ x: yo.x + (Math.random() - 0.5) * 16, y: yo.y - Math.random() * 14, vx: 0, vy: -30, t: 0, cura: true });
       if (e.t > 4.4) {
         dinero -= PRECIO_MEDICO; emergencia = null;
-        abrirDialogo(['El dron te pasa un láser verde por encima, te pone una tirita con su logo y se va zumbando.',
-          `Como nuevo. Te quedan ${dinero} € en la cartera.`], SEGURO);
+        abrirDialogo(D.atropello.curado(dinero), SEGURO);
         actualizarHud();
       }
       return;
@@ -1724,10 +1720,7 @@
       if (Math.random() < dt * 6) humo.push({ x: e.cx - 14, y: e.cy + 2, vx: -8, t: 0, vida: 1.4, tam: 3, ajeno: true });
       if (e.t > 3.4) {
         e.fase = 'pinchazo'; e.t = 0;
-        abrirDialogo(['Se abre la puerta de atrás con un chirrido. Baja un sanitario con chaleco fosforito… desteñido.',
-          '«A ver, a ver… no veo sangre, así que esto se arregla con la vitamina especial de la casa.»',
-          '«Un pinchacito y a aguantar. Si ves colores raros, es que funciona. ¡Ánimo, campeón!»',
-          'Te pinchan algo en el brazo. La ambulancia se va petardeando.'], SANITARIO, () => {
+        abrirDialogo(D.atropello.pinchazo, SANITARIO, () => {
           emergencia = null; psico = 75; psicoT = 0;
           rotulo('🌈 Todo brilla un poquito demasiado…', 3000);
         });
@@ -1736,8 +1729,7 @@
   }
 
   // El pinchazo de la ambulancia chunga: colores que bailan y la pantalla que respira un rato.
-  const DELIRIOS = ['El asfalto respira. Tranquilo, tú también.', 'Un conejo te guiña un ojo. ¿O eran dos conejos?',
-    'Las nubes forman la cara del tío Pedro.', 'Oyes la radio… y la furgo está lejos.', 'Los árboles saludan con las ramas.'];
+  const DELIRIOS = D.atropello.delirios;
   function efectoPsico(dt) {
     const lienzo = $('lienzo');
     if (psico <= 0) { if (lienzo.style.filter) { lienzo.style.filter = ''; lienzo.style.transform = ''; } return; }

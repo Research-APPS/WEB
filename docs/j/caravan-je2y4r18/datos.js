@@ -369,6 +369,25 @@ window.CARAVAN = {
       aspecto: { pelo: "#1d1b24", piel: "#f4efe6", camisa: "#7b3fbf", arlequin: ["#7b3fbf", "#ffcc00"], pantalon: "#1d1b24", chip: true, bufon: ["#7b3fbf", "#ffcc00"] } },
   },
   policia: { nombre: "Arlequín del INABA", aspecto: { pelo: "#1d1b24", piel: "#f4efe6", camisa: "#7b3fbf", arlequin: ["#7b3fbf", "#ffcc00"], pantalon: "#1d1b24", chip: true, bufon: ["#7b3fbf", "#ffcc00"] } },
+  // Atropellos (a pie): con dinero, el seguro privado manda un dron ambulancia; sin él, la ambulancia chunga y su
+  // «vitamina especial». Compartido por el 2D (motor.js) y la carretera 3D.
+  atropello: {
+    precio: 60,
+    seguro: { nombre: "Dron de Salud Privada Plus", aspecto: { pelo: "#e8edf2", piel: "#cfe8ff", camisa: "#e8edf2", pantalon: "#9aa0aa" } },
+    sanitario: { nombre: "Sanitario de Ambulancias Chungas S.L.", aspecto: { pelo: "#5a4632", piel: "#d9a37a", camisa: "#c9d36a", pantalon: "#3b4a3b", gorra: "#9aa000" } },
+    llamada: (precio) => ["Desde el suelo, sacas la tarjeta del seguro de salud privado. El móvil vibra solo.",
+      `«Salud Privada Plus: un dron ambulancia va de camino. Se le cargarán ${precio} € por la atención a domicilio… o a asfalto.»`],
+    curado: (dinero) => ["El dron te pasa un láser verde por encima, te pone una tirita con su logo y se va zumbando.",
+      `Como nuevo. Te quedan ${dinero} € en la cartera.`],
+    sinDinero: (dinero, precio) => [`Buscas la cartera: ${dinero} €. No llega para el médico privado (${precio} €).`,
+      "A lo lejos, una sirena desafinada. Viene la ambulancia de la concertada… la chunga."],
+    pinchazo: ["Se abre la puerta de atrás con un chirrido. Baja un sanitario con chaleco fosforito… desteñido.",
+      "«A ver, a ver… no veo sangre, así que esto se arregla con la vitamina especial de la casa.»",
+      "«Un pinchacito y a aguantar. Si ves colores raros, es que funciona. ¡Ánimo, campeón!»",
+      "Te pinchan algo en el brazo. La ambulancia se va petardeando."],
+    delirios: ["El asfalto respira. Tranquilo, tú también.", "Un conejo te guiña un ojo. ¿O eran dos conejos?",
+      "Las nubes forman la cara del tío Pedro.", "Oyes la radio… y la furgo está lejos.", "Los árboles saludan con las ramas."],
+  },
   prota: { pelo: "#4fd04a", punta: true, piel: "#f1c79a", camisa: "arcoiris", pantalon: "#2f3f8a" },
 
   inicio: { mapa: "barrio", x: 26, y: 7, dir: "abajo" },

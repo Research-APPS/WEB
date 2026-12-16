@@ -112,3 +112,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .t-freno.pulsado { background: #ef5350 !important; }
 .t-mano { width: 64px; height: 64px; font-size: 11px; background: #6a1b9acc !important; }
 .t-mano.pulsado { background: #ff3df0 !important; }
+
+/* Dinero, destino, diálogo y mapa (ronda 5) */
+.dinero, .destino { padding: 3px 8px; border-radius: 4px; background: #14121acc; font-size: clamp(11px, 1.8vw, 14px); white-space: nowrap; }
+.dinero:empty, .destino:empty { display: none; }
+.destino { color: #ff8ad4; font-weight: bold; }
+.dialogo { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(620px, 92vw);
+  display: flex; gap: 12px; align-items: flex-start; background: #14121af0; border: 3px solid #f2ead8; border-radius: 8px; padding: 10px 14px; z-index: 5; cursor: pointer; }
+.dialogo-cara { width: 64px; height: 80px; image-rendering: pixelated; flex: none; background: #2a2636; border-radius: 4px; }
+.dialogo b { color: #ffd54a; }
+.dialogo p { margin: 4px 0 6px; font-size: clamp(13px, 2.2vw, 17px); line-height: 1.35; }
+.dialogo small { opacity: .6; font-size: 11px; }
+.mapa { position: absolute; inset: 0; background: #14121a; z-index: 6; }
+#mapa-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.mapa-barra { position: absolute; top: 10px; right: max(10px, env(safe-area-inset-right)); display: flex; gap: 6px; align-items: center; }
+.mapa-barra button { width: 40px; height: 40px; border-radius: 8px; border: 2px solid #f2ead8aa; background: #14121acc; font-size: 20px; padding: 0; }
+.mapa-barra span { background: #14121acc; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+.mapa-leyenda { position: absolute; left: 10px; bottom: max(8px, env(safe-area-inset-bottom)); right: 10px; margin: 0; font-size: 12px;
+  background: #14121acc; padding: 5px 9px; border-radius: 6px; line-height: 1.8; }
+.mapa-leyenda i { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 8px; vertical-align: -1px; border: 1px solid #14121a; }
+.l-gas { background: #ffd54a; } .l-wtf { background: #66bb6a; border-radius: 50%; } .l-puesto { background: #66bb6a; border-radius: 50%; transform: scale(.7); }
+.l-taller { background: #ff8a3d; transform: rotate(45deg) scale(.85); } .l-cruce { border: 2px solid #ffb74d !important; border-radius: 50%; background: none; }
+.l-destino { background: #ff4fb8; border-radius: 50%; }
+.juego:has(.dialogo:not([hidden])) .aviso { bottom: auto; top: 30%; }

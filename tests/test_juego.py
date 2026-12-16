@@ -1269,3 +1269,51 @@ class Demo3DTests(unittest.TestCase):
         partida = (SRC / "nucleo" / "partida.js").read_text(encoding="utf-8")
         self.assertIn("'caravan-carretera'", partida)
 
+
+    def test_atropellos_con_los_textos_del_2d(self):
+        """Atropellos en 3D: los mismos textos y personajes que el 2D, sacados a datos.js (atropello)."""
+        at = datos()["atropello"]
+        self.assertEqual(at["precio"], 60)
+        for quien in ("seguro", "sanitario"):
+            self.assertTrue(at[quien]["nombre"])
+            self.assertIn("aspecto", at[quien])
+        self.assertTrue(at["pinchazo"] and at["delirios"])
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("SANITARIO = D.atropello.sanitario", motor)
+        self.assertIn("PRECIO_MEDICO = D.atropello.precio", motor)
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        self.assertIn("const AT = D.atropello || null;", js)
+        self.assertIn("if (J.dinero >= AT.precio) dialogo(AT.llamada(AT.precio), AT.seguro", js)
+        self.assertIn("psico = 75", js)
+        self.assertIn("revisarAtropellos();", js)
+
+    def test_ronda_5_carretera(self):
+        """Huella más alta, drones delante, choques con cajas orientadas, rasantes unidas, salto y sitios de relleno."""
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        self.assertIn("const HUELLA_3D = 3;", js)
+        self.assertIn("function cajas(", js)
+        self.assertIn("unirRasantes();", js)
+        self.assertIn("function carreteraEn(x, z, yRef = Infinity)", js)
+        self.assertIn("yo.vy = 5.4", js)
+        self.assertIn("inventarSitios();", js)
+        self.assertIn("inventada: true", js)
+        self.assertIn("puesto: true", js)
+        self.assertIn("W.talleres", js)
+        self.assertIn("function taller(t)", js)
+        self.assertIn("Eco.entregarResiduos(aReal(e.x), aReal(e.z))", js)
+        # el texto del panel ya no se lee en espejo por detrás
+        self.assertNotIn("new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })", js)
+
+    def test_mapa_grande_en_3d(self):
+        """M (o Select, o 🗺) abre el mapa del tramo con gasolineras, WTF, talleres y cambios de sentido; un clic marca destino."""
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        for f in ("function alternarMapa()", "function pintarMapa()", "function ponerDestino(x, z)", "function hudDestino()"):
+            self.assertIn(f, js)
+        self.assertIn("if (e.code === 'KeyO') alternarSonido();", js)
+        self.assertIn("if (e.code === 'KeyM' && (jugando || mapaAbierto))", js)
+        html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
+        for id_ in ("mapa", "mapa-lienzo", "b-mapa", "dinero", "destino", "dialogo", "dialogo-cara"):
+            self.assertIn(f'id="{id_}"', html)
+        self.assertIn("M: mapa", html)
+        self.assertIn("O: sonido", html)
+        self.assertIn("los puestos WTF", html)

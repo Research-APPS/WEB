@@ -18,12 +18,13 @@ Estados: **✅ hecho** · **🟡 parcial** · **⬜ falta** · **➡️ en 2D**:
 | Mediana de autovía | `viaje.js` (MEDIANA) | ✅ | Sin bionda: se cruza. Antes había muro. |
 | Ríos y vados | `viaje.js` (AGUA, VADO) | ✅ | Puentes; el río excava el terreno. |
 | Relieve | — (el 2D es plano) | ✅ | MDT 200 del IGN remuestreado a 300 m (`juego_relieve.py`), más ruido fino inventado. |
-| Cambios de sentido | — | ✅ | Glorieta elevada sobre la autovía con 4 ramales. Su sitio es inventado (cada 1,5–2,5 km del mapa comprimido). |
+| Cambios de sentido | — | ✅ | Glorieta elevada sobre la autovía con 4 ramales. Su sitio es inventado (cada 1,5–2,5 km del mapa comprimido). El ramal no sube hasta dejar libre el carril derecho (antes hacía de muro); los terraplenes y las pilas son sólidos. |
 | Pueblos con carteles de entrada y salida | `viaje.js` | ✅ | |
 | Campo, caminos, barro, atascos | `viaje.js` / `motor.js` | ✅ | Caminos y barro, generados. |
 | Lo ya visto (niebla del mapa grande) | `viaje.js` marcarVisto | ⬜ | La 3D no marca lo recorrido en el mapa del 2D. |
 | Sitios por descubrir (polígonos, parques, minas, Bar España…) | `viaje.js` descubrir | 🟡 | Se descubren en 3D con su propia lista (`caravan3d-descubiertos`), aparte de la del 2D. |
-| Destino y ruta (grafo de carreteras) | `viaje.js` grafo/rutaDesde | ⬜ | |
+| Destino y ruta (grafo de carreteras) | `viaje.js` grafo/rutaDesde | 🟡 | Mapa grande (M, Select, 🗺): carreteras, ríos, pueblos, gasolineras, WTF, puestos, talleres y cambios de sentido. Un clic marca el destino, que sale en el minimapa y en el HUD (distancia y flecha). Sin ruta calculada por el grafo. |
+| Rasantes en cruces y enlaces | — | ✅ | Donde dos carreteras se juntan, se igualan las alturas a lo largo de 90 m (`unirRasantes`). En un paso a distinto nivel sigues en la tuya (`carreteraEn` con la altura). Quedan escalones en los túneles y viaductos de Guadarrama (AP-6, N-6). |
 | Señales de dirección | — | 🟡 | Solo los paneles de «Cambio de sentido». |
 | Glorietas de acceso a pueblos | — | ⬜ | |
 
@@ -31,10 +32,10 @@ Estados: **✅ hecho** · **🟡 parcial** · **⬜ falta** · **➡️ en 2D**:
 
 | Qué (2D) | Dónde en 2D | 3D | Notas |
 |---|---|---|---|
-| Huella de carbono al conducir (gasóleo / hidrógeno) | `motor.js` (HUELLA_GASOIL, HUELLA_H2) | ✅ | Sube igual por segundo a toda velocidad. Barra CO₂ en el HUD. |
+| Huella de carbono al conducir (gasóleo / hidrógeno) | `motor.js` (HUELLA_GASOIL, HUELLA_H2) | ✅ | Sube igual por segundo a toda velocidad, ×3 en 3D (`HUELLA_3D`, decisión del 2026-12-16). Barra CO₂ en el HUD. Parado en un campamento o puesto WTF, baja como en el 2D. |
 | Aviso de huella alta | `motor.js` | ✅ | |
 | Humo del tubo de escape | `motor.js` echarHumo | ✅ | Blanco con hidrógeno. |
-| Drones del INABA (1/2/3 según huella), con letrero | `viaje.js` moverINABA | ✅ | Orbitan a +6,5 m. |
+| Drones del INABA (1/2/3 según huella), con letrero | `viaje.js` moverINABA | ✅ | Orbitan a +6,5 m. Con la huella por encima del 90 % se te ponen delante, a la altura del parabrisas. |
 | SMS del INABA | `pantallas.js` / `viaje.js` | 🟡 | Aviso propio en la 3D, que no pasa por el móvil del juego. |
 | Patrullas (huella ≥ 100 %), persecución, embestidas | `viaje.js` moverINABA | ✅ | Salen por la carretera, por detrás (y por delante si > 130 %). |
 | Perder a la patrulla, que se retire, calma | `viaje.js` | ✅ | Mismos tiempos: 50 / 30 / 120 s. |
@@ -47,18 +48,19 @@ Estados: **✅ hecho** · **🟡 parcial** · **⬜ falta** · **➡️ en 2D**:
 |---|---|---|---|
 | Daño por golpes (fórmula de `romper`) | `motor.js` | ✅ | Avisos al 50/80/100 %. |
 | Furgo rota: menos velocidad, se cala | `motor.js` | ✅ | Humo del motor desde el 80 %. |
-| Accidentes con el tráfico (siniestro) | `viaje.js` moverCoches | 🟡 | El coche golpeado se queda parado 20 s. Faltan las luces de emergencia. |
+| Accidentes con el tráfico (siniestro) | `viaje.js` moverCoches | 🟡 | Cajas orientadas (furgo 4,9 × 2 m, turismo 4,6 × 1,9 m) y solo si están a la misma altura. El coche golpeado se queda parado 20 s. Faltan las luces de emergencia. |
 | Roces, derrapes y combo | `viaje.js` puntuar | ✅ | Ya estaba en la demo. |
 | Bill el Púas: grúa desde la gasolinera | `viaje.js` llamarBill/moverBill | ⬜ | La gasolinera es decorado sin cabina. |
+| Talleres de carretera | — | ✅ | **Inventados**: uno cada ~7,5 km de vía, junto a un pueblo («Taller de …»). Arreglan la furgo a 2 € el punto (la tarifa de Bill) y pasa una hora. El mecánico es un personaje inventado, pendiente de validar. |
 | LiDAR y sensores (avisos de choque) | `sensores.js` | ⬜ | |
 | Radio | `musica.js` | ⬜ | |
-| Ambulancia tras un atropello | `motor.js` emergencia | ⬜ | |
+| Atropello, dron del seguro o ambulancia | `motor.js` emergencia | ✅ | A pie, los coches te arrollan. Con 60 € o más, el dron del seguro privado te cura y te los cobra; sin ellos, la ambulancia chunga y su pinchazo (colores un rato). Los textos y personajes, compartidos en `datos.js` (`atropello`). |
 
 ## A pie y basura
 
 | Qué (2D) | Dónde en 2D | 3D | Notas |
 |---|---|---|---|
-| Bajar y subir de la furgo | `motor.js` | ✅ | Botón de acción (E, Intro, ○ o ✋ táctil). Sales por la puerta izquierda. Andar y correr. |
+| Bajar y subir de la furgo | `motor.js` | ✅ | Botón de acción (E, Intro, ○ o ✋ táctil). Sales por la puerta izquierda. Andar, correr (Mayús o tras 1 s andando) y saltar (Espacio, ✕). Cámara más baja y menos inclinada. |
 | Personas en pixel art | `motor.js` dibujarPersona | ✅ | Compartido en `nucleo/personas.js`; en 3D son carteles. |
 | Basura en la cuneta (huella −2,5, espanta drones) | `viaje.js` basura | ✅ | Desde la ventanilla, despacio, o andando. A la furgo, vía `ecosim.js`. |
 | Bolsas de basura (tirarlas a la calzada) | `motor.js` bolsasDeLaFurgo | ⬜ | |
@@ -74,7 +76,8 @@ Estados: **✅ hecho** · **🟡 parcial** · **⬜ falta** · **➡️ en 2D**:
 | Centro de reciclaje, análisis de campo, veterinaria | `viaje.js` centro/analizar | ➡️ | Dentro del campamento (2D). |
 | Fauna junto a la carretera y rescates | `viaje.js` moverFauna/atenderAnimal | ⬜ | |
 | Ecosistema por regiones | `ecosim.js` | ✅ | El mismo módulo: avanza con el reloj y decide dónde hay basura. |
-| Gasolineras de OSM | `viaje.js` | 🟡 | Se ven; sin interacción. |
+| Gasolineras de OSM | `viaje.js` | 🟡 | Se ven; sin interacción. Donde OSM no tiene ninguna en 26 km de mapa, se pone una **inventada** (`inventada`). Con el mapa actual no hace falta ninguna (la peor distancia en la A-5 es de ~2 km). |
+| Puestos WTF de carretera | — | ✅ | **Inventados**: uno donde no hay campamento WTF en 5,5 km. Recogen la basura de la furgo (`Eco.entregarResiduos`) y bajan la huella. No llevan al 2D. |
 | InventRolla, IMT, taller (recintos) | `viaje.js` mapaInventRolla/mapaTaller | ⬜ | |
 | Badajoz (barrio y centro) | `datos.js` | ➡️ | Entras por el lado por el que llegas (norte → barrio; sur, este y oeste → centro). |
 
