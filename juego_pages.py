@@ -23,7 +23,7 @@ NIVELES = ROOT / "content" / "juego" / "niveles"
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "nucleo/partida.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "nucleo/partida.js", "nucleo/personas.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js")
 # Demo de conducción 3D (vista trasera): un apartado aparte en <RUTA>/3d/, con la misma clave. No comparte código ni
 # partida con el juego; lee el mapa de carreteras que ya publica el juego (../mundo/). three.js va en vendor/, en un solo
 # archivo minificado con su licencia dentro (esbuild 0.25: export * from three/build/three.module.js, --bundle --minify
@@ -32,6 +32,7 @@ SRC_3D = ROOT / "juego_src" / "caravan3d"
 ARCHIVOS_3D = ("index.html", "conduce3d.css", "conduce3d.js", "vendor/three-0.187.0/three.min.js",
                "vendor/three-0.187.0/LICENSE")
 MUNDO_3D = "mundo/a5.json"
+RELIEVE = "mundo/a5_relieve.png"     # MDT del IGN (CC BY 4.0), lo genera juego_relieve.py
 # El cómic publicado (lo vuelca Comic Stage): de él salen los sueños de la furgo.
 COMIC = ROOT / "content" / "comic"
 
@@ -128,7 +129,14 @@ def build_juego_3d(docs: Path, write_text, mundo_v: str, versiones_2d: dict | No
         versiones[nombre] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
         write_text(dst / nombre, texto)
     html = (SRC_3D / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
+    # el relieve (lo genera juego_relieve.py): una imagen, se copia tal cual
+    relieve = (SRC / RELIEVE).read_bytes()
+    destino = docs / RUTA / RELIEVE
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    if not destino.exists() or destino.read_bytes() != relieve:
+        destino.write_bytes(relieve)
     html = html.replace("__MUNDO_ARCHIVO__", MUNDO_3D).replace("__MUNDO_V__", mundo_v)
+    html = html.replace("__RELIEVE_V__", hashlib.sha256(relieve).hexdigest()[:10])
     for nombre in ("conduce3d.css", "conduce3d.js"):
         html = html.replace(f'"{nombre}"', f'"{nombre}?v={versiones[nombre]}"')
     for nombre, v in (versiones_2d or {}).items():

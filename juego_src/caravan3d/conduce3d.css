@@ -80,6 +80,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .minimapa { top: 54px; }
   .aviso { bottom: 34%; }
 }
+/* el juego: huella, daño, SMS del INABA, acción y fundido */
+.huella { display: inline-flex; align-items: center; gap: 6px; background: #14121acc; padding: 3px 8px; border-radius: 6px; width: fit-content; }
+.huella i { font-style: normal; font-size: 11px; color: #c8e6c9; }
+.huella-tubo { width: 110px; height: 8px; border-radius: 4px; background: #2c2836; overflow: hidden; border: 1px solid #f2ead855; }
+#huella-barra { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #66bb6a, #ffd54a 60%, #ff4fb8); }
+.huella.peligro .huella-tubo { animation: latido 0.8s infinite alternate; }
+@keyframes latido { to { border-color: #ff4fb8; box-shadow: 0 0 8px #ff4fb8; } }
+.danio { font-size: 12px; color: #ffcc80; }
+.danio.peligro { color: #ff8a80; font-weight: bold; }
+.sms { position: absolute; right: 12px; top: 340px; max-width: min(320px, 80vw); background: #1d1b24ee; border: 2px solid #ff4fb8; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.accion { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); background: #14121add; border: 2px solid #ffd54a; border-radius: 8px; padding: 5px 12px; font-size: 14px; }
+.accion kbd { background: #ffd54a; color: #14121a; border-radius: 4px; padding: 0 6px; font-weight: bold; font-family: inherit; }
+.b-accion { display: none; position: absolute; right: calc(max(12px, env(safe-area-inset-right)) + 262px); bottom: max(14px, env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 50%; border: 3px solid #ffd54a; background: #2c2836cc; font-size: 26px; touch-action: none; }
+.fundido { position: fixed; inset: 0; background: #000; opacity: 0; transition: opacity 1.2s; pointer-events: none; z-index: 20; }
+.fundido.negro { opacity: 1; }
+@media (pointer: coarse) {
+  .b-accion { display: block; }
+  .accion { bottom: 46%; }
+  .accion kbd { display: none; }
+  .sms { top: 150px; right: auto; left: max(12px, env(safe-area-inset-left)); max-width: min(300px, 45vw); }
+}
 .tactil button { pointer-events: auto; touch-action: none; border-radius: 50%; border: 3px solid #f2ead8aa; background: #2c2836cc; color: #f2ead8; font-weight: bold; }
 .tactil button.pulsado { background: #ffd54a; color: #14121a; }
 .tactil-giro { display: flex; gap: 14px; }

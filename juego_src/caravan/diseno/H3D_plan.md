@@ -97,6 +97,14 @@ Pendiente:
 - La salida de Mérida del 2D cae en el campo en 3D (la carretera 3D va suavizada): se cuadra en F1.
 
 ### Fase 1 · Carretera a la par con el 2D (2–3 sesiones)
+**Estado (2026-12-16).** Lo que está y lo que falta, punto por punto: `H3D_inventario.md`. Hecho:
+- Sin bionda; cambios de sentido con glorieta elevada sobre la autovía; relieve del IGN (adelantado de la F2).
+- Huella, drones y patrullas del INABA, detención con fundido al calabozo del 2D.
+- Golpes y furgo rota.
+- Bajar de la furgo y andar (adelantado de la F3).
+- Basura de la cuneta a la furgo.
+- Entrada al 2D en Badajoz y en los campamentos de WTF.
+
 Todo lo que hoy pasa en `viaje.js`, en 3D:
 - Tráfico por carril con adelantamientos e intermitentes; roces y combo de derrapes (ya hay base en la demo).
 - Gasolineras con cabina y grúa de Bill el Púas; repostar y avería.
@@ -130,6 +138,8 @@ Todo lo que hoy pasa en `viaje.js`, en 3D:
 - Diálogos: el globo HTML actual, anclado a la cabeza del personaje en pantalla; retrato y hartómetro igual.
 
 ### Fase 5 · Ciudades e interiores (3–4 sesiones)
+**En pausa (2026-12-16):** las ciudades se siguen jugando en 2D (la conducción en ciudad es divertida y habrá mapas
+propios). La 3D es para la carretera y entrega al 2D en cada ciudad con mapa y en los campamentos.
 - **Extrusión de los mapas de casillas**: cada letra de `datos.tiles` tiene su pieza 3D (pared, suelo, puerta, mesa,
   máquina, árbol…). Los 15 mapas y los niveles de Comic Stage se ven en 3D **sin rediseñarlos**; si una letra no tiene
   pieza, sale un bloque con su color del 2D y un aviso en las pruebas.
@@ -188,5 +198,11 @@ Decidido el 2026-12-15:
 4. Relieve real del IGN (licencia comprobada; ver sección 2). Va en los trozos del mapa, desde la fase 2; la física
    de la furgo pasa a tener cuestas (pendiente y peralte) y saltos.
 
-Pendiente:
+Decidido el 2026-12-16:
+6. Sin bionda en la mediana (libertad para cruzar). Cambios de sentido a la española: ramal que sube a una glorieta
+   sobre las dos calzadas.
+7. Relieve: el MDT oficial a 300 m (PNG de 0,9 MB) más detalle procedimental ligero.
+8. Las ciudades, en 2D de momento. El 2D salta solo a la carretera 3D (preferencia `caravan-carretera`).
+
+Hecho:
 5. Permitir una vez el empaquetador (esbuild) para que three.js pese cuatro veces menos.

@@ -1199,3 +1199,59 @@ class Demo3DTests(unittest.TestCase):
         for q in ("baja", "media", "alta"):
             self.assertIn(f"  {q}:", js)
 
+    def test_relieve_del_ign_con_atribucion(self):
+        """El relieve real (MDT200 del IGN a 300 m) se publica con su atribución CC BY 4.0."""
+        png = DOCS / RUTA / "mundo" / "a5_relieve.png"
+        self.assertTrue(png.exists())
+        self.assertEqual(png.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertLess(png.stat().st_size, 1_500_000)
+        html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r'"\.\./mundo/a5_relieve\.png\?v=[0-9a-f]{10}"')
+        self.assertIn("Obra derivada de MDT CC-BY 4.0 ign.es", html)
+
+    def test_carretera_sin_bionda_y_con_cambios_de_sentido(self):
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        self.assertNotIn("bionda", js.lower().replace("sin bionda", ""))
+        self.assertIn("function montarCruces()", js)
+        self.assertIn("Cambio de sentido", js)
+
+    def test_juego_en_la_carretera_3d(self):
+        """Huella, INABA, golpes, a pie, basura y el paso al 2D en ciudades y campamentos, con las cifras del 2D."""
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
+        for script in ("../ecosim.js?v=", "../nucleo/personas.js?v="):
+            self.assertIn(script, html)
+        for ident in ('id="huella-barra"', 'id="danio"', 'id="sms"', 'id="accion"', 'id="b-accion"', 'id="fundido"'):
+            self.assertIn(ident, html)
+        # las mismas constantes que el 2D
+        self.assertIn("HUELLA_GASOIL = 0.007, HUELLA_H2 = 0.0008", motor)
+        self.assertIn("const HUELLA_SEG = 150 * 0.007 *", js)
+        self.assertIn("const H2 = 0.0008 / 0.007;", js)
+        self.assertIn("const BASURA_HUELLA = 2.5;", js)
+        self.assertIn("(v2 - 40) * 0.22", js)
+        self.assertIn("h > 0.95 ? 3 : h > 0.8 ? 2 : h > 0.55 ? 1 : 0", js)
+        # el calabozo y los mapas 2D: la partida lleva lo pendiente
+        self.assertIn("pendiente: { tipo: 'carcel'", js)
+        self.assertIn("p.pendiente.tipo === 'carcel'", motor)
+        self.assertIn("`wtf-${e.id}`", js)
+        self.assertIn("cambios.retorno3d = retorno", js)
+        self.assertIn("retorno3d: retorno3d || undefined", motor)
+        self.assertIn("Partida.ponerCarretera('2d')", js)
+        self.assertIn("location.hash === '#seguir'", js)
+
+    def test_personas_compartidas(self):
+        """El dibujo de personas y los agentes del INABA salen de nucleo/personas.js, para el 2D y el 3D."""
+        self.assertIn("nucleo/personas.js", ARCHIVOS)
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("window.CaravanPersonas.dibujar(", motor)
+        self.assertIn("window.CaravanPersonas.agente(D, i)", motor)
+        self.assertIn("window.CaravanPersonas", (SRC_3D / "conduce3d.js").read_text(encoding="utf-8"))
+
+    def test_2d_pasa_a_la_carretera_3d(self):
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("const carretera3D = () => !PRUEBA && !guardado.get('caravan-hito-activo')", motor)
+        self.assertIn("location.href = '3d/#seguir'", motor)
+        partida = (SRC / "nucleo" / "partida.js").read_text(encoding="utf-8")
+        self.assertIn("'caravan-carretera'", partida)
+

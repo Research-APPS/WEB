@@ -345,7 +345,7 @@
       if (P.abierta) P.cerrar(); else P.abrir('menu');
     });
     // 🧪 3D: se guarda la partida antes de irse, para que la vista 3D empiece donde está la furgo
-    $('demo3d').addEventListener('click', () => { guardarPartida(); });
+    $('demo3d').addEventListener('click', () => { if (window.CaravanPartida) window.CaravanPartida.ponerCarretera('3d'); guardarPartida(); });
     // 🗺: el mapa (el botón de la esquina y el del minimapa), igual que M
     for (const id of ['mapa-boton', 'minimapa-abrir']) $(id).addEventListener('click', (e) => {
       e.currentTarget.blur();
@@ -474,8 +474,25 @@
       'Vuelves a empezar el nivel.'], null, () => empezarNivel(mapaId));
   }
 
+  // La carretera se juega en la vista 3D (nucleo/partida.js → carretera; «2D» en el 3D la devuelve aquí): al llegar al
+  // mapa abierto, en cuanto no haya nada a medias, se guarda y se pasa a 3d/. Las ciudades siguen aquí, en 2D.
+  let irA3D = false;
+  // dónde volver a la carretera 3D al salir de un campamento de WTF (lo pone y lo quita la vista 3D)
+  let retorno3d = null;
+  // (con un hito del panel de pruebas cargado, no: los hitos prueban la carretera 2D)
+  const carretera3D = () => !PRUEBA && !guardado.get('caravan-hito-activo') && window.CaravanPartida && window.CaravanPartida.carretera === '3d';
+  function pasarA3D() {
+    if (!irA3D || !mapa || !mapa.mundo || robado || detencion || flags.has('detenido')) { irA3D = false; return false; }
+    if (transicion || dialogo || escena) return false;
+    if (!guardarPartida()) return false;
+    irA3D = false;
+    location.href = '3d/#seguir';
+    return true;
+  }
+
   function cargar(id, destino) {
     mapaId = id; mapa = D.mapas[id];
+    irA3D = !!(mapa && mapa.mundo && carretera3D());
     pisado[id] = pisado[id] || {};
     sueltos[id] = sueltos[id] || [];
     recalcularCambios();
@@ -635,7 +652,7 @@
   }
 
   function guardarPartida() {
-    if (PRUEBA || !mapa || borrando || escena || dialogo || transicion || jugador.paso || robo || hundiendo > 0 || enTerminal()) return;
+    if (PRUEBA || !mapa || borrando || escena || dialogo || transicion || jugador.paso || robo || hundiendo > 0 || enTerminal()) return false;
     // con un coche robado se guarda a pie donde está el coche, y tu furgo donde la dejaste
     const F = robado ? robado.furgo : furgo;
     const p = {
@@ -654,18 +671,20 @@
       eco: window.CaravanEco ? window.CaravanEco.guardar() : undefined,
       viaje: window.CaravanViaje && window.CaravanViaje.guardar ? window.CaravanViaje.guardar() : undefined,
       recados: window.CaravanRecados ? window.CaravanRecados.guardar() : undefined,
+      retorno3d: retorno3d || undefined,
     };
     const txt = JSON.stringify(p);
-    if (txt === ultimaGuardada) return;
+    if (txt === ultimaGuardada) return true;
     guardado.set(PARTIDA, txt);
     ultimaGuardada = txt;
+    return true;
   }
 
   function restaurar(p) {
     // guardada dentro de un nivel que ya no está publicado: se vuelve al principio de ese sitio del juego
     if (!D.mapas[p.mapa]) Object.assign(p, { mapa: D.inicio.mapa, modo: 'pie', jugador: { x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir } });
     p.flags.forEach((f) => flags.add(f));
-    huella = p.huella || 0; contaminado = p.contaminado || 0;
+    huella = p.huella || 0; contaminado = p.contaminado || 0; retorno3d = p.retorno3d || null;
     inventario.lanzables = p.lanzables || 0; inventario.bolsas = p.bolsas || 0; danio = p.danio || 0;
     micelioPies = p.micelio || 0; vuelta = p.vuelta || null;
     if (D.mapas[p.mapa] && D.mapas[p.mapa].subsuelo && !vuelta) vuelta = { mapa: D.inicio.mapa, x: D.inicio.x, y: D.inicio.y, dir: D.inicio.dir };
@@ -687,6 +706,11 @@
     } else {
       cargar(p.mapa, { x: p.jugador.x, y: p.jugador.y, dir: p.jugador.dir });
       enBici = !!p.bici && !!mapa.exterior && flags.has('bici');
+    }
+    // lo que dejó a medias la vista 3D: si allí te pilló el INABA, aquí acabas en el calabozo
+    if (p.pendiente && p.pendiente.tipo === 'carcel' && D.mapas.carcel) {
+      irA3D = false;
+      alCalabozo(agenteINABA(p.pendiente.agente || 0));
     }
   }
 
@@ -807,6 +831,7 @@
 
   function actualizar(dt) {
     reloj += dt;
+    if (irA3D && pasarA3D()) return;
     if (nivelEnCurso && mapaId === nivelEnCurso.id && !dialogo && !escena) nivelEnCurso.t += dt;
     Entrada.actualizar();
     if (window.CaravanMusica) window.CaravanMusica.tocar(temaActual());
@@ -2784,10 +2809,7 @@
 
   // Agentes del INABA: cada uno con su paleta fija (datos.js → agentesINABA). Las patrullas los van sacando por
   // turno (agentesN se guarda en la partida), así que el mismo agente tiene siempre los mismos colores.
-  function agenteINABA(i) {
-    const A = D.agentesINABA, ag = A[((i % A.length) + A.length) % A.length];
-    return { nombre: ag.nombre, aspecto: { pelo: '#1d1b24', piel: '#f4efe6', camisa: ag.rombos[0], arlequin: ag.rombos, pantalon: '#1d1b24', chip: true, bufon: ag.rombos } };
-  }
+  const agenteINABA = (i) => window.CaravanPersonas.agente(D, i);      // nucleo/personas.js
   const nuevoAgente = () => agentesN++;
 
   // Te pilla el INABA: dos arlequines te sacan de la furgo, paliza (breve y de dibujos), fundido a negro y al
@@ -2845,15 +2867,18 @@
     }
     if (d.t >= PALIZA.ko && !transicion) {
       detencion = null;
-      ganar('detenido');
-      const quien = d.agentes[0];
-      transicion = { fase: 'sale', t: 0, lento: 1.4, a: 'carcel', destino: { x: 3, y: 3, dir: 'derecha' },
-        alLlegar: () => abrirDialogo([
-          'Todo negro. Te despiertas en una celda de la comisaría del INABA, con un chichón y la ropa llena de confeti.',
-          `«¡Jijiji! Ha sido un placer», dice ${quien.nombre} desde el pasillo. «Su furgo se queda donde estaba. Nadie le ha tocado nada… casi.»`,
-          'Habla con el guardia a través de los barrotes… o busca algo útil en la celda.',
-        ], quien) };
+      alCalabozo(d.agentes[0]);
     }
+  }
+  // KO: fundido a negro y a la celda. La furgo se queda donde estaba. (También al volver del 3D, si allí te pillaron.)
+  function alCalabozo(quien) {
+    ganar('detenido');
+    transicion = { fase: 'sale', t: 0, lento: 1.4, a: 'carcel', destino: { x: 3, y: 3, dir: 'derecha' },
+      alLlegar: () => abrirDialogo([
+        'Todo negro. Te despiertas en una celda de la comisaría del INABA, con un chichón y la ropa llena de confeti.',
+        `«¡Jijiji! Ha sido un placer», dice ${quien.nombre} desde el pasillo. «Su furgo se queda donde estaba. Nadie le ha tocado nada… casi.»`,
+        'Habla con el guardia a través de los barrotes… o busca algo útil en la celda.',
+      ], quien) };
   }
 
   function dibujarDetencion(cx, cy) {
@@ -3540,51 +3565,8 @@
     }
   }
 
-  function dibujarPersona(c, a, x, y, dir, fase, sombra) {
-    x = Math.round(x); y = Math.round(y);
-    const bote = fase ? 1 : 0;
-    if (sombra) r(c, x + 3, y + 15, 10, 2, 'rgba(0,0,0,.25)');
-    const izq = fase === 1 ? 2 : 3, der = fase === 2 ? 2 : 3;
-    r(c, x + 5, y + 12, 2, izq, a.pantalon); r(c, x + 9, y + 12, 2, der, a.pantalon);
-    y -= bote;
-    if (a.camisa === 'arcoiris') ARCOIRIS.slice(0, 5).forEach((col, i) => r(c, x + 4, y + 7 + i, 8, 1, col));
-    else if (a.arlequin) {                          // rombos de arlequín
-      for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 8; xx++) r(c, x + 4 + xx, y + 7 + yy, 1, 1, ((xx >> 1) + (yy >> 1)) % 2 ? a.arlequin[0] : a.arlequin[1]);
-    } else r(c, x + 4, y + 7, 8, 5, a.camisa);
-    r(c, x + 3, y + 8, 1, 3, a.piel); r(c, x + 12, y + 8, 1, 3, a.piel);
-    r(c, x + 5, y + 2, 6, 5, a.piel);
-    if (dir === 'arriba') {
-      r(c, x + 4, y + 1, 8, 6, a.pelo);
-      if (a.largo) r(c, x + 4, y + 7, 8, 3, a.pelo);
-    } else {
-      r(c, x + 4, y + 1, 8, 2, a.pelo);
-      if (dir !== 'derecha') r(c, x + 4, y + 3, 1, a.largo ? 7 : 3, a.pelo);
-      if (dir !== 'izquierda') r(c, x + 11, y + 3, 1, a.largo ? 7 : 3, a.pelo);
-      if (dir === 'izquierda') r(c, x + 9, y + 3, 3, a.largo ? 7 : 3, a.pelo);
-      if (dir === 'derecha') r(c, x + 4, y + 3, 3, a.largo ? 7 : 3, a.pelo);
-      const ojo = '#1d1b24';
-      if (dir === 'abajo') {
-        r(c, x + 6, y + 4, 1, 1, ojo);
-        if (a.parche) r(c, x + 8, y + 4, 3, 2, '#111'); else r(c, x + 9, y + 4, 1, 1, ojo);
-      } else if (dir === 'izquierda') r(c, x + 5, y + 4, 1, 1, ojo);
-      else if (a.parche) r(c, x + 9, y + 4, 2, 2, '#111'); else r(c, x + 10, y + 4, 1, 1, ojo);
-    }
-    if (a.punta) { r(c, x + 5, y, 1, 1, a.pelo); r(c, x + 8, y, 1, 1, a.pelo); r(c, x + 10, y, 1, 1, a.pelo); }
-    if (a.cinta) r(c, x + 4, y + 2, 8, 1, a.cinta);
-    // el chip IMT del cuello: siempre azul (solo parpadea su brillo; los colores de cada agente no cambian)
-    if (a.chip) { r(c, x + 6, y + 6, 4, 1, '#1d1b24'); r(c, x + 7, y + 6, 2, 1, Math.floor(reloj * 1.5) % 3 ? '#57c7ff' : '#2a6f9a'); }
-    if (a.bufon) {                                  // gorro de bufón con cascabeles
-      r(c, x + 4, y, 8, 2, a.bufon[0]); r(c, x + 8, y, 4, 2, a.bufon[1]);
-      r(c, x + 2, y - 2, 3, 2, a.bufon[0]); r(c, x + 11, y - 2, 3, 2, a.bufon[1]);
-      r(c, x + 1, y - 3, 2, 2, '#ffd54a'); r(c, x + 13, y - 3, 2, 2, '#ffd54a');
-    }
-    if (a.gorra) {
-      r(c, x + 4, y + 1, 8, 2, a.gorra);
-      if (dir === 'abajo') r(c, x + 4, y + 3, 8, 1, a.gorra);
-      if (dir === 'izquierda') r(c, x + 2, y + 2, 3, 1, a.gorra);
-      if (dir === 'derecha') r(c, x + 11, y + 2, 3, 1, a.gorra);
-    }
-  }
+  // nucleo/personas.js: el mismo dibujo en la vista 2D y en la 3D
+  function dibujarPersona(c, a, x, y, dir, fase, sombra) { window.CaravanPersonas.dibujar(c, a, x, y, dir, fase, sombra, reloj); }
 
   function dibujarConejo(c, x, y, dir, fase, sombra, mutante = false) {
     x = Math.round(x); y = Math.round(y) - (fase ? 1 : 0);

@@ -48,5 +48,11 @@ window.CaravanPartida = (() => {
     p.desde3d = new Date().toISOString().slice(0, 19);
     return p;
   }
-  return { CLAVE, T, get k() { return k(); }, leer, escribir, conFurgo, furgoEnMetros, ciudadDe, desde3D };
+  // Dónde se juega la carretera: '3d' (la vista 3D; las ciudades, en 2D) o '2d'. Se cambia con «🧪 3D» en el juego y
+  // con «2D» en la vista 3D.
+  const CARRETERA = 'caravan-carretera';
+  function carretera() { try { return localStorage.getItem(CARRETERA) === '2d' ? '2d' : '3d'; } catch (e) { return '3d'; } }
+  function ponerCarretera(v) { try { localStorage.setItem(CARRETERA, v === '2d' ? '2d' : '3d'); } catch (e) { /* modo privado */ } }
+  return { CLAVE, T, get k() { return k(); }, leer, escribir, conFurgo, furgoEnMetros, ciudadDe, desde3D,
+    get carretera() { return carretera(); }, ponerCarretera };
 })();
