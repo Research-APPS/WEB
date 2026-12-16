@@ -203,6 +203,8 @@ Decidido el 2026-12-16:
    sobre las dos calzadas.
 7. Relieve: el MDT oficial a 300 m (PNG de 0,9 MB) más detalle procedimental ligero.
 8. Las ciudades, en 2D de momento. El 2D salta solo a la carretera 3D (preferencia `caravan-carretera`).
+9. Trayectos: el mapa 3D va comprimido (distancias 1/10, alturas 1/5, pueblos 1/4, curvas con radio mínimo). La
+   partida y `ecosim.js` siguen en metros reales.
 
 Hecho:
 5. Permitir una vez el empaquetador (esbuild) para que three.js pese cuatro veces menos.

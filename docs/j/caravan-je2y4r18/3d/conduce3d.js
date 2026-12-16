@@ -23,7 +23,15 @@ const RIO = 7, ORILLA = 13;             // medio ancho del río y hasta dónde l
 const CEL = 100;                        // celdas del índice de carreteras (m)
 const TROZO = 700;                      // trozos de campo generados (m)
 let RADIO_TROZOS = 3;                   // trozos a cada lado del tuyo (según la calidad)
-const PIEZA = 48;                       // puntos por pieza de carretera (~1,2 km)
+const PIEZA = 100;                      // puntos por pieza de carretera (~800 m)
+// El mapa va comprimido para que los viajes sean de juego (Badajoz–Madrid: ~17 min a 140 en vez de ~3 h): las
+// distancias a 1/10 y las alturas a 1/5 (así las cuestas salen el doble que las de verdad y el relieve se nota).
+// Los carriles, los coches y las personas tienen su tamaño real. La partida y ecosim.js van en metros de verdad: se
+// convierte al leer y al escribir (aReal / aJuego).
+const ESC = 0.1, ESC_V = 0.2;
+const aReal = (v) => v / ESC, aJuego = (v) => v * ESC;
+const PASO_VIA = 8;                     // un punto de carretera cada 8 m
+const R_MIN = { autovia: 150, autopista: 150, nacional: 40 };   // radio mínimo de curva (m): se suaviza hasta él
 let CARGA = 2600, DESCARGA = 3400;      // distancia a la que se montan y se desmontan las piezas (según la calidad)
 const LEJOS = 2400;                     // niebla y horizonte
 
@@ -68,7 +76,7 @@ const clave = (cx, cz) => (cx + 100) * 8192 + (cz + 100);
 
 function linea(p) {
   const out = []; let x = 0, y = 0;
-  for (let i = 0; i < p.length; i += 2) { x += p[i]; y += p[i + 1]; out.push([x * 10, y * 10]); }
+  for (let i = 0; i < p.length; i += 2) { x += p[i]; y += p[i + 1]; out.push([x * 10 * ESC, y * 10 * ESC]); }
   return out;
 }
 // Catmull-Rom centrípeta: curvas suaves sin bucles aunque los tramos sean muy desiguales.
@@ -90,10 +98,41 @@ function suavizar(pts, paso) {
   out.push(pts[pts.length - 1]); seg.push(pts.length - 2);
   return { pts: out, seg };
 }
+// Al comprimir el mapa, las curvas se cierran diez veces: donde el radio baja de R_MIN se suaviza (laplaciano por
+// tramos) hasta que no baje, sin mover los extremos ni los puntos donde empieza o acaba otra carretera (los cruces).
+// Las carreteras se desplazan algo de su sitio en las curvas más cerradas (en los puertos, hasta ~80 m; 800 m reales).
+W.extremos = new Map();
+function cercaDeExtremo(x, z, r) {
+  const i0 = Math.floor(x / CEL), j0 = Math.floor(z / CEL);
+  for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++)
+    for (const [ex, ez] of W.extremos.get(clave(i, j)) || []) if (Math.hypot(ex - x, ez - z) < r) return true;
+  return false;
+}
+function radio3(P, k, j) {
+  const a = P[k - j], b = P[k], c = P[k + j];
+  const ab = Math.hypot(b[0] - a[0], b[1] - a[1]), bc = Math.hypot(c[0] - b[0], c[1] - b[1]), ac = Math.hypot(c[0] - a[0], c[1] - a[1]);
+  const cruz = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  return cruz < 1e-9 ? 1e9 : ab * bc * ac / (2 * cruz);
+}
+function relajarCurvas(P, Rmin) {
+  const n = P.length, J = 3;
+  if (n < 2 * J + 2) return;
+  const fijo = new Uint8Array(n); fijo[0] = fijo[n - 1] = 1;
+  for (let k = 1; k < n - 1; k++) if (cercaDeExtremo(P[k][0], P[k][1], 25)) fijo[k] = 1;
+  const mal = new Uint8Array(n), Q = P.map((p) => [p[0], p[1]]);
+  for (let it = 0; it < 400; it++) {
+    mal.fill(0); let hay = false;
+    for (let k = J; k < n - J; k++) if (radio3(P, k, J) < Rmin) { hay = true; for (let q = Math.max(1, k - 8); q <= Math.min(n - 2, k + 8); q++) mal[q] = 1; }
+    if (!hay) return;
+    for (let k = 1; k < n - 1; k++) if (mal[k] && !fijo[k]) { Q[k][0] = P[k][0] + 0.5 * ((P[k - 1][0] + P[k + 1][0]) / 2 - P[k][0]); Q[k][1] = P[k][1] + 0.5 * ((P[k - 1][1] + P[k + 1][1]) / 2 - P[k][1]); }
+    for (let k = 1; k < n - 1; k++) if (mal[k] && !fijo[k]) { P[k][0] = Q[k][0]; P[k][1] = Q[k][1]; }
+  }
+}
 const medio = (tipo, n) => tipo === 'nacional' ? n * CARRIL + 1.2 : MED + n * CARRIL + 2.5;
 
 function montarVia(c, vi) {
-  const { pts, seg } = suavizar(linea(c.p), 25);
+  const { pts, seg } = suavizar(linea(c.p), PASO_VIA);
+  relajarCurvas(pts, R_MIN[c.tipo] || 40);
   const porSeg = [];
   const nOrig = Math.floor(c.p.length / 2) - 1;
   const def = c.tipo === 'nacional' ? 1 : 2;
@@ -110,8 +149,8 @@ function montarVia(c, vi) {
     if (k) v.s[k] = v.s[k - 1] + Math.hypot(v.x[k] - v.x[k - 1], v.z[k] - v.z[k - 1]);
     v.y[k] = base(v.x[k], v.z[k]);
   }
-  // la rasante: el terreno suavizado ±200 m (dos pasadas), como una carretera de verdad con sus terraplenes y desmontes
-  suavizarAlturas(v.y, 8); suavizarAlturas(v.y, 8);
+  // la rasante: el terreno suavizado ±120 m (dos pasadas), como una carretera de verdad con sus terraplenes y desmontes
+  suavizarAlturas(v.y, 15); suavizarAlturas(v.y, 15);
   // índice: cada segmento, en las celdas que toca (con su ancho)
   for (let k = 0; k < N - 1; k++) {
     const m = medio(v.tipo, v.n[k]);
@@ -136,11 +175,11 @@ function montarVia(c, vi) {
   return v;
 }
 function montarRio(r, ri) {
-  const { pts } = suavizar(linea(r.p), 40);
+  const { pts } = suavizar(linea(r.p), 12);
   const N = pts.length;
   const v = { nombre: r.nombre, x: new Float64Array(N), z: new Float64Array(N), y: new Float32Array(N), i: ri };
   for (let k = 0; k < N; k++) { v.x[k] = pts[k][0]; v.z[k] = pts[k][1]; v.y[k] = base(v.x[k], v.z[k]); }
-  suavizarAlturas(v.y, 10);
+  suavizarAlturas(v.y, 25);
   for (let k = 0; k < N; k++) v.y[k] -= 1.5;                    // el agua, un poco por debajo de la vega
   const mr = ORILLA + VEGA;
   for (let k = 0; k < N - 1; k++) {
@@ -241,11 +280,11 @@ function base(x, z) {
   let h;
   if (REL.d) {
     REL.paso = W.metros[0] / REL.w;
-    const fx = x / REL.paso - 0.5, fz = z / REL.paso - 0.5, ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz;
+    const fx = aReal(x) / REL.paso - 0.5, fz = aReal(z) / REL.paso - 0.5, ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz;
     const w = REL.w, d = REL.d, X = (i) => lim(ix + i, 0, w - 1);
     const fila = (j) => { const o = lim(iz + j, 0, REL.h - 1) * w; return cr(d[o + X(-1)], d[o + X(0)], d[o + X(1)], d[o + X(2)], tx); };
-    h = cr(fila(-1), fila(0), fila(1), fila(2), tz);
-  } else h = 300 + ruido(x / 3000, z / 3000, 41) * 220 + ruido(x / 900, z / 900, 42) * 60;
+    h = cr(fila(-1), fila(0), fila(1), fila(2), tz) * ESC_V;
+  } else h = (300 + ruido(x / 300, z / 300, 41) * 220 + ruido(x / 90, z / 90, 42) * 60) * ESC_V;
   return h + (ruido(x / 140, z / 140, 43) - 0.5) * 4 + (ruido(x / 37, z / 37, 44) - 0.5) * 0.8;
 }
 function suavizarAlturas(y, r) {
@@ -309,9 +348,9 @@ function pisoEn(x, z, yRef = Infinity) {
 // ------------------------------------------------------------------ cambios de sentido: glorieta elevada sobre la autovía
 // Como en tantas autovías de España: antes del enlace, un ramal sale por la derecha y sube a una glorieta que pasa por
 // encima de las dos calzadas; das la vuelta que quieras y bajas por el ramal del otro sentido (o sigues por el tuyo).
-// Su sitio es inventado (los datos de OSM no traen los enlaces): cada 6,5–9,5 km de autovía, en tramos rectos, lejos
+// Su sitio es inventado (los datos de OSM no traen los enlaces): cada 1,5–2,5 km de autovía (15–25 km reales, con el mapa comprimido), en tramos rectos, lejos
 // de pueblos, ríos, gasolineras y otras carreteras.
-const CRUCE = { L: 240, alto: 7.2, ancho: 9, rampa: 7, hueco: Math.cos(0.3) };
+const CRUCE = { L: 170, alto: 7.2, ancho: 9, rampa: 7, hueco: Math.cos(0.3) };
 W.cruces = []; W.hashPlat = new Map();
 // El punto de la vía v a la distancia s (con su normal derecha y su rasante).
 function puntoS(v, s) {
@@ -325,22 +364,22 @@ function montarCruces() {
   for (const v of W.vias) {
     if (v.tipo === 'nacional') continue;
     const largo = v.s[v.s.length - 1];
-    let s = 2500 + hash(v.i, 7, 61) * 3000;
-    while (s < largo - 800) {
-      if (sitioCruce(v, s)) { hacerCruce(v, s); s += 6500 + hash(v.i, Math.floor(s), 62) * 3000; }
-      else s += 400;
+    let s = 600 + hash(v.i, 7, 61) * 900;
+    while (s < largo - 500) {
+      if (sitioCruce(v, s)) { hacerCruce(v, s); s += 1500 + hash(v.i, Math.floor(s), 62) * 1000; }
+      else s += 120;
     }
   }
 }
 function sitioCruce(v, s) {
-  const a = puntoS(v, s - 320), b = puntoS(v, s + 320), c = puntoS(v, s);
-  if (a.nx * b.nx + a.nz * b.nz < Math.cos(0.12) || Math.abs(a.y - b.y) > 14) return false;     // recto y sin mucha cuesta
-  if (W.pueblos.some((p) => Math.hypot(p.x - c.x, p.z - c.z) < p.r + 500)) return false;
-  if (W.cruces.some((q) => Math.hypot(q.x - c.x, q.z - c.z) < 3000)) return false;
-  if (W.gas.some((g) => Math.hypot(g.x - c.x, g.z - c.z) < 450)) return false;
-  for (const t of [-260, -130, 0, 130, 260]) {
-    const p = puntoS(v, s + t), o = carreteraCerca(p.x, p.z, 130, (w) => w !== v);
-    if (o && Math.abs(o.d) < 130) return false;
+  const a = puntoS(v, s - 230), b = puntoS(v, s + 230), c = puntoS(v, s);
+  if (a.nx * b.nx + a.nz * b.nz < Math.cos(0.45) || Math.abs(a.y - b.y) > 20) return false;     // recto y sin mucha cuesta
+  if (W.pueblos.some((p) => Math.hypot(p.x - c.x, p.z - c.z) < p.r + 60)) return false;
+  if (W.cruces.some((q) => Math.hypot(q.x - c.x, q.z - c.z) < 1000)) return false;
+  if (W.gas.some((g) => Math.hypot(g.x - c.x, g.z - c.z) < 150)) return false;
+  for (const t of [-180, -90, 0, 90, 180]) {
+    const p = puntoS(v, s + t), o = carreteraCerca(p.x, p.z, 70, (w) => w !== v);
+    if (o && Math.abs(o.d) < 60) return false;
     for (const l of [-45, 0, 45]) if (rioEn(p.x + p.nx * l, p.z + p.nz * l)) return false;
   }
   return true;
@@ -476,7 +515,7 @@ function trozo(i, j) {
   }
   // árboles (encinas): más cerca de los espacios Red Natura 2000
   let n = 34;
-  for (const e of W.espacios) if (Math.hypot(e.x - cx, e.z - cz) < 4000) { n = 130; break; }
+  for (const e of W.espacios) if (Math.hypot(e.x - cx, e.z - cz) < 1500) { n = 130; break; }
   for (let k = 0; k < n; k++) {
     const x = x0 + rnd() * TROZO, z = z0 + rnd() * TROZO, s = 0.8 + rnd() * 0.7;
     if (puebloEn(x, z) || !libreDeCarretera(x, z, 6) || rioEn(x, z) || enCamino(x, z, 4, t) || gasEn(x, z, 40)) continue;
@@ -486,7 +525,7 @@ function trozo(i, j) {
   return t;
 }
 function libreDeCarretera(x, z, margen) {
-  for (const [dx, dz] of [[0, 0], [margen, 0], [-margen, 0], [0, margen], [0, -margen]]) if (carreteraEn(x + dx, z + dz)) return false;
+  for (const [dx, dz] of [[0, 0], [margen, 0], [-margen, 0], [0, margen], [0, -margen]]) if (carreteraEn(x + dx, z + dz) || plataformasEn(x + dx, z + dz).length) return false;
   return true;
 }
 function distPolilinea(pts, x, z) {
@@ -679,8 +718,8 @@ function construirCruce(I) {
   if (m2) { m2.castShadow = true; m2.receiveShadow = true; g.add(m2); }
   // carteles azules antes de cada salida (y uno pequeño en la glorieta)
   for (const sg of [1, -1]) {
-    const p = puntoS(I.v, I.s - sg * (CRUCE.L + 220)), fx = I.ux * sg, fz = I.uz * sg;
-    g.add(panel('↻ Cambio de sentido  ·  250 m', p.x + p.nx * sg * (I.m + 3), p.y, p.z + p.nz * sg * (I.m + 3), Math.atan2(-fx, -fz)));
+    const p = puntoS(I.v, I.s - sg * (CRUCE.L + 80)), fx = I.ux * sg, fz = I.uz * sg;
+    g.add(panel('↻ Cambio de sentido  ·  100 m', p.x + p.nx * sg * (I.m + 3), p.y, p.z + p.nz * sg * (I.m + 3), Math.atan2(-fx, -fz)));
   }
   return g;
 }
@@ -1804,7 +1843,7 @@ const TIPOS_BASURA = [['una botella de plástico', 'plastico', '#dfe9f2'], ['una
 W.basura = []; W.basuraTrozo = new Map(); W.basuraVista = [];
 function echarBasura(v) {
   for (let k = 2; k < v.x.length - 2; k++) {
-    if (hash(v.i, k, 77) > 0.045) continue;
+    if (hash(v.i, k, 77) > 0.015) continue;
     const [nx, nz] = normalEn(v, k), lado = hash(v.i, k, 78) < 0.5 ? -1 : 1, off = lado * (medio(v.tipo, v.n[k]) + 1.5 + hash(v.i, k, 79) * 5);
     const b = { id: `${v.i}-${k}`, x: v.x[k] + nx * off, z: v.z[k] + nz * off, tipo: Math.floor(hash(v.i, k, 80) * TIPOS_BASURA.length), umbral: hash(v.i, k, 81), y: null };
     const key = clave(Math.floor(b.x / TROZO), Math.floor(b.z / TROZO));
@@ -1815,7 +1854,7 @@ function echarBasura(v) {
 const recogida = new Map(Object.entries((() => { try { return JSON.parse(localStorage.getItem('caravan3d-basura') || '{}'); } catch (e) { return {}; } })()));
 const minutosAhora = () => (Cielo && Cielo.t !== null && Cielo.t !== undefined ? Cielo.t / 60000 : 0);
 function hayBasura(b, ahora) {
-  const R = Eco ? Eco.region(b.x, b.z) : { residuos: 0.35 };
+  const R = Eco ? Eco.region(aReal(b.x), aReal(b.z)) : { residuos: 0.35 };
   if (b.umbral > R.residuos * 1.4) return false;
   const t = recogida.get(b.id);
   if (t === undefined) return true;
@@ -1846,7 +1885,7 @@ function basuraAlAlcance(P, r) {
 let recogerT = 0, avisoBasura = false;
 function recoger(b, enFurgo) {
   const [nombre, cat] = TIPOS_BASURA[b.tipo];
-  const res = Eco ? Eco.recogerResiduo(b.x, b.z, cat, true) : { ok: true, carga: 0 };
+  const res = Eco ? Eco.recogerResiduo(aReal(b.x), aReal(b.z), cat, true) : { ok: true, carga: 0 };
   if (res.lleno) {
     if (recogerT <= 0) avisar(`🗑 La furgo va llena de basura (${Eco.CAPACIDAD_RESIDUOS}). Llévala al centro de reciclaje de un campamento de WTF.`, 3600);
     recogerT = 4;
@@ -2100,8 +2139,8 @@ function guardarEnPartida(cambios = {}) {
   if (!enPartida || !Partida) return;
   const p = Partida.leer();
   if (!p) return;
-  Partida.desde3D(p, { x: coche.x, z: coche.z, a: coche.a, reloj: Cielo ? Cielo.guardar() : undefined });
-  if (J.modo === 'pie') { const K = Partida.k; p.modo = 'pie'; p.bici = false; p.jugador = { x: Math.floor(yo.x * K / 16), y: Math.floor(yo.z * K / 16), dir: 'abajo' }; }
+  Partida.desde3D(p, { x: aReal(coche.x), z: aReal(coche.z), a: coche.a, reloj: Cielo ? Cielo.guardar() : undefined });
+  if (J.modo === 'pie') { const K = Partida.k; p.modo = 'pie'; p.bici = false; p.jugador = { x: Math.floor(aReal(yo.x) * K / 16), y: Math.floor(aReal(yo.z) * K / 16), dir: 'abajo' }; }
   Object.assign(p, { huella: +J.huella.toFixed(2), contaminado: +J.contaminado.toFixed(2), danio: Math.round(J.danio), flags: [...J.flags], agentes: J.agentes });
   if (Eco) p.eco = Eco.guardar();
   delete p.retorno3d; delete p.pendiente;
@@ -2164,7 +2203,7 @@ function juego(dt, ent, v) {
 
 const Partida = window.CaravanPartida, Cielo = window.CaravanCielo;
 let enPartida = false;
-function puebloCercano(x, z, max = 30000) {
+function puebloCercano(x, z, max = 4000) {
   let mejor = null, dm = max;
   for (const p of W.pueblos) { const d = Math.hypot(p.x - x, p.z - z); if (d < dm) { dm = d; mejor = p; } }
   return mejor;
@@ -2172,11 +2211,11 @@ function puebloCercano(x, z, max = 30000) {
 function montarTuPartida() {
   const p = Partida && Partida.leer();
   if (!Partida || !Partida.conFurgo(p)) return;
-  const m = Partida.furgoEnMetros(p);
+  const mr = Partida.furgoEnMetros(p), m = mr && { x: aJuego(mr.x), z: aJuego(mr.z), a: mr.a };
   let punto, texto;
   if (m) {
     // al salir de un campamento de WTF, el 2D deja la furgo en el campamento: se vuelve al sitio de la carretera
-    const R = p.retorno3d && Math.hypot(p.retorno3d.x - m.x, p.retorno3d.z - m.z) < 8000 ? p.retorno3d : null;
+    const R = p.retorno3d && Math.hypot(p.retorno3d.x - m.x, p.retorno3d.z - m.z) < 800 ? p.retorno3d : null;
     const c = carreteraCerca((R || m).x, (R || m).z, 400), pb = puebloCercano((R || m).x, (R || m).z);
     punto = R ? { x: R.x, z: R.z, a: R.a, exacto: true } : { x: m.x, z: m.z, a: m.a, exacto: true };
     texto = `La furgo${c ? ` en la ${c.v.ref}` : ' en el campo'}${pb ? `, cerca de ${pb.nombre}` : ''}`;
@@ -2187,8 +2226,8 @@ function montarTuPartida() {
     texto = `Sales de ${nombre} a su carretera (la ciudad se juega en 2D)`;
   }
   if (p.modo === 'pie' && m && p.jugador) {                      // a pie en el mapa grande: tú, cerca de la furgo
-    const K = Partida.k, x = (p.jugador.x + 0.5) * Partida.T / K, z = (p.jugador.y + 0.5) * Partida.T / K;
-    if (Math.hypot(x - m.x, z - m.z) < 400) punto.pie = { x, z };
+    const K = Partida.k, x = aJuego((p.jugador.x + 0.5) * Partida.T / K), z = aJuego((p.jugador.y + 0.5) * Partida.T / K);
+    if (Math.hypot(x - m.x, z - m.z) < 100) punto.pie = { x, z };
   }
   const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `▶ Seguir tu partida<small>${texto}</small>`;
   b.addEventListener('click', () => {
@@ -2319,12 +2358,17 @@ async function cargarMundo() {
   if (!r.ok) throw new Error(`mapa ${r.status}`);
   const m = await r.json();
   if (m.metros) W.metros = m.metros;
+  for (const c of m.carreteras) {                              // dónde empieza y acaba cada carretera (los cruces no se mueven)
+    const P = linea(c.p);
+    for (const [x, z] of [P[0], P[P.length - 1]]) { const key = clave(Math.floor(x / CEL), Math.floor(z / CEL)); let l = W.extremos.get(key); if (!l) W.extremos.set(key, l = []); l.push([x, z]); }
+  }
   W.vias = m.carreteras.map((c, i) => montarVia(c, i));
   W.rios = m.rios.map((rr, i) => montarRio(rr, i));
-  W.pueblos = m.pueblos.map((p) => ({ ...p, z: p.y, r: Math.min(9000, Math.max(450, 220 * Math.sqrt(p.pob / 1000))) * 0.8 }));
-  W.gas = m.gasolineras.map((g) => ({ ...g, z: g.y, solidos: [] }));
-  W.lugares = m.lugares.map((l) => ({ ...l, z: l.y }));
-  W.espacios = m.espacios.map((e) => ({ ...e, x: (e.aparcamiento || e).x, z: (e.aparcamiento || e).y }));
+  // los pueblos, a 1/4 de su tamaño (no a 1/10: si no, un pueblo serían cuatro casas)
+  W.pueblos = m.pueblos.map((p) => ({ ...p, x: aJuego(p.x), z: aJuego(p.y), r: Math.min(1500, Math.max(70, 220 * Math.sqrt(p.pob / 1000) * 0.8 * 0.25)) }));
+  W.gas = m.gasolineras.map((g) => ({ ...g, x: aJuego(g.x), z: aJuego(g.y), solidos: [] }));
+  W.lugares = m.lugares.map((l) => ({ ...l, x: aJuego(l.x), z: aJuego(l.y) }));
+  W.espacios = m.espacios.map((e) => ({ ...e, x: aJuego((e.aparcamiento || e).x), z: aJuego((e.aparcamiento || e).y) }));
   montarCruces();
   W.vias.forEach(echarBasura);
   const lista = $('salidas-lista');

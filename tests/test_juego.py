@@ -1240,6 +1240,20 @@ class Demo3DTests(unittest.TestCase):
         self.assertIn("Partida.ponerCarretera('2d')", js)
         self.assertIn("location.hash === '#seguir'", js)
 
+    def test_mapa_comprimido(self):
+        """La 3D comprime distancias (1/10) y alturas (1/5); la partida y el ecosistema siguen en metros reales."""
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        self.assertIn("const ESC = 0.1, ESC_V = 0.2;", js)
+        self.assertIn("out.push([x * 10 * ESC, y * 10 * ESC])", js)
+        self.assertIn("Partida.desde3D(p, { x: aReal(coche.x), z: aReal(coche.z)", js)
+        self.assertIn("Eco.region(aReal(b.x), aReal(b.z))", js)
+        self.assertIn("Eco.recogerResiduo(aReal(b.x), aReal(b.z)", js)
+        self.assertIn("m = mr && { x: aJuego(mr.x), z: aJuego(mr.z), a: mr.a }", js)
+        self.assertIn("relajarCurvas(pts, R_MIN[c.tipo] || 40);", js)
+        self.assertIn("aReal(x) / REL.paso", js)
+        html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("distancias a 1/10", html)
+
     def test_personas_compartidas(self):
         """El dibujo de personas y los agentes del INABA salen de nucleo/personas.js, para el 2D y el 3D."""
         self.assertIn("nucleo/personas.js", ARCHIVOS)

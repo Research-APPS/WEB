@@ -14,11 +14,11 @@ Estados: **✅ hecho** · **🟡 parcial** · **⬜ falta** · **➡️ en 2D**:
 
 | Qué (2D) | Dónde en 2D | 3D | Notas |
 |---|---|---|---|
-| Autovías y nacionales de OSM con carriles | `viaje.js` construir | ✅ | Escala real (m). |
+| Autovías y nacionales de OSM con carriles | `viaje.js` construir | ✅ | Mapa comprimido (2026-12-16): distancias a 1/10, alturas a 1/5, pueblos a 1/4. Curvas suavizadas a un radio mínimo de 150 m en autovía y 40 m en nacional (se mueven hasta ~80 m en los puertos). Carriles, coches y personas, a tamaño real. Badajoz–Madrid, ~17 min a 140. |
 | Mediana de autovía | `viaje.js` (MEDIANA) | ✅ | Sin bionda: se cruza. Antes había muro. |
 | Ríos y vados | `viaje.js` (AGUA, VADO) | ✅ | Puentes; el río excava el terreno. |
 | Relieve | — (el 2D es plano) | ✅ | MDT 200 del IGN remuestreado a 300 m (`juego_relieve.py`), más ruido fino inventado. |
-| Cambios de sentido | — | ✅ | Glorieta elevada sobre la autovía con 4 ramales. Su sitio es inventado (cada 6,5–9,5 km). |
+| Cambios de sentido | — | ✅ | Glorieta elevada sobre la autovía con 4 ramales. Su sitio es inventado (cada 1,5–2,5 km del mapa comprimido). |
 | Pueblos con carteles de entrada y salida | `viaje.js` | ✅ | |
 | Campo, caminos, barro, atascos | `viaje.js` / `motor.js` | ✅ | Caminos y barro, generados. |
 | Lo ya visto (niebla del mapa grande) | `viaje.js` marcarVisto | ⬜ | La 3D no marca lo recorrido en el mapa del 2D. |
@@ -80,7 +80,7 @@ Estados: **✅ hecho** · **🟡 parcial** · **⬜ falta** · **➡️ en 2D**:
 
 ## Partida
 
-La 3D lee y escribe la misma partida (`caravan-partida-v1`): furgo, tú si vas a pie, reloj, huella, contaminado,
+La 3D lee y escribe la misma partida (`caravan-partida-v1`), en metros reales (convierte con `aReal`/`aJuego`): furgo, tú si vas a pie, reloj, huella, contaminado,
 daño, flags, agentes y ecosistema. Guarda cada 10 s y al ocultar o cerrar la página. Una «prueba suelta» no la toca.
 
 Lo que se guarda solo en la 3D: la basura recogida (`caravan3d-basura`) y los sitios descubiertos.
