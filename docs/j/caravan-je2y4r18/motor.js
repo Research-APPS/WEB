@@ -345,7 +345,7 @@
       if (P.abierta) P.cerrar(); else P.abrir('menu');
     });
     // 🧪 3D: se guarda la partida antes de irse, para que la vista 3D empiece donde está la furgo
-    $('demo3d').addEventListener('click', () => { if (window.CaravanPartida) window.CaravanPartida.ponerCarretera('3d'); guardarPartida(); });
+    $('demo3d').addEventListener('click', () => { if (window.CaravanPartida) window.CaravanPartida.ponerCarretera('3d'); guardarPartida(); if (window.CaravanPortada) window.CaravanPortada.mostrar(); });
     // 🗺: el mapa (el botón de la esquina y el del minimapa), igual que M
     for (const id of ['mapa-boton', 'minimapa-abrir']) $(id).addEventListener('click', (e) => {
       e.currentTarget.blur();
@@ -401,6 +401,7 @@
     requestAnimationFrame(bucle);
     // venías del 3D (o de cargar): fuera la portada en cuanto se dibuja; si vas a la carretera 3D, se queda
     if (window.CaravanPortada && !irA3D) window.CaravanPortada.quitar();
+    if (window.CaravanPortada) window.CaravanPortada.precargar();
   }
 
   // En horizontal con pantalla táctil, el lienzo ocupa todo el alto y los controles van encima, translúcidos.
@@ -482,7 +483,9 @@
   // dónde volver a la carretera 3D al salir de un campamento de WTF (lo pone y lo quita la vista 3D)
   let retorno3d = null;
   // (con un hito del panel de pruebas cargado, no: los hitos prueban la carretera 2D)
-  const carretera3D = () => !PRUEBA && !guardado.get('caravan-hito-activo') && window.CaravanPartida && window.CaravanPartida.carretera === '3d';
+  // Decisión del usuario (2026-12-16): de momento el 3D es una prueba y el 2D no salta solo; se entra con «🧪 3D».
+  const SALTO_AUTOMATICO_3D = false;
+  const carretera3D = () => SALTO_AUTOMATICO_3D && !PRUEBA && !guardado.get('caravan-hito-activo') && window.CaravanPartida && window.CaravanPartida.carretera === '3d';
   function pasarA3D() {
     if (!irA3D || !mapa || !mapa.mundo || robado || detencion || flags.has('detenido')) {
       irA3D = false;

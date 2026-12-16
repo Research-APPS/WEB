@@ -1,16 +1,16 @@
 // CAR(A)VAN · portada de carga entre el 2D y el 3D: una viñeta del cómic publicado a pantalla grande, sin texto.
 // Tapa el cambio de página (2D → carretera 3D, y 3D → ciudad o campamento en 2D) para que no se vea un mundo
-// cargando el otro. La viñeta se recorta con CSS de las páginas ya publicadas en /assets/img/comic/: no hay imágenes
-// nuevas. La misma portada sigue de una página a otra (sessionStorage), y se va sola cuando el juego ya está dibujando.
+// cargando el otro. Cada viñeta es un recorte pequeño (portadas/, 20–70 KB) de las páginas ya publicadas del cómic
+// (/assets/img/comic/), no la página entera; el juego las precarga mientras juegas. La misma portada sigue de una
+// página a otra (sessionStorage), y se va sola cuando el juego ya está dibujando.
 // Va como primer script del <body>: si la página anterior la dejó puesta, sale antes de que se pinte nada.
 window.CaravanPortada = (() => {
-  const PAGINAS = '/assets/img/comic/el-despertar-de-sismico/';
-  const ANCHO = 1011, ALTO = 1600;                  // tamaño de las páginas publicadas
-  // [página, x, y, ancho, alto] en píxeles de la página; colores del fondo partido
+  // recortes de El despertar de Sísmico (pág. 4, 2 y 3), hechos con PIL desde las páginas publicadas; colores del fondo partido
+  const BASE = new URL('../portadas/', document.currentScript ? document.currentScript.src : location.href).href;
   const PORTADAS = [
-    { pagina: 'pagina-004.webp', caja: [190, 640, 450, 262], fondo: ['#cbb8e8', '#2f3532'] },   // Sísmico se pone en marcha
-    { pagina: 'pagina-002.webp', caja: [40, 1160, 630, 380], fondo: ['#3a3550', '#e9e4d8'] },    // dormido, con el vampiro de guardia
-    { pagina: 'pagina-003.webp', caja: [150, 455, 830, 690], fondo: ['#8f7ab8', '#1d2220'] },    // despierta, y su carcelero también
+    { img: 'portada-1.webp', asp: 450 / 262, fondo: ['#cbb8e8', '#2f3532'] },   // Sísmico se pone en marcha
+    { img: 'portada-2.webp', asp: 630 / 380, fondo: ['#3a3550', '#e9e4d8'] },   // dormido, con el vampiro de guardia
+    { img: 'portada-3.webp', asp: 830 / 690, fondo: ['#8f7ab8', '#1d2220'] },   // despierta, y su carcelero también
   ];
   const CLAVE = 'caravan-portada';
   let el = null, desde = 0;
@@ -22,9 +22,11 @@ window.CaravanPortada = (() => {
 .caravan-portada { position: fixed; inset: 0; z-index: 99999; overflow: hidden; display: grid; place-items: center;
   background: linear-gradient(112deg, var(--a) 0 58%, var(--b) 58% 100%); transition: opacity .6s ease; }
 .caravan-portada.fuera { opacity: 0; pointer-events: none; }
-.caravan-portada .arte { width: min(86vw, calc(76vh * var(--asp))); aspect-ratio: var(--asp); background-repeat: no-repeat;
+.caravan-portada .arte { position: relative; width: min(86vw, calc(76vh * var(--asp))); aspect-ratio: var(--asp); background: #111 no-repeat center / cover;
   border: 6px solid #111; outline: 3px solid #f2ead8; box-shadow: 16px 16px 0 #0007; transform: rotate(-1.6deg);
   animation: caravan-portada-zoom 9s ease-out forwards; }
+.caravan-portada .arte::after { content: ""; position: absolute; inset: 0; background: #111; transition: opacity .35s ease; }
+.caravan-portada .arte.lista::after { opacity: 0; }
 @keyframes caravan-portada-zoom { from { transform: rotate(-1.6deg) scale(1); } to { transform: rotate(-1.6deg) scale(1.05); } }
 .caravan-portada .marca { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 12px; font: bold clamp(16px, 2.6vw, 26px)/1 ui-monospace, Menlo, monospace;
@@ -42,14 +44,15 @@ window.CaravanPortada = (() => {
     let i = parseInt(sessionStorage.getItem(CLAVE), 10);
     if (!(i >= 0 && i < PORTADAS.length)) i = Math.floor(Math.random() * PORTADAS.length);
     try { sessionStorage.setItem(CLAVE, String(i)); } catch (e) { /* sin sessionStorage: solo en esta página */ }
-    const P = PORTADAS[i], [x, y, w, h] = P.caja;
+    const P = PORTADAS[i];
     estilo();
     el = document.createElement('div'); el.className = 'caravan-portada'; el.setAttribute('aria-hidden', 'true');
-    el.style.setProperty('--a', P.fondo[0]); el.style.setProperty('--b', P.fondo[1]); el.style.setProperty('--asp', String(w / h));
+    el.style.setProperty('--a', P.fondo[0]); el.style.setProperty('--b', P.fondo[1]); el.style.setProperty('--asp', String(P.asp));
+    // el fondo de colores y el marco salen ya; la viñeta, con un fundido en cuanto ha cargado (normalmente, de la caché)
     const arte = document.createElement('div'); arte.className = 'arte';
-    arte.style.backgroundImage = `url("${PAGINAS}${P.pagina}")`;
-    arte.style.backgroundSize = `${(ANCHO / w) * 100}% ${(ALTO / h) * 100}%`;
-    arte.style.backgroundPosition = `${(x / (ANCHO - w)) * 100}% ${(y / (ALTO - h)) * 100}%`;
+    const img = new Image();
+    img.onload = () => { arte.style.backgroundImage = `url("${img.src}")`; arte.classList.add('lista'); };
+    img.src = BASE + P.img;
     const marca = document.createElement('div'); marca.className = 'marca';
     marca.innerHTML = '<span class="rueda"></span><span>CAR(A)VAN</span>';
     el.append(arte, marca);
@@ -76,5 +79,11 @@ window.CaravanPortada = (() => {
   const pendiente = (() => { try { return sessionStorage.getItem(CLAVE) !== null; } catch (e) { return false; } })();
   if (pendiente) { const primera = mostrar(); setTimeout(() => { if (el === primera) quitar(0); }, 25000); }
 
-  return { mostrar, quitar, get puesta() { return !!el; }, PORTADAS };
+  // Para que la portada salga al momento cuando toque: las tres a la caché, sin prisa (cuando el juego ya ha arrancado).
+  function precargar() {
+    const ir = () => PORTADAS.forEach((P) => { const i = new Image(); i.decoding = 'async'; i.src = BASE + P.img; });
+    if (window.requestIdleCallback) requestIdleCallback(ir, { timeout: 4000 }); else setTimeout(ir, 1500);
+  }
+
+  return { mostrar, quitar, precargar, get puesta() { return !!el; }, PORTADAS };
 })();

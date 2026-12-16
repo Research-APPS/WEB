@@ -1264,7 +1264,9 @@ class Demo3DTests(unittest.TestCase):
 
     def test_2d_pasa_a_la_carretera_3d(self):
         motor = (SRC / "motor.js").read_text(encoding="utf-8")
-        self.assertIn("const carretera3D = () => !PRUEBA && !guardado.get('caravan-hito-activo')", motor)
+        self.assertIn("const carretera3D = () => SALTO_AUTOMATICO_3D && !PRUEBA && !guardado.get('caravan-hito-activo')", motor)
+        # de momento el 3D es una prueba: el 2D no salta solo (decisión del usuario, 2026-12-16)
+        self.assertIn("const SALTO_AUTOMATICO_3D = false;", motor)
         self.assertIn("location.href = '3d/#seguir'", motor)
         partida = (SRC / "nucleo" / "partida.js").read_text(encoding="utf-8")
         self.assertIn("'caravan-carretera'", partida)
@@ -1344,9 +1346,13 @@ class Demo3DTests(unittest.TestCase):
         """Entre el 2D y el 3D, una viñeta del cómic publicado tapa el cambio (nucleo/portada.js), sin texto."""
         self.assertIn("nucleo/portada.js", ARCHIVOS)
         js = (SRC / "nucleo" / "portada.js").read_text(encoding="utf-8")
-        for pagina in re.findall(r"pagina: '([^']+)'", js):
-            # recorta páginas ya publicadas: tienen que existir
-            self.assertTrue((DOCS / "assets" / "img" / "comic" / "el-despertar-de-sismico" / pagina).exists(), pagina)
+        imagenes = re.findall(r"img: '([^']+)'", js)
+        self.assertEqual(len(imagenes), 3)
+        for img in imagenes:
+            # recortes pequeños de las páginas publicadas, que se publican con el juego
+            f = DOCS / RUTA / "portadas" / img
+            self.assertTrue(f.exists(), img)
+            self.assertLess(f.stat().st_size, 100_000, img)
         for html in ((DOCS / RUTA / "index.html"), (DOCS / RUTA / "3d" / "index.html")):
             texto = html.read_text(encoding="utf-8")
             cuerpo = texto.split("<body>", 1)[1].lstrip()

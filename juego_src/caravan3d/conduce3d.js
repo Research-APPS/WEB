@@ -2825,7 +2825,7 @@ function empezar(punto) {
   moverCamara(0, true);
   jugando = true; ultimo = performance.now();
   requestAnimationFrame(bucle);
-  if (Portada) Portada.quitar();                 // venías del 2D: fuera la portada cuando ya se ve la carretera
+  if (Portada) { Portada.quitar(); Portada.precargar(); }   // venías del 2D: fuera la portada cuando ya se ve la carretera
 }
 function ajustar() {
   const w = innerWidth, h = innerHeight;

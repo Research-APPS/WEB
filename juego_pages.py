@@ -91,6 +91,12 @@ def build_juego(docs: Path, write_text) -> Path:
         texto = tramo.read_text(encoding="utf-8")
         mundo.update(tramo.name.encode() + texto.encode("utf-8"))
         write_text(dst / "mundo" / tramo.name, texto)
+    # Portadas de carga (nucleo/portada.js): recortes de las páginas publicadas del cómic, se copian tal cual.
+    for img in sorted((SRC / "portadas").glob("*.webp")):
+        destino = dst / "portadas" / img.name
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        if not destino.exists() or destino.read_bytes() != img.read_bytes():
+            destino.write_bytes(img.read_bytes())
     # Competencias (las exporta AIRAM: manage.py competencias exportar): el mismo JSON que publica
     # /tecnologia/competencias/, para que el juego no dependa de otra ruta del sitio.
     competencias = (COMPETENCIAS).read_text(encoding="utf-8")
