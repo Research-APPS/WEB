@@ -1317,3 +1317,25 @@ class Demo3DTests(unittest.TestCase):
         self.assertIn("M: mapa", html)
         self.assertIn("O: sonido", html)
         self.assertIn("los puestos WTF", html)
+
+    def test_barrios_y_nucleos_urbanos(self):
+        """Barrios de AIRAM (manage.py mapas_barrios) en el 3D; los pueblos, en su núcleo urbano y no en el centro del término."""
+        barrios = json.loads((SRC / "mundo" / "barrios.json").read_text(encoding="utf-8"))
+        madrid = barrios["pueblos"]["Madrid"]
+        self.assertEqual(madrid["fuente"], "airam")
+        nombres = {b["nombre"] for b in madrid["barrios"]}
+        for n in ("Lavapiés", "Carabanchel", "Puente de Vallecas", "Centro"):
+            self.assertIn(n, nombres)
+        self.assertTrue(any(b["tipo"] == "distrito" and b.get("contorno") for b in madrid["barrios"]))
+        self.assertIn("Mérida", barrios["pueblos"])
+        self.assertIn("OpenStreetMap", barrios["fuentes"])
+        mundo = json.loads((SRC / MUNDO_3D).read_text(encoding="utf-8"))
+        badajoz = next(p for p in mundo["pueblos"] if p["nombre"] == "Badajoz")
+        # la ciudad está junto a la frontera (~20 km del borde oeste de la caja), no a 29 km (centro del término)
+        self.assertLess(abs(badajoz["x"] - 19700), 1500)
+        js = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
+        self.assertIn("await cargarBarrios();", js)
+        self.assertIn("function barrioEn(p, x, z)", js)
+        html = (DOCS / RUTA / "3d" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="barrio"', html)
+        self.assertTrue((DOCS / RUTA / "mundo" / "barrios.json").exists())

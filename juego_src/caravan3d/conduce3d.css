@@ -135,3 +135,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .l-taller { background: #ff8a3d; transform: rotate(45deg) scale(.85); } .l-cruce { border: 2px solid #ffb74d !important; border-radius: 50%; background: none; }
 .l-destino { background: #ff4fb8; border-radius: 50%; }
 .juego:has(.dialogo:not([hidden])) .aviso { bottom: auto; top: 30%; }
+.barrio { padding: 3px 8px; border-radius: 4px; background: #2a1f3dcc; color: #ffe9a8; font-size: clamp(11px, 1.8vw, 14px); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.barrio:empty { display: none; }

@@ -1134,7 +1134,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'ArrowRight' || e.code === 'KeyD') { MV.x += paso; pintarMapa(); }
     if (e.code === 'ArrowUp' || e.code === 'KeyW') { MV.z -= paso; pintarMapa(); }
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { MV.z += paso; pintarMapa(); }
-    if (e.key === '+' || e.code === 'NumpadAdd') zoomMapa(1.5);
+    if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') zoomMapa(1.5);
     if (e.key === '-' || e.code === 'NumpadSubtract') zoomMapa(1 / 1.5);
     if (e.code === 'Enter' || e.code === 'KeyE') ponerDestino(MV.x, MV.z);
     return;
@@ -1650,6 +1650,82 @@ function revisarSitios() {
   $('descubiertos').textContent = descubiertos.size ? `📍 ${descubiertos.size} descubiertos` : '';
 }
 
+// ------------------------------------------------------------------ barrios (AIRAM: manage.py mapas_barrios → mundo/barrios.json)
+// Los de las capitales salen de la base de datos de AIRAM (Madrid, también sus 21 distritos con contorno); los del resto
+// de pueblos, de los place=suburb|quarter|neighbourhood de OSM. Cada barrio va dentro de su pueblo a la escala del pueblo
+// (a 1/4, o menos si sus barrios se extienden más que el radio del pueblo en el juego, como Madrid): el punto real se
+// acerca al centro en esa proporción.
+// Al pasar: su nombre en el HUD, un letrero encima y, con el mapa grande muy cerca, su nombre en el mapa.
+const radioNominal = (pob) => 220 * Math.sqrt(pob / 1000) * 0.8;   // m reales que el juego le da a un pueblo
+async function cargarBarrios() {
+  let datos;
+  try {
+    const r = await fetch(window.CARAVAN3D_MUNDO.replace(/[^/]+\.json/, 'barrios.json'));
+    if (!r.ok) return;
+    datos = await r.json();
+  } catch (e) { return; }
+  for (const p of W.pueblos) {
+    const d = datos.pueblos[p.nombre];
+    if (!d) continue;
+    // escala: la del pueblo, salvo que sus barrios ocupen más que el radio que el juego le da; entonces se encogen
+    // para que el 85 % quede dentro (el resto, pedanías lejanas, se queda fuera)
+    const dist = d.barrios.map((b) => Math.hypot(b.p[0] - p.mx, b.p[1] - p.my)).sort((a, b) => a - b);
+    const d85 = dist[Math.floor(dist.length * 0.85)] || 0;
+    const k = Math.min(p.r / radioNominal(p.pob), d85 ? p.r * 0.9 / d85 : Infinity);
+    p.escBarrio = k;
+    p.barrios = []; p.distritos = [];
+    for (const b of d.barrios) {
+      const x = p.x + (b.p[0] - p.mx) * k, z = p.z + (b.p[1] - p.my) * k;
+      if (Math.hypot(x - p.x, z - p.z) > p.r * 1.1) continue;          // pedanías y urbanizaciones de fuera
+      const q = { nombre: b.nombre, distrito: b.distrito || null, x, z, popular: !!b.popular };
+      if (b.tipo === 'distrito') {
+        q.contornos = (b.contorno || []).map((c) => { const o = []; let cx = 0, cy = 0; for (let i = 0; i < c.length; i += 2) { cx += c[i]; cy += c[i + 1]; o.push([cx * 10, cy * 10]); } return o; });
+        p.distritos.push(q);
+      } else p.barrios.push(q);
+    }
+  }
+}
+const enPoligono = (x, y, anillo) => {
+  let k = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [x1, y1] = anillo[i], [x2, y2] = anillo[j];
+    if ((y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)) k = !k;
+  }
+  return k;
+};
+// El barrio donde estás: el más cercano de tu pueblo (si hay alguno razonablemente cerca), y el distrito por contorno.
+function barrioEn(p, x, z) {
+  if (!p || !p.barrios) return null;
+  let b = null, dm = Math.max(120, p.r * 0.35);
+  for (const q of p.barrios) { const d = Math.hypot(q.x - x, q.z - z); if (d < dm) { dm = d; b = q; } }
+  let dis = null;
+  if (p.distritos.length) {
+    const rx = p.mx + (x - p.x) / p.escBarrio, ry = p.my + (z - p.z) / p.escBarrio;
+    dis = p.distritos.find((q) => q.contornos.some((a) => enPoligono(rx, ry, a))) || null;
+  }
+  return b || dis ? { barrio: b, distrito: dis ? dis.nombre : b && b.distrito } : null;
+}
+// Letreros de barrio (pequeños, a escala: se leen al acercarte), solo del pueblo en el que estás o al que llegas.
+let barriosT = 0;
+function letrerosBarrios(dt, P) {
+  barriosT -= dt; if (barriosT > 0) return; barriosT = 0.5;
+  for (const p of W.pueblos) {
+    if (!p.barrios || !p.barrios.length) continue;
+    const cerca = Math.hypot(p.x - P.x, p.z - P.z) < p.r + 400;
+    if (!cerca) { if (p.letrerosB) for (const q of p.barrios) if (q.s) q.s.visible = false; continue; }
+    p.letrerosB = true;
+    for (const q of p.barrios) {
+      const d = Math.hypot(q.x - P.x, q.z - P.z);
+      if (!q.s && d < 320) {
+        q.s = cartelTexto(q.nombre, { fondo: '#2a1f3dcc', color: '#ffe9a8', alto: 48 });
+        const h = q.popular ? 3.2 : 2.6; q.s.scale.set(h * q.s.userData.aspecto, h, 1);
+        q.s.position.set(q.x, altura(q.x, q.z) + 16, q.z); scene.add(q.s);
+      }
+      if (q.s) q.s.visible = d < 320 && d > 6;
+    }
+  }
+}
+
 // ------------------------------------------------------------------ HUD
 
 let avisoT = 0;
@@ -1678,6 +1754,9 @@ function hud(dt, vF) {
   const n = coche.aqui && coche.aqui.via ? coche.aqui.via.v.n[coche.aqui.via.k] : null;
   el.textContent = via ? `${via.ref}${via.nombre ? ` · ${via.nombre}` : ''}${n ? ` · ${n}+${n}` : ''}` : puebloDentro ? puebloDentro.nombre : '';
   el.className = `via ${via ? via.tipo : ''}`;
+  const P = yoPos(), pb = puebloEn(P.x, P.z), b = barrioEn(pb, P.x, P.z);
+  $('barrio').textContent = b ? `🏘 ${b.barrio ? b.barrio.nombre : b.distrito}${b.barrio && b.distrito && b.distrito !== b.barrio.nombre ? ` · ${b.distrito}` : ''}${pb ? `, ${pb.nombre}` : ''}` : '';
+  letrerosBarrios(0.1, P);
   const dr = $('derrape');
   if (coche.derrape > 30) { dr.hidden = false; dr.innerHTML = `DERRAPE ${Math.round(coche.derrape).toLocaleString('es-ES')} <small>×${coche.mult}</small>`; }
   else dr.hidden = true;
@@ -1739,9 +1818,11 @@ function baseDelMapa() {
   for (const p of W.pueblos) { x.beginPath(); x.arc(p.x, p.z, p.r, 0, 7); x.fill(); }
   const linea = (v, color, ancho) => { x.strokeStyle = color; x.lineWidth = ancho; x.beginPath(); for (let k = 0; k < v.x.length; k += 3) (k ? x.lineTo : x.moveTo).call(x, v.x[k], v.z[k]); x.lineTo(v.x[v.x.length - 1], v.z[v.z.length - 1]); x.stroke(); };
   for (const r of W.rios) linea(r, '#3f7fb8', 22);
+  // una copia sin carreteras: de cerca, las carreteras se pintan como líneas finas encima
+  const f = document.createElement('canvas'); f.width = w; f.height = h; f.getContext('2d').drawImage(c, 0, 0);
   for (const v of W.vias) if (v.tipo === 'nacional') linea(v, '#e57373', 45);
   for (const v of W.vias) if (v.tipo !== 'nacional') linea(v, '#ffb74d', 70);
-  return { c, PX };
+  return { c, f, PX };
 }
 function alternarMapa() { if (mapaAbierto) cerrarMapa(); else abrirMapa(); }
 function abrirMapa() {
@@ -1761,8 +1842,21 @@ function pintarMapa() {
   const x = cv.getContext('2d'), k = MV.esc * dpr, u = 1 / k;
   x.fillStyle = '#1d2116'; x.fillRect(0, 0, Wc, Hc);
   x.save(); x.translate(Wc / 2, Hc / 2); x.scale(k, k); x.translate(-MV.x, -MV.z);
-  x.drawImage(mapaBase.c, 0, 0, mapaBase.c.width / mapaBase.PX, mapaBase.c.height / mapaBase.PX);
+  x.drawImage(MV.esc > 0.2 ? mapaBase.f : mapaBase.c, 0, 0, mapaBase.c.width / mapaBase.PX, mapaBase.c.height / mapaBase.PX);
   const dentro = (q) => Math.abs(q.x - MV.x) < Wc / k && Math.abs(q.z - MV.z) < Hc / k;
+  // de cerca, el lienzo base se pixela: las carreteras a la vista se repintan como líneas
+  if (MV.esc > 0.2) {
+    x.lineCap = x.lineJoin = 'round';
+    for (const v of W.vias) {
+      x.strokeStyle = v.tipo === 'nacional' ? '#e57373' : '#ffb74d'; x.lineWidth = Math.max(v.tipo === 'nacional' ? 9 : 16, 3 * u * dpr);
+      x.beginPath(); let pen = false;
+      for (let i = 0; i < v.x.length; i++) {
+        const vis = Math.abs(v.x[i] - MV.x) < Wc / k && Math.abs(v.z[i] - MV.z) < Hc / k;
+        if (vis) { if (pen) x.lineTo(v.x[i], v.z[i]); else { x.moveTo(v.x[i], v.z[i]); pen = true; } } else if (pen) { x.lineTo(v.x[i], v.z[i]); pen = false; }
+      }
+      x.stroke();
+    }
+  }
   x.strokeStyle = '#ffb74d'; x.lineWidth = 2 * u * dpr;
   for (const I of W.cruces) if (dentro(I)) { x.beginPath(); x.arc(I.x, I.z, Math.max(I.R, 4 * u * dpr), 0, 7); x.stroke(); }
   const marca = (q, color, forma, r) => {
@@ -1783,6 +1877,15 @@ function pintarMapa() {
   x.font = `${Math.round(12 * dpr)}px system-ui, sans-serif`; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 3 * dpr; x.strokeStyle = '#14121a'; x.fillStyle = '#f2ead8';
   const minPob = MV.esc > 0.3 ? 1000 : MV.esc > 0.12 ? 8000 : 40000;
   for (const p of W.pueblos) if (p.pob >= minPob && dentro(p)) { const [sx, sy] = aPantalla(p); x.strokeText(p.nombre, sx, sy); x.fillText(p.nombre, sx, sy); }
+  // barrios (y distritos) cuando te acercas mucho
+  if (MV.esc > 0.25) {
+    x.font = `${Math.round(10 * dpr)}px system-ui, sans-serif`; x.fillStyle = '#ffe9a8';
+    for (const p of W.pueblos) {
+      if (!p.barrios || !dentro(p)) continue;
+      const lista = MV.esc > 0.9 ? p.barrios : MV.esc > 0.5 ? p.barrios.filter((q) => q.popular) : p.distritos.length ? p.distritos : p.barrios.filter((q) => q.popular);
+      for (const q of lista) { const [sx, sy] = aPantalla(q); x.strokeText(q.nombre, sx, sy + 14 * dpr); x.fillText(q.nombre, sx, sy + 14 * dpr); }
+    }
+  }
   const P = yoPos(), [sx, sy] = aPantalla(P), a = J.modo === 'pie' ? yo.a : coche.a;
   x.save(); x.translate(sx, sy); x.rotate(a + Math.PI / 2); x.fillStyle = '#fff'; x.strokeStyle = '#14121a'; x.lineWidth = 2 * dpr;
   x.beginPath(); x.moveTo(0, -12 * dpr); x.lineTo(8 * dpr, 9 * dpr); x.lineTo(0, 5 * dpr); x.lineTo(-8 * dpr, 9 * dpr); x.closePath(); x.stroke(); x.fill(); x.restore();
@@ -2792,7 +2895,8 @@ async function cargarMundo() {
   unirRasantes();
   W.rios = m.rios.map((rr, i) => montarRio(rr, i));
   // los pueblos, a 1/4 de su tamaño (no a 1/10: si no, un pueblo serían cuatro casas)
-  W.pueblos = m.pueblos.map((p) => ({ ...p, x: aJuego(p.x), z: aJuego(p.y), r: Math.min(1500, Math.max(70, 220 * Math.sqrt(p.pob / 1000) * 0.8 * 0.25)) }));
+  W.pueblos = m.pueblos.map((p) => ({ ...p, mx: p.x, my: p.y, x: aJuego(p.x), z: aJuego(p.y), r: Math.min(1500, Math.max(70, radioNominal(p.pob) * 0.25)) }));
+  await cargarBarrios();
   W.gas = m.gasolineras.map((g) => ({ ...g, x: aJuego(g.x), z: aJuego(g.y), solidos: [] }));
   W.lugares = m.lugares.map((l) => ({ ...l, x: aJuego(l.x), z: aJuego(l.y) }));
   W.espacios = m.espacios.map((e) => ({ ...e, x: aJuego((e.aparcamiento || e).x), z: aJuego((e.aparcamiento || e).y) }));
@@ -2872,6 +2976,8 @@ if (PRUEBA) {
       mapa: mapaAbierto, destino: W.destino, yo: { x: +yo.x.toFixed(1), z: +yo.z.toFixed(1), y: +yo.y.toFixed(2), a: +yo.a.toFixed(2) },
       drones: INABA.drones.map((d) => [d.x, d.y, d.z]).map((p) => p.map((n) => +n.toFixed(1))) }),
     dinero: (n) => { J.dinero = n; },
+    barrios: (nombre) => { const p = W.pueblos.find((q) => q.nombre === nombre); return p && p.barrios ? { n: p.barrios.length, d: p.distritos.length, r: p.r, k: p.escBarrio, b: p.barrios.map((q) => ({ nombre: q.nombre, x: Math.round(q.x), z: Math.round(q.z) })) } : null; },
+    barrioAqui: () => { const P = yoPos(), p = puebloEn(P.x, P.z), b = barrioEn(p, P.x, P.z); return b ? { barrio: b.barrio && b.barrio.nombre, distrito: b.distrito } : null; },
     detrasDeCoche: (d = 14) => { const c = trafico.find((q) => q.v && q.vel > 8); if (!c) return null; c.marcado = true; coche.x = c.x - Math.cos(c.a) * d; coche.z = c.z - Math.sin(c.a) * d; coche.a = c.a; posar(); coche.vx = Math.cos(c.a) * (c.vel + 15); coche.vz = Math.sin(c.a) * (c.vel + 15); return c.vel; },
     marcado: () => { const c = trafico.find((q) => q.marcado && q.v); if (!c) return null; const dx = c.x - coche.x, dz = c.z - coche.z, ca = Math.cos(coche.a), sa = Math.sin(coche.a); return { largo: +(dx * ca + dz * sa).toFixed(2), lado: +(-dx * sa + dz * ca).toFixed(2), dy: +((c.y || 0) - coche.h).toFixed(2), vel: +c.vel.toFixed(1), kmh: Math.round(Math.hypot(coche.vx, coche.vz) * KMH), danio: Math.round(J.danio) }; },
     // saltos de rasante a lo largo de las vías: pisoEn cada 2 m por el carril derecho; devuelve los peores

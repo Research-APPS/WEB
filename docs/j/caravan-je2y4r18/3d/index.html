@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14121a">
 <title>CAR(A)VAN · demo 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%9A%90%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="conduce3d.css?v=a29f87a6d8">
+<link rel="stylesheet" href="conduce3d.css?v=d104bcc33c">
 </head>
 <body>
 <!-- La carretera en 3D (vista trasera). Comparte con el juego 2D (../) la partida, el reloj, el ecosistema, el dibujo
@@ -59,7 +59,7 @@
     </table>
     <p class="nota">Cifras orientativas, para ajustarlas jugando.</p>
   </details>
-  <p class="creditos">Carreteras, ríos, pueblos, gasolineras y sitios: © colaboradores de OpenStreetMap (ODbL), IGN, Wikidata.
+  <p class="creditos">Carreteras, ríos, pueblos, barrios, gasolineras y sitios: © colaboradores de OpenStreetMap (ODbL), IGN, Wikidata (barrios vía AIRAM).
     Relieve: «Obra derivada de MDT CC-BY 4.0 ign.es» (malla de 200 m remuestreada a 300 m). Inventados (generados al vuelo): el detalle fino
     del relieve, Portugal (el MDT es de España), los edificios, árboles, caminos de tierra, charcos de barro, el ancho de los ríos y los
     cambios de sentido con glorieta elevada, las gasolineras de relleno (una cada pocos km donde OSM no tiene), los puestos WTF
@@ -77,6 +77,7 @@
       <span id="dinero" class="dinero"></span>
       <span id="destino" class="destino"></span>
       <span id="via" class="via"></span>
+      <span id="barrio" class="barrio"></span>
       <span id="superficie" class="superficie"></span>
       <span id="descubiertos" class="descubiertos"></span>
       <span id="huella" class="huella" title="Huella de carbono"><i>CO₂</i><span class="huella-tubo"><span id="huella-barra"></span></span><span id="danio" class="danio"></span></span>
@@ -128,13 +129,13 @@
   <div id="fundido" class="fundido" hidden></div>
 </main>
 
-<script>window.CARAVAN_CLAVE = "986c07c1457ce9cc149a9163e12db4cf02adb822677cfeafd099c05ee0ea8f02"; window.CARAVAN3D_MUNDO = "../mundo/a5.json?v=c52ecaf76e"; window.CARAVAN3D_RELIEVE = "../mundo/a5_relieve.png?v=3297a5a7d6";</script>
+<script>window.CARAVAN_CLAVE = "986c07c1457ce9cc149a9163e12db4cf02adb822677cfeafd099c05ee0ea8f02"; window.CARAVAN3D_MUNDO = "../mundo/a5.json?v=2158491638"; window.CARAVAN3D_RELIEVE = "../mundo/a5_relieve.png?v=3297a5a7d6";</script>
 <!-- compartidos con el juego 2D: datos, partida y reloj -->
 <script src="../datos.js?v=a48812d2e8"></script>
 <script src="../nucleo/partida.js?v=f23f237d28"></script>
 <script src="../cielo.js?v=b605292cf8"></script>
 <script src="../ecosim.js?v=2f9ed91155"></script>
 <script src="../nucleo/personas.js?v=279e63633a"></script>
-<script type="module" src="conduce3d.js?v=474f0a6e90"></script>
+<script type="module" src="conduce3d.js?v=4f974f4ea6"></script>
 </body>
 </html>
