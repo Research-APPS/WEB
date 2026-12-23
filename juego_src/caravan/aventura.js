@@ -112,6 +112,20 @@
     },
   };
 
+  // Un fondo dibujado a mano (nucleo/sprites.js) sustituye al de rectángulos. La mesa y los barrotes van delante del
+  // personaje: en la rejilla son capas con transparencia.
+  function fondo(nombre, c, api, reloj) {
+    if (window.CaravanSprites && window.CaravanSprites.pinta(c, `fondo/${nombre}`, 0, 0)) return;
+    if (FONDOS[nombre]) FONDOS[nombre](c, api, reloj);
+  }
+  if (window.CaravanSprites) {
+    const api = { r: (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); } };
+    window.CaravanSprites.catalogar('fondos', Object.keys(FONDOS).map((n) => ({
+      id: `fondo-${n}`, nombre: `Fondo de aventura: ${n}${n === 'mesa' || n === 'barrotes' ? ' (va delante del personaje)' : ''}`,
+      marcos: [{ clave: `fondo/${n}`, etiqueta: '240 × 176', w: 240, h: 176, ox: 0, oy: 0, pintar: (c) => FONDOS[n](c, api, 0) }],
+    })));
+  }
+
   // ------------------------------------------------------------------ aventura
 
   E.aventura = (api, op, fin) => {
@@ -179,13 +193,13 @@
         if (h) mirar(h);
       },
       dibujar(c) {
-        FONDOS[def.fondo](c, api, reloj);
+        fondo(def.fondo, c, api, reloj);
         if (presente()) {
           const respira = Math.floor(reloj * 1.5) % 2;
           c.imageSmoothingEnabled = false;
           c.drawImage(sprite, pj.x - 24, pj.y - 9 + respira, 48, 63);
         }
-        if (FONDOS[def.fondo === 'oficina' ? 'mesa' : 'barrotes']) FONDOS[def.fondo === 'oficina' ? 'mesa' : 'barrotes'](c, api);
+        fondo(def.fondo === 'oficina' ? 'mesa' : 'barrotes', c, api, reloj);
         const sel = p.seleccion;
         foco = sel && sel.hotspot ? sel.hotspot : null;
         if (foco && !p.hablando && Math.floor(reloj * 3) % 2) {

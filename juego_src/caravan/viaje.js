@@ -17,6 +17,7 @@ window.CaravanViaje = (() => {
   const L = 16, MEDIANA = 6, ARCEN = 3;
   const M_LAT = 110574, M_LNG = 111320;
   const BILL = { nombre: 'Bill el Púas', aspecto: { pelo: '#c9ccd6', punta: true, piel: '#d9a37a', camisa: '#f08a24', pantalon: '#33333d' } };
+  const ACTIVISTA = { pelo: '#2a2530', piel: '#e2b48c', camisa: '#4caf3a', pantalon: '#5d3a1a', gorra: '#2e7d32' };
 
   let M = null;              // el mundo construido
   let pendiente;             // partida que llegó antes que el mapa (basura recogida, lo ya visto)
@@ -740,9 +741,12 @@ window.CaravanViaje = (() => {
     J.hud();
   }
 
+  const NOMBRES_BASURA = ['botella', 'lata', 'bolsa', 'periódicos', 'caja de cartón', 'botella de vidrio', 'móvil', 'bidón'];
   function dibujarBasura(c, b, x, y) {
     x = Math.round(x); y = Math.round(y);
     const r = (px, py, w, h, color) => { c.fillStyle = color; c.fillRect(x + px, y + py, w, h); };
+    const S = window.CaravanSprites;
+    if (S && S.pinta(c, `basura/${b.tipo in NOMBRES_BASURA ? b.tipo : 7}`, x, y)) { /* dibujada a mano */ } else {
     r(-4, 3, 9, 2, 'rgba(0,0,0,.3)');
     switch (b.tipo) {
       case 0: r(-5, -3, 10, 6, '#14121a'); r(-4, -2, 7, 4, '#2e8b57'); r(3, -1, 2, 2, '#2e8b57'); r(-3, -2, 3, 1, '#9fe0b0'); break;   // botella
@@ -754,8 +758,9 @@ window.CaravanViaje = (() => {
       case 6: r(-4, -5, 8, 10, '#14121a'); r(-3, -4, 6, 8, '#3a3a46'); r(-2, -3, 4, 4, '#2fb6e6'); r(-2, 2, 4, 1, '#e8c547'); break;  // móvil
       default: r(-5, -6, 10, 11, '#14121a'); r(-4, -5, 8, 9, '#d8a020'); r(-4, -2, 8, 1, '#14121a'); r(-1, -4, 2, 2, '#14121a');   // bidón
     }
+    }
     const t = (performance.now() / 1000 + b.id * 0.37) % 3.2;                // un destello de vez en cuando
-    if (t < 0.25) { c.fillStyle = '#fffbe0'; c.fillRect(x + 2, y - 6, 1, 3); c.fillRect(x + 1, y - 5, 3, 1); }
+    if (t < 0.25 && !(window.CaravanSprites && window.CaravanSprites.exportando)) { c.fillStyle = '#fffbe0'; c.fillRect(x + 2, y - 6, 1, 3); c.fillRect(x + 1, y - 5, 3, 1); }
   }
 
   // ¿Hay algo sin descubrir a menos de 25 km? (Bill tarda más justo ahí: para que explores.)
@@ -918,7 +923,7 @@ window.CaravanViaje = (() => {
       salidas: [{ lado: 'izquierda', desde: 9, hasta: 12, a: cfg.id, lugar: `wtf:${e.id}` }],
       npcs: [{
         id: `wtf-${e.id}`, nombre: 'Activista de WTF', x: campo.x + 1, y: campo.y + 1, dir: 'abajo',
-        aspecto: { pelo: '#2a2530', piel: '#e2b48c', camisa: '#4caf3a', pantalon: '#5d3a1a', gorra: '#2e7d32' },
+        aspecto: ACTIVISTA,
         dialogos: [
           { si: `!${charla}`, hace: `${charla},wtf-conocido`, lineas: [
             '¡Eh, eh, eh! Despacito, que esto no es un aparcamiento de centro comercial.',
@@ -941,6 +946,38 @@ window.CaravanViaje = (() => {
   // daño). El humo del tubo de escape los marea y pueden desmayarse (mecánica de ficción, exagerada a propósito);
   // con la furgo de hidrógeno solo sale vapor y no les pasa nada.
   const VEL_ANIMAL = { conejo: 70, liebre: 85, zorro: 60, jabali: 45, erizo: 12, lince: 70, perdiz: 50, abubilla: 40 };
+  // Caja de cada animal (px, ancho × alto, centrada en su cuerpo: a.x, a.y − 2). Son sólidos: la furgo, tú a pie y los
+  // coches chocan con ellos (los coches frenan); los pájaros en vuelo, no.
+  const CAJA_ANIMAL = { conejo: [8, 6], liebre: [10, 6], zorro: [12, 6], jabali: [14, 9], erizo: [6, 5], lince: [12, 7], perdiz: [7, 6], abubilla: [7, 5] };
+  const cajaAnimal = (a) => CAJA_ANIMAL[a.tipo] || [8, 6];
+  const solido = (a) => !(a.vuela > 0);
+  // El animal que ocupa el punto (x, y), con `margen` px de más.
+  function animalEn(x, y, margen = 0) {
+    if (!M) return null;
+    for (const a of M.animales) {
+      if (!solido(a)) continue;
+      const [w, h] = cajaAnimal(a);
+      if (Math.abs(x - a.x) <= w / 2 + margen && Math.abs(y - (a.y - 2)) <= h / 2 + margen) return a;
+    }
+    return null;
+  }
+  // El animal que toca la furgo puesta en (x, y, ang): su caja (30 × 16) contra la del animal, en los ejes de la furgo.
+  function animalBajoFurgo(x, y, ang) {
+    if (!M) return null;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    for (const a of M.animales) {
+      if (!solido(a) || Math.abs(a.x - x) > 30 || Math.abs(a.y - y) > 30) continue;
+      const [w, h] = cajaAnimal(a), dx = a.x - x, dy = a.y - 2 - y, r = (w + h) / 4;
+      if (Math.abs(dx * c + dy * s) <= 15 + r && Math.abs(-dx * s + dy * c) <= 8 + r) return a;
+    }
+    return null;
+  }
+  // Algo choca con él: se asusta y sale corriendo (si puede; desmayado, se queda donde está).
+  function asustar(a, dx, dy) {
+    if (a.estado === 'desmayado') return;
+    a.estado = a.estado === 'afectado' ? 'afectado' : 'asustado'; a.accion = 'huir'; a.accionT = 1.4 + Math.random();
+    a.ang = Math.atan2(a.y - dy, a.x - dx) + (Math.random() - 0.5) * 0.5;
+  }
   let sigAnimal = 1;
 
   function moverFauna(dt, J) {
@@ -978,7 +1015,7 @@ window.CaravanViaje = (() => {
       for (const car of M.coches) if (Math.abs(car.x - a.x) < 40 && Math.abs(car.y - a.y) < 40) amenazas.push({ x: car.x, y: car.y, v: car.v, ang: car.ang || 0 });
       for (const m of amenazas) {
         const d = Math.hypot(a.x - m.x, a.y - m.y);
-        if (d < 15 && Math.abs(m.v) > 8) {                    // salto lateral: nunca lo pillan
+        if (d < 26 && Math.abs(m.v) > 8 && a.estado !== 'afectado') {   // salto lateral: a toda velocidad no los pillas
           const lado = Math.sign((a.x - m.x) * -Math.sin(m.ang) + (a.y - m.y) * Math.cos(m.ang)) || 1;
           a.x += -Math.sin(m.ang) * lado * 20; a.y += Math.cos(m.ang) * lado * 20; a.salto = 0.25;
         }
@@ -1001,7 +1038,14 @@ window.CaravanViaje = (() => {
       if (a.ave && a.accion === 'huir') { a.vuela = Math.min(1, (a.vuela || 0) + dt * 2); v = 90; }
       const nx = a.x + Math.cos(a.ang) * v * dt, ny = a.y + Math.sin(a.ang) * v * dt;
       const cod = M.leer(Math.floor(nx / T), Math.floor(ny / T));
-      if (a.vuela || ![EDIFICIO, AGUA, IMT, FABRICA, -1].includes(cod)) { a.x = nx; a.y = ny; } else a.accionT = 0;
+      const [aw, ah] = cajaAnimal(a);
+      const dentro = (x, y) => {      // ¿en la caja de la furgo? (si ya está dentro, puede salir)
+        const c = Math.cos(f.ang), s = Math.sin(f.ang), dx = x - f.x, dy = y - 2 - f.y;
+        return Math.abs(dx * c + dy * s) <= 15 + aw / 2 && Math.abs(-dx * s + dy * c) <= 8 + ah / 2;
+      };
+      const contraFurgo = J.furgoEnMundo && dentro(nx, ny) && !dentro(a.x, a.y);
+      const contraTi = !enFurgo && Math.abs(nx - yo.x) <= 5 + aw / 2 && Math.abs(ny - 2 - yo.y) <= 5 + ah / 2;
+      if (a.vuela || (![EDIFICIO, AGUA, IMT, FABRICA, -1].includes(cod) && !contraFurgo && !contraTi)) { a.x = nx; a.y = ny; } else a.accionT = 0;
       if (Math.abs(Math.cos(a.ang)) > 0.2) a.dir = Math.cos(a.ang) < 0 ? 'izquierda' : 'derecha';
     }
     // se desmaterializan lejos (las poblaciones siguen en ecosim); los desmayados aguantan más
@@ -1077,10 +1121,13 @@ window.CaravanViaje = (() => {
     const mareado = a.estado === 'afectado', ko = a.estado === 'desmayado', dormido = ko || a.estado === 'brazos';
     if (ko) { c.save(); c.translate(x + 8, y + 8); c.rotate(Math.PI / 2 * (izq ? -1 : 1)); c.translate(-x - 8, -y - 8); }
     const sube = a.vuela ? -Math.round(a.vuela * 10) : (a.salto ? -3 : 0) + (fase && a.accion !== 'comer' && a.accion !== 'descansar' ? -1 : 0);
-    if (!a.vuela && a.estado !== 'brazos') { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x + 3, y + 14, 10, 2); }
+    const S = window.CaravanSprites;
+    if (!a.vuela && a.estado !== 'brazos' && !(S && S.exportando)) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x + 3, y + 14, 10, 2); }
     y += sube;
     const k = a.cria ? 0.7 : 1;
-    switch (a.tipo) {
+    const bola = a.tipo === 'erizo' && a.accion === 'huir';
+    const claveFauna = `fauna/${a.tipo}${a.mutante && a.tipo === 'conejo' ? '-mutante' : ''}${bola ? '-bola' : ''}/${izq ? 'izquierda' : 'derecha'}/${bola ? 0 : fase}`;
+    if (!(S && S.pinta(c, claveFauna, x, y, esc))) switch (a.tipo) {
       case 'conejo': {
         const pelo = a.mutante ? '#e8ecd8' : '#b49a7a';
         R(3, 9, 8, 5, pelo); R(9, 6, 5, 5, pelo); R(10, 2, 1, 4, pelo); R(12, 3, 1, 3, pelo);
@@ -1116,6 +1163,27 @@ window.CaravanViaje = (() => {
 
   const VETERINARIA = { nombre: 'Veterinaria de WTF', aspecto: { pelo: '#5a3a2a', piel: '#d9a37a', camisa: '#eef0e6', pantalon: '#2e7d32', gorra: '#2e7d32' } };
   const OPERARIA = { nombre: 'Operaria de InventRolla', aspecto: { pelo: '#3a2a1a', piel: '#c98e5a', camisa: '#ffcc00', pantalon: '#2d3a5a', gorra: '#ffcc00' } };
+
+  // Rejilla de sprites (nucleo/sprites.js): las personas de este módulo, la fauna y la basura de las cunetas.
+  if (window.CaravanSprites) {
+    const S = window.CaravanSprites, lados = ['izquierda', 'derecha'];
+    S.aspectos('viaje', [['bill', BILL.nombre, BILL.aspecto], ['veterinaria', VETERINARIA.nombre, VETERINARIA.aspecto],
+      ['operaria', OPERARIA.nombre, OPERARIA.aspecto], ['activista-wtf', 'Activista de WTF', ACTIVISTA]]);
+    const FAUNA = [['conejo', 'Conejo de campo'], ['conejo', 'Conejo mutante', { mutante: true }], ['liebre', 'Liebre'], ['zorro', 'Zorro'],
+      ['jabali', 'Jabalí'], ['erizo', 'Erizo'], ['erizo', 'Erizo hecho una bola', { accion: 'huir' }], ['lince', 'Lince'], ['perdiz', 'Perdiz'], ['abubilla', 'Abubilla']];
+    S.catalogar('fauna', FAUNA.map(([tipo, nombre, extra = {}]) => {
+      const sufijo = (extra.mutante ? '-mutante' : '') + (extra.accion === 'huir' ? '-bola' : '');
+      const fases = extra.accion === 'huir' ? [0] : [0, 1];
+      return { id: `fauna-${tipo}${sufijo}`, nombre: `${nombre} (viaje)`, marcos: lados.flatMap((dir) => fases.map((f) => ({
+        clave: `fauna/${tipo}${sufijo}/${dir}/${f}`, etiqueta: `${dir.slice(0, 3)} ${f}`, w: 16, h: 16, ox: 0, oy: 0,
+        // «comer» para que el paso no levante el dibujo: el juego ya lo sube al pintarlo
+        pintar: (c, x, y) => dibujarAnimal(c, { tipo, dir, t: f ? 0.13 : 0, estado: '', accion: 'comer', ...extra }, x, y),
+      }))) };
+    }));
+    S.catalogar('basura', [{ id: 'basura', nombre: 'Basura de las cunetas (el destello lo pone el juego)',
+      marcos: NOMBRES_BASURA.map((n, tipo) => ({ clave: `basura/${tipo}`, etiqueta: n, w: 10, h: 11, ox: 5, oy: 6,
+        pintar: (c, x, y) => dibujarBasura(c, { tipo, id: 0 }, x, y) })) }]);
+  }
   const PAGA_TURNO = 45;
   const pct = (v) => `${Math.round(v * 100)} %`;
 
@@ -1424,6 +1492,7 @@ window.CaravanViaje = (() => {
     if (!enFurgo && J.furgoEnMundo) obst.push({ x: f.x, y: f.y, r: 9, vx: 0, vy: 0 });
     for (const p of M.inaba.patrullas) obst.push({ x: p.x, y: p.y, r: 7, vx: Math.cos(p.ang) * p.v, vy: Math.sin(p.ang) * p.v });
     for (const b of J.bolsas || []) obst.push({ x: b.x, y: b.y, r: 5, vx: 0, vy: 0, bolsa: true });   // basura tirada: frenan
+    for (const a of M.animales) if (solido(a)) obst.push({ x: a.x, y: a.y - 2, r: cajaAnimal(a)[0] / 2, vx: 0, vy: 0 });   // animales en la calzada: frenan
     const P = M.puntos;
     for (let n = cars.length - 1; n >= 0; n--) {
       const car = cars[n], c = M.carreteras[car.c];
@@ -2488,7 +2557,8 @@ window.CaravanViaje = (() => {
     analizar,
     vistoEn: (x, y) => (M ? vistoEn(x, y) : true),
     get basuraRecogida() { return M ? M.recogida.size : 0; },
-    recogerDesdeFurgo, centro, dibujarAnimal, informeRegion, sitioDe, nombreZona,
+    recogerDesdeFurgo, centro, dibujarAnimal, informeRegion, sitioDe, nombreZona, animalEn, animalBajoFurgo, asustar,
+    animales: () => (M ? M.animales : []),        // para las pruebas
     get metrosPorPixel() { return M ? 1 / M.k : 0; },
     get mapasExtra() { return M ? M.extra : {}; },
     logo,

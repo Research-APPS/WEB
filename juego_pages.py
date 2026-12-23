@@ -23,7 +23,7 @@ NIVELES = ROOT / "content" / "juego" / "niveles"
 RUTA = "j/caravan-je2y4r18"     # lo que lleva el QR: https://www.radiomicelio.es/j/caravan-je2y4r18/
 CLAVE = "furgo"                  # se compara sin mayúsculas ni espacios a los lados
 
-ARCHIVOS = ("index.html", "caravan.css", "datos.js", "nucleo/portada.js", "nucleo/partida.js", "nucleo/personas.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js")
+ARCHIVOS = ("index.html", "caravan.css", "datos.js", "nucleo/portada.js", "nucleo/partida.js", "nucleo/personas.js", "nucleo/sprites.js", "terminal.js", "aventura.js", "pelea.js", "ajedrez.js", "musica.js", "mando_ps3.js", "ecosim.js", "viaje.js", "sensores.js", "competencias.js", "cielo.js", "pantallas.js", "recados.js", "subsuelo.js", "motor.js", "tren.js")
 # Demo de conducción 3D (vista trasera): un apartado aparte en <RUTA>/3d/, con la misma clave. No comparte código ni
 # partida con el juego; lee el mapa de carreteras que ya publica el juego (../mundo/). three.js va en vendor/, en un solo
 # archivo minificado con su licencia dentro (esbuild 0.25: export * from three/build/three.module.js, --bundle --minify
@@ -85,6 +85,11 @@ def build_juego(docs: Path, write_text) -> Path:
         texto = tema.read_text(encoding="utf-8")
         musica.update(tema.name.encode() + texto.encode("utf-8"))
         write_text(dst / "musica" / tema.name, texto)
+    # Textos descargados para el tren de los sueños.
+    obras = SRC / "obras"
+    if obras.is_dir():
+        for f in sorted(obras.glob("*.txt")):
+            write_text(dst / "obras" / f.name, f.read_text(encoding="utf-8"))
     # Mapa de España para el viaje (lo genera AIRAM: manage.py mapas_carreteras).
     mundo = hashlib.sha256()
     for tramo in sorted((SRC / "mundo").glob("*.json")):
@@ -112,16 +117,37 @@ def build_juego(docs: Path, write_text) -> Path:
              f"window.CaravanSuenos = {json.dumps(suenos(), ensure_ascii=False)};\n")
     versiones["suenos.js"] = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:10]
     write_text(dst / "suenos.js", texto)
-    build_juego_3d(docs, write_text, mundo.hexdigest()[:10], versiones)
+    sprites_v = copiar_sprites(dst)
+    build_juego_3d(docs, write_text, mundo.hexdigest()[:10], versiones, sprites_v)
     html = (SRC / "index.html").read_text(encoding="utf-8").replace("__CLAVE_SHA256__", huella(CLAVE))
     html = html.replace("__MUSICA_V__", musica.hexdigest()[:10]).replace("__MUNDO_V__", mundo.hexdigest()[:10])
     html = html.replace("__COMPETENCIAS_V__", hashlib.sha256(competencias.encode("utf-8")).hexdigest()[:10])
+    html = html.replace("__SPRITES_V__", sprites_v)
     for nombre, v in versiones.items():
         html = html.replace(f'"{nombre}"', f'"{nombre}?v={v}"')
     return write_text(dst / "index.html", html)
 
 
-def build_juego_3d(docs: Path, write_text, mundo_v: str, versiones_2d: dict | None = None) -> Path:
+def copiar_sprites(dst: Path) -> str:
+    """Sprites dibujados a mano (juego_sprites.py importar): sprites/propios.json + propios.png, tal cual.
+
+    Devuelve su versión para la caché, o '' si no hay ninguno (nucleo/sprites.js entonces ni los pide)."""
+    origen = SRC / "sprites"
+    js, png = origen / "propios.json", origen / "propios.png"
+    if not js.is_file() or not png.is_file() or not json.loads(js.read_text(encoding="utf-8")).get("marcos"):
+        return ""
+    v = hashlib.sha256()
+    for f in (js, png):
+        datos = f.read_bytes()
+        v.update(datos)
+        destino = dst / "sprites" / f.name
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        if not destino.exists() or destino.read_bytes() != datos:
+            destino.write_bytes(datos)
+    return v.hexdigest()[:10]
+
+
+def build_juego_3d(docs: Path, write_text, mundo_v: str, versiones_2d: dict | None = None, sprites_v: str = "") -> Path:
     """La demo 3D en docs/<RUTA>/3d/: los archivos tal cual, con la huella de la clave y versiones contra la caché.
 
     Comparte con el juego datos.js, nucleo/partida.js y cielo.js (la partida y el reloj): los pide con la versión del 2D.
@@ -143,6 +169,7 @@ def build_juego_3d(docs: Path, write_text, mundo_v: str, versiones_2d: dict | No
         destino.write_bytes(relieve)
     html = html.replace("__MUNDO_ARCHIVO__", MUNDO_3D).replace("__MUNDO_V__", mundo_v)
     html = html.replace("__RELIEVE_V__", hashlib.sha256(relieve).hexdigest()[:10])
+    html = html.replace("__SPRITES_V__", sprites_v)
     for nombre in ("conduce3d.css", "conduce3d.js"):
         html = html.replace(f'"{nombre}"', f'"{nombre}?v={versiones[nombre]}"')
     for nombre, v in (versiones_2d or {}).items():

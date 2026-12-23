@@ -1,0 +1,21 @@
+---
+description: Al entrar aquí, proponer qué dominios de AIRAM ATLAS alimenta este proyecto
+alwaysApply: true
+---
+
+# Flag AIRAM ATLAS — dominios sin asignar
+
+Decisión del usuario el 2026-12-14: la asignación de dominios se hace al entrar en el proyecto, y la propone el agente. No está hecha.
+
+Al empezar a trabajar en esta carpeta, propone al usuario qué dominios de los 26 alimenta, usa o valida el proyecto en curso. No los des por asignados y no edites el atlas hasta que lo confirme.
+
+Proyectos en esta carpeta:
+
+- Radio Micelio: Universo narrativo, divulgación, cultura y experimentación
+  - **Asignados el 2026-12-22** (confirmado por el usuario, a partir de la utilidad Documentales de comic-stage): d05 Ecología, d04 Botánica, d03 Zoología, d20 Lingüística, d22 Artes escénicas y visuales, d26 Educación, ciencia e innovación. Si otra parte del proyecto alimenta más dominios (p. ej. d19 Música en MIDI), se proponen al entrar en ella.
+- Inventrolla / INABA / WTF: Tecnología, sociedad, medioambiente y simulación
+  - **Asignados el 2026-12-16** (confirmado por el usuario): d24 Geografía, d17 Automoción y movilidad, d05 Ecología, d18 Energía, d25 Sociedad/economía/política, d21 Literatura y narrativa, d13 Informática.
+
+Esas frases dicen qué aporta cada uno según el texto de origen. No son la lista de dominios.
+
+Atlas: `/Users/ivansimo/Documents/AIRAM_STUDIO/ontology/atlas/atlas.json` (`proyectos_fuente`).

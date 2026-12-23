@@ -1,0 +1,113 @@
+{
+ "comprobaciones": {
+  "campo-libreta/arbol": {
+   "estado": "falla",
+   "fecha": "2026-12-15T17:48:17+01:00",
+   "hito": "campo-libreta",
+   "nota": "aparezco sobre un arbol y no me puedo mover",
+   "texto": "A en el árbol con cinta: especies de árboles registradas en GBIF (científico y común)",
+   "titulo": "X7 · Analizar el bosque (Monfragüe y las Dehesas del Entorno)",
+   "version": "455d482"
+  },
+  "taller-bill/precio": {
+   "estado": "pendiente",
+   "fecha": "2026-12-15T17:04:14+01:00",
+   "hito": "taller-bill",
+   "nota": "",
+   "texto": "Con menos de 120 €, no fía; con 120 € o más, pregunta (A: sí, B: no)",
+   "titulo": "Z5 · Taller de Bill el Púas: camperizar la furgo",
+   "version": "c2d439f"
+  },
+  "taller-bill/puerta": {
+   "estado": "falla",
+   "fecha": "2026-12-15T17:04:49+01:00",
+   "hito": "taller-bill",
+   "nota": "Parece que entro en el taller pero no aparezco dentro y no sé dodne estoy ni a donde me muevo",
+   "texto": "Aparcas y entras a pie por la puerta sur",
+   "titulo": "Z5 · Taller de Bill el Púas: camperizar la furgo",
+   "version": "c2d439f"
+  }
+ },
+ "historial": [
+  {
+   "comprobacion": "puerta",
+   "estado": "pendiente",
+   "fecha": "2026-12-15T17:03:17+01:00",
+   "hito": "taller-bill",
+   "nota": "",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "precio",
+   "estado": "pendiente",
+   "fecha": "2026-12-15T17:04:13+01:00",
+   "hito": "taller-bill",
+   "nota": "",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "precio",
+   "estado": "pendiente",
+   "fecha": "2026-12-15T17:04:14+01:00",
+   "hito": "taller-bill",
+   "nota": "",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "precio",
+   "estado": "pendiente",
+   "fecha": "2026-12-15T17:04:14+01:00",
+   "hito": "taller-bill",
+   "nota": "",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "puerta",
+   "estado": "pendiente",
+   "fecha": "2026-12-15T17:04:40+01:00",
+   "hito": "taller-bill",
+   "nota": "Parece que entro en el taller pero no aparezco dentro y no sé dodne estoy ni a donde me muevo",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "puerta",
+   "estado": "pendiente",
+   "fecha": "2026-12-15T17:04:45+01:00",
+   "hito": "taller-bill",
+   "nota": "Parece que entro en el taller pero no aparezco dentro y no sé dodne estoy ni a donde me muevo",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "puerta",
+   "estado": "ok",
+   "fecha": "2026-12-15T17:04:46+01:00",
+   "hito": "taller-bill",
+   "nota": "Parece que entro en el taller pero no aparezco dentro y no sé dodne estoy ni a donde me muevo",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "puerta",
+   "estado": "falla",
+   "fecha": "2026-12-15T17:04:48+01:00",
+   "hito": "taller-bill",
+   "nota": "Parece que entro en el taller pero no aparezco dentro y no sé dodne estoy ni a donde me muevo",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "puerta",
+   "estado": "falla",
+   "fecha": "2026-12-15T17:04:49+01:00",
+   "hito": "taller-bill",
+   "nota": "Parece que entro en el taller pero no aparezco dentro y no sé dodne estoy ni a donde me muevo",
+   "version": "c2d439f"
+  },
+  {
+   "comprobacion": "arbol",
+   "estado": "falla",
+   "fecha": "2026-12-15T17:48:17+01:00",
+   "hito": "campo-libreta",
+   "nota": "aparezco sobre un arbol y no me puedo mover",
+   "version": "455d482"
+  }
+ ]
+}

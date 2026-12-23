@@ -1161,7 +1161,7 @@ class Demo3DTests(unittest.TestCase):
     def test_enlace_desde_el_juego(self):
         html = (SRC / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="demo3d"', html)
-        self.assertIn('href="3d/"', html)
+        self.assertIn('href="3d/#seguir"', html)
 
     def test_puente_con_la_partida(self):
         """nucleo/partida.js: la furgo pasa de píxeles 2D a metros 3D y vuelve al mismo sitio, con la hora."""
@@ -1342,6 +1342,32 @@ class Demo3DTests(unittest.TestCase):
         self.assertIn('id="barrio"', html)
         self.assertTrue((DOCS / RUTA / "mundo" / "barrios.json").exists())
 
+    def test_botones_con_el_nombre_de_cada_dispositivo(self):
+        """El QTE del subsuelo y los textos dicen la tecla real: Z/X en el teclado, ✕/○ (o A/B en Xbox) en el mando."""
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("teclado: { a: 'Z', b: 'X', bici: 'B'", motor)
+        self.assertIn("mando: { a: '✕', b: '○'", motor)
+        self.assertIn("const conTeclas = (t) =>", motor)
+        sub = (SRC / "subsuelo.js").read_text(encoding="utf-8")
+        self.assertIn("c.fillText(N(pide.tecla)", sub)
+        self.assertNotIn("fillText(pide.tecla", sub)
+        datos = (SRC / "datos.js").read_text(encoding="utf-8")
+        self.assertNotIn("pulsa B para montarte", datos)
+
+    def test_animales_con_caja_de_colision(self):
+        """Los animales del mapa del mundo son sólidos para la furgo, para ti a pie y para el tráfico (que frena)."""
+        viaje = (SRC / "viaje.js").read_text(encoding="utf-8")
+        self.assertIn("const CAJA_ANIMAL = {", viaje)
+        for f in ("function animalEn(", "function animalBajoFurgo(", "function asustar("):
+            self.assertIn(f, viaje)
+        self.assertIn("animalEn, animalBajoFurgo, asustar,", viaje)
+        self.assertIn("for (const a of M.animales) if (solido(a)) obst.push(", viaje)
+        self.assertIn("const contraFurgo = J.furgoEnMundo && dentro(nx, ny) && !dentro(a.x, a.y);", viaje)
+        motor = (SRC / "motor.js").read_text(encoding="utf-8")
+        self.assertIn("window.CaravanViaje.animalEn(x * T + 8, y * T + 8, 3)", motor)
+        self.assertIn("V.animalBajoFurgo(x, y, ang)", motor)
+        self.assertIn("if (conejos.some((c) => c !== quien && c.x === x && c.y === y)) return true;", motor)
+
     def test_portada_de_carga_entre_2d_y_3d(self):
         """Entre el 2D y el 3D, una viñeta del cómic publicado tapa el cambio (nucleo/portada.js), sin texto."""
         self.assertIn("nucleo/portada.js", ARCHIVOS)
@@ -1363,3 +1389,57 @@ class Demo3DTests(unittest.TestCase):
         c3d = (SRC_3D / "conduce3d.js").read_text(encoding="utf-8")
         self.assertIn("function irAl2D() { if (Portada) Portada.mostrar();", c3d)
         self.assertNotIn("location.href = '../';\n", c3d.replace("function irAl2D() { if (Portada) Portada.mostrar(); jugando = false; location.href = '../'; }", ""))
+
+
+try:
+    import PIL  # noqa: F401
+    HAY_PIL = True
+except ImportError:            # el python3 de Homebrew no lo trae: esos tests se saltan
+    HAY_PIL = False
+
+
+class SpritesPropiosTests(unittest.TestCase):
+    """Sprites dibujados a mano (juego_sprites.py): se empaquetan sin perder caja ni origen y se publican solo si hay."""
+
+    @unittest.skipUnless(HAY_PIL, "sin Pillow")
+    def test_empaquetar_y_leer(self):
+        import tempfile
+
+        import juego_sprites
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            antes = juego_sprites.PROPIOS
+            juego_sprites.PROPIOS = Path(tmp)
+            try:
+                rojo = Image.new("RGBA", (16, 21), (200, 0, 0, 255))
+                azul = Image.new("RGBA", (32, 20), (0, 0, 200, 128))
+                juego_sprites.guardar_propios({"persona/prota/prota/abajo/0": (rojo, 0, 4), "furgo": (azul, 0, 0)})
+                d = json.loads((Path(tmp) / "propios.json").read_text(encoding="utf-8"))
+                self.assertEqual(d["marcos"]["persona/prota/prota/abajo/0"][2:], [16, 21, 0, 4])
+                leidos = juego_sprites.leer_propios()
+                self.assertEqual(leidos["furgo"][0].getpixel((5, 5)), (0, 0, 200, 128))
+                juego_sprites.guardar_propios({})
+                self.assertFalse((Path(tmp) / "propios.json").exists())
+            finally:
+                juego_sprites.PROPIOS = antes
+
+    def test_se_cargan_en_2d_y_3d(self):
+        self.assertIn("nucleo/sprites.js", ARCHIVOS)
+        for html in (SRC / "index.html", SRC_3D / "index.html"):
+            texto = html.read_text(encoding="utf-8")
+            self.assertIn("__SPRITES_V__", texto, html)
+            self.assertLess(texto.index("nucleo/personas.js"), texto.index("nucleo/sprites.js"), html)
+
+    @unittest.skipUnless(HAY_PIL, "sin Pillow")
+    def test_reducir_detecta_solo_lo_dibujado(self):
+        import juego_sprites
+        from PIL import Image
+
+        original = Image.new("RGBA", (16 * 8, 16 * 8), (0, 0, 0, 0))
+        original.paste((50, 120, 30, 255), (32, 32, 96, 96))
+        igual = juego_sprites._reducir(original, 8, False)
+        self.assertEqual(juego_sprites._distinto(igual, juego_sprites._reducir(original.copy(), 8, False), 24), 0)
+        tocado = original.copy()
+        tocado.paste((250, 250, 0, 255), (0, 0, 40, 40))
+        self.assertGreater(juego_sprites._distinto(juego_sprites._reducir(tocado, 8, False), igual, 24), 2)

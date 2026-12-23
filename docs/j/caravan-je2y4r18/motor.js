@@ -135,7 +135,15 @@
     const teclado = {}, tactil = {}, retenido = {};   // retenido: toques más cortos que un fotograma
     let ahora = {}, antes = {}, ultima = null, joy = null, palanca = null, gatillos = { gas: 0, freno: 0 }, mandoAntes = {};
 
-    const pulsar = (origen, n, v) => { origen[n] = v; if (v) { retenido[n] = true; if (DIRS[n]) ultima = n; } };
+    // Con qué juegas (lo último que has tocado): así los textos dicen «Z» en el teclado, «✕» en el mando y «A» en la
+    // pantalla. En el teclado, la A del juego es Z (o Espacio / Intro) y la B es X (o Esc): la tecla A mueve a la izquierda.
+    let disp = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'tactil' : 'teclado', padXbox = false;
+    const ETIQUETAS = {
+      teclado: { a: 'Z', b: 'X', bici: 'B', palanca: 'Q', dormir: 'N', menu: 'C', mapa: 'M', pausa: 'P', radio: 'R', movil: 'T' },
+      mando: { a: '✕', b: '○', bici: '□', palanca: '△', dormir: 'L3', menu: 'Select', mapa: 'Select', pausa: 'Start', radio: 'L1' },
+      tactil: { a: 'A', b: 'B', palanca: '🔧', dormir: 'D' },
+    };
+    const pulsar = (origen, n, v) => { origen[n] = v; if (v) { retenido[n] = true; if (DIRS[n]) ultima = n; disp = origen === tactil ? 'tactil' : 'teclado'; } };
     window.addEventListener('keydown', (e) => {
       const escribiendo = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
       if (!$('juego').hidden && !enTerminal() && !escribiendo && !e.repeat && !e.metaKey && !e.ctrlKey) {
@@ -199,6 +207,7 @@
       for (const g of lista) {
         if (!g || !g.connected) continue;
         const ps3 = g.mapping !== 'standard' && /054c|playstation|sixaxis|dualshock|sony/i.test(g.id) && g.buttons.length >= 16;
+        padXbox = /xbox|xinput|microsoft/i.test(g.id);
         const M = ps3 ? DS3 : STD;
         if (avisado !== g.id) { avisado = g.id; window.dispatchEvent(new CustomEvent('caravan-mando', { detail: { id: g.id, ps3, mapa: g.mapping } })); }
         const b = (k) => !!(g.buttons[M[k]] && g.buttons[M[k]].pressed);
@@ -225,7 +234,7 @@
       actualizar() {
         antes = ahora;
         const m = mando();
-        for (const n of BOTONES) if (!!m[n] !== !!mandoAntes[n]) Teclas.mando(n, !!m[n]);   // solo botones del mando
+        for (const n of BOTONES) if (!!m[n] !== !!mandoAntes[n]) { Teclas.mando(n, !!m[n]); if (m[n]) disp = 'mando'; }   // solo botones del mando
         mandoAntes = { ...m };
         digital(joy, m); digital(palanca, m);
         ahora = {};
@@ -248,8 +257,16 @@
         return palanca;
       },
       gatillos: () => gatillos,
+      // Cómo se llama el botón `n` en lo que estás usando («Z», «✕», «A»…).
+      nombre(n) {
+        if (disp === 'mando' && padXbox && (n === 'a' || n === 'b')) return n.toUpperCase();
+        return (ETIQUETAS[disp] && ETIQUETAS[disp][n]) || ETIQUETAS.teclado[n] || n.toUpperCase();
+      },
+      get dispositivo() { return disp; },
     };
   })();
+  // {A}, {B}, {bici}… en un texto → el nombre del botón en el dispositivo que estás usando
+  const conTeclas = (t) => t.replace(/\{(A|B|bici|palanca|dormir)\}/g, (_, k) => Entrada.nombre(k.length === 1 ? k.toLowerCase() : k));
 
   // ------------------------------------------------------------------ sin zoom
   // El viewport ya lo pide (user-scalable=no), pero Safari lo ignora: se cortan pellizcos y Ctrl+rueda. El doble toque
@@ -566,7 +583,7 @@
     modulo_h2: '¡Tienes el módulo de hidrógeno! Ahora sal sin que te vean',
     modulo_lidar: 'Tienes un LiDAR. Súbete a la furgo para montarlo',
     lidar: 'LiDAR montado: verás venir los choques',
-    bici: '¡Tienes bici! Fuera, pulsa B para montarte',
+    bici: '¡Tienes bici! Fuera, pulsa {bici} para montarte',
     hidrogeno: '¡La furgo ya va con hidrógeno!',
     goma: 'Tienes una goma elástica',
     horquilla: 'Tienes una horquilla de madera',
@@ -812,6 +829,8 @@
     if (bajoFurgo(x * T + 8, y * T + 8)) return true;
     if (objetoEn(x, y)) return true;
     if (quien === jugador && cocheEn(x * T + 8, y * T + 8, 2)) return true;
+    if (conejos.some((c) => c !== quien && c.x === x && c.y === y)) return true;
+    if (quien === jugador && mapa.mundo && window.CaravanViaje && window.CaravanViaje.animalEn(x * T + 8, y * T + 8, 3)) return true;
     return vivos().some((n) => n !== quien && n.x === x && n.y === y);
   }
 
@@ -1273,7 +1292,7 @@
     if (inventario.bolsas >= MAX_BOLSAS) { rotulo(`🛍 Ya llevas ${MAX_BOLSAS} bolsas. No te caben más.`, 1800); return; }
     inventario.bolsas += 1;
     rotulo(flags.has('bolsa_vista') ? `🛍 Bolsa de basura (${inventario.bolsas}/${MAX_BOLSAS})`
-      : '🛍 Una bolsa de basura. Mantén A y suelta para tirarla a la calzada: el coche que venga frenará en seco.', 3200);
+      : '🛍 Una bolsa de basura. Mantén {A} y suelta para tirarla a la calzada: el coche que venga frenará en seco.', 3200);
     flags.add('bolsa_vista');
     actualizarHud();
   }
@@ -1432,7 +1451,7 @@
     Object.assign(furgo, { mapa: mapaId, x: c.x, y: c.y, ang, rumbo: ang, v: 0 });
     modo = 'furgo'; enBici = false; carga = null;
     gritar('¡ES TUYO!', '#7bd66b', 1.2);
-    rotulo('🚗 Coche robado: corre más que la furgo y contamina más. B parado: bajarte (lo dejas tirado).', 3400);
+    rotulo('🚗 Coche robado: corre más que la furgo y contamina más. {B} parado: bajarte (lo dejas tirado).', 3400);
     actualizarHud();
   }
 
@@ -1815,7 +1834,7 @@
       andar(jugador, dir, (enBici ? PASO_BICI : PASO_PIE) * lento);
     } else if (mapa.mundo && tile(nx, ny) === 'w' && !jugador.avisoRio) {
       jugador.avisoRio = true;
-      rotulo(flags.has('bici') ? 'Monta en la bici (B): en bici sí cruzas el río.' : 'A pie no cruzas este río. Con la bici de Paco, sí (la del ajedrez).', 3200);
+      rotulo(flags.has('bici') ? 'Monta en la bici ({bici}): en bici sí cruzas el río.' : 'A pie no cruzas este río. Con la bici de Paco, sí (la del ajedrez).', 3200);
       jugador.espera = 0.12;
     }
     else jugador.espera = 0.12;                           // chocar no repite el intento en cada fotograma
@@ -2090,7 +2109,7 @@
       alLlegar: () => abrirDialogo([
         'Te echan de la nave a empujones.',
         confiscado ? 'Te quitan el módulo de hidrógeno: vuelve al laboratorio.' : 'Por lo menos no llevabas nada robado.',
-        'Multa: limpiar los tres charcos del patio. Ponte delante de cada uno y pulsa A.',
+        'Multa: limpiar los tres charcos del patio. Ponte delante de cada uno y pulsa {A}.',
       ]) };
   }
 
@@ -2374,6 +2393,8 @@
     return pts;
   }
 
+  // ¿El conejo ya está dentro de la caja de la furgo tal como está ahora? (entonces no la bloquea: que salga él)
+  const conejoBajoFurgo = (c) => contorno(furgo.x, furgo.y, furgo.ang).some(([px, py]) => Math.abs(c.px + 8 - px) < 6 && Math.abs(c.py + 9 - py) < 5);
   function choca(x, y, ang) {
     for (const [px, py] of contorno(x, y, ang)) {
       const tx = Math.floor(px / T), ty = Math.floor(py / T);
@@ -2387,7 +2408,11 @@
       if (bajoAparcada(px, py)) return true;
       const coche = cocheEn(px, py);
       if (coche) { coche.bocina = Math.max(coche.bocina, 0.8); return true; }
+      if (conejos.some((c) => Math.abs(c.px + 8 - px) < 6 && Math.abs(c.py + 9 - py) < 5 && !conejoBajoFurgo(c))) return true;
     }
+    // animales de la carretera: sólidos; si ya estaba debajo (saltó encima, o estaba desmayado), no te deja atascado
+    const V = window.CaravanViaje, an = mapa.mundo && V && V.animalBajoFurgo ? V.animalBajoFurgo(x, y, ang) : null;
+    if (an) { V.asustar(an, x, y); if (V.animalBajoFurgo(furgo.x, furgo.y, furgo.ang) !== an) return true; }
     return false;
   }
 
@@ -2978,7 +3003,7 @@
   // ------------------------------------------------------------------ diálogo (HTML encima del lienzo)
 
   function abrirDialogo(lineas, quien = null, alTerminar = null, pregunta = null) {
-    const txt = lineas.map((l) => l.replaceAll('{nombre}', nombre).replaceAll('{corto}', corto));
+    const txt = lineas.map((l) => conTeclas(l.replaceAll('{nombre}', nombre).replaceAll('{corto}', corto)));
     dialogo = { lineas: txt, i: 0, chars: 0, quien, alTerminar, pintado: -1, pregunta };
     // el hartómetro de quien te manda cosas, debajo de su nombre
     const hb = quien && window.CaravanRecados ? window.CaravanRecados.barra(quien) : null;
@@ -3032,7 +3057,7 @@
   let rotuloTimer;
   function rotulo(texto, ms = 1600) {
     const el = $('rotulo');
-    el.textContent = texto; el.classList.add('visible');
+    el.textContent = conTeclas(texto); el.classList.add('visible');
     clearTimeout(rotuloTimer);
     rotuloTimer = setTimeout(() => el.classList.remove('visible'), ms);
   }
@@ -3199,6 +3224,11 @@
   }
 
   const r = (c, x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+  // Sprites dibujados a mano (nucleo/sprites.js): si hay fotograma propio, se pinta ese y no el de rectángulos.
+  // Al exportar la rejilla no se pintan brillos, sirenas ni aspas (lo que se mueve sigue siendo del juego).
+  const SP = window.CaravanSprites || { pinta: () => false, lienzo: () => null, exportando: false };
+  const propio = (c, clave, x, y) => SP.pinta(c, clave, x, y);
+  const quieto = () => SP.exportando;
   const hash = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0);
   const ARCOIRIS = ['#e43b3b', '#f08a24', '#f3d03b', '#4cb84a', '#2f8fd8', '#4b3cc0', '#a43cc0'];
   const ASFALTO = '#4a4a52', RAYA = '#e8c547';
@@ -3216,23 +3246,36 @@
     ctx.textAlign = 'start';
   }
 
+  function cuerpoKo(c, a, sx, sy) {
+    r(c, sx + 2, sy + 10, 12, 4, a.camisa); r(c, sx + 1, sy + 9, 4, 4, a.piel);
+    r(c, sx + 13, sy + 11, 3, 2, a.pantalon);
+  }
   function dibujarKo(n, sx, sy) {
     sx = Math.round(sx); sy = Math.round(sy);
-    r(ctx, sx + 2, sy + 10, 12, 4, n.aspecto.camisa); r(ctx, sx + 1, sy + 9, 4, 4, n.aspecto.piel);
-    r(ctx, sx + 13, sy + 11, 3, 2, n.aspecto.pantalon);
+    const id = SP.idDe ? SP.idDe(n.aspecto) : null;
+    if (!(id && propio(ctx, `persona/${id}/ko`, sx, sy))) cuerpoKo(ctx, n.aspecto, sx, sy);
     const t = Math.floor(reloj * 4) % 3;
     r(ctx, sx + 2 + t * 3, sy + 4, 2, 2, '#ffd54a');
   }
 
-  function dibujarObjeto(sprite, sx, sy) {
+  function dibujarObjeto(sprite, sx, sy, c = ctx) {
     sx = Math.round(sx); sy = Math.round(sy);
-    const brillo = Math.floor(reloj * 3) % 2;
+    const brillo = !quieto() && Math.floor(reloj * 3) % 2;
+    const faseLidar = Math.floor(reloj * 8) % 4;
+    if (propio(c, sprite === 'lidar' ? `objeto/lidar/${faseLidar}` : `objeto/${OBJETOS_SPRITE.includes(sprite) ? sprite : 'tarjeta'}`, sx, sy)) {
+      if (brillo) r(c, sx + 12, sy + 3, 2, 2, '#fff6a0');
+      return;
+    }
+    const ctxAntes = ctx; ctx = c;
+    try { pintarObjeto(sprite, sx, sy, brillo, faseLidar); } finally { ctx = ctxAntes; }
+  }
+  const OBJETOS_SPRITE = ['tornillo', 'lidar', 'modulo', 'tarjeta'];
+  function pintarObjeto(sprite, sx, sy, brillo, faseLidar) {
     if (sprite === 'tornillo') {
       r(ctx, sx + 6, sy + 7, 4, 2, '#9aa0aa'); r(ctx, sx + 7, sy + 9, 2, 4, '#c8c8d0');
     } else if (sprite === 'lidar') {                 // cabezal giratorio sobre su base
       r(ctx, sx + 3, sy + 10, 10, 4, '#3a3a44'); r(ctx, sx + 5, sy + 4, 6, 7, '#22222a');
-      const fase = Math.floor(reloj * 8) % 4;
-      r(ctx, sx + 5 + [0, 2, 4, 2][fase], sy + 6, 2, 2, '#5fd0f0');
+      r(ctx, sx + 5 + [0, 2, 4, 2][faseLidar], sy + 6, 2, 2, '#5fd0f0');
       if (brillo) r(ctx, sx + 6, sy + 3, 4, 1, '#e53935');
     } else if (sprite === 'modulo') {
       r(ctx, sx + 2, sy + 4, 12, 10, '#e8e8ef'); r(ctx, sx + 3, sy + 5, 5, 8, '#e05a7a');
@@ -3245,6 +3288,7 @@
 
   function dibujarBici(x, y, dir) {
     x = Math.round(x); y = Math.round(y);
+    if (propio(ctx, `bici/${dir}`, x, y)) return;
     const rueda = (cx, cy) => { r(ctx, cx - 2, cy - 2, 5, 5, '#1d1b24'); r(ctx, cx - 1, cy - 1, 3, 3, '#9aa0aa'); };
     if (dir === 'izquierda' || dir === 'derecha') {
       rueda(x + 3, y + 13); rueda(x + 13, y + 13);
@@ -3292,6 +3336,7 @@
   }
 
   function dibujarTile(ch, x, y, sx, sy) {
+    if (propio(ctx, `casilla/${ch}`, sx, sy)) return;
     switch (ch) {
       case '2': {                     // tierra del subsuelo, con hilos de micelio viejo
         r(ctx, sx, sy, 16, 16, '#2a2018');
@@ -3576,12 +3621,16 @@
     const izq = dir === 'izquierda';
     const f = (dx, w) => (izq ? 16 - dx - w : dx);
     if (sombra) r(c, x + 3, y + 14 + (fase ? 1 : 0), 10, 2, 'rgba(0,0,0,.25)');
+    if (propio(c, `conejo${mutante ? '-mutante' : ''}/${izq ? 'izquierda' : 'derecha'}/${fase ? 1 : 0}`, x, y)) {
+      if (mutante) hilos(c, x, y - 1, x + y);
+      return;
+    }
     const pelo = mutante ? '#e8ecd8' : '#f4f4f4';
     r(c, x + f(3, 8), y + 9, 8, 5, pelo);
     r(c, x + f(9, 5), y + 6, 5, 5, pelo);
     r(c, x + f(10, 1), y + 2, 1, 4, pelo); r(c, x + f(12, 1), y + 3, 1, 3, pelo);
     r(c, x + f(12, 1), y + 8, 1, 1, mutante ? '#39ff14' : '#e05a7a');
-    if (mutante) { r(c, x + f(5, 3), y + 10, 3, 2, '#b8d88a'); hilos(c, x, y - 1, x + y); }   // micelio en las patas
+    if (mutante) { r(c, x + f(5, 3), y + 10, 3, 2, '#b8d88a'); if (!quieto()) hilos(c, x, y - 1, x + y); }   // micelio en las patas
     r(c, x + f(2, 2), y + 10, 2, 2, '#ffffff');
   }
 
@@ -3592,6 +3641,8 @@
     const f = (dx, w) => (izq ? 16 - dx - w : dx);
     if (sombra) r(c, x + 2, y + 14 + (fase ? 1 : 0), 12, 2, 'rgba(0,0,0,.25)');
     const pelo = '#c8843a', oscuro = '#8a5426';
+    const rabo = () => r(c, x + f(1, 2), y + 6 + ((performance.now() / 120) | 0) % 2, 2, 2, pelo);
+    if (propio(c, `perro/${izq ? 'izquierda' : 'derecha'}/${fase || 0}`, x, y)) { rabo(); return; }
     r(c, x + f(3, 9), y + 8, 9, 4, pelo);                                   // cuerpo
     r(c, x + f(3, 1), y + 12, 1, 2, oscuro); r(c, x + f(6, 1), y + 12 - (fase === 1 ? 1 : 0), 1, 2, oscuro);
     r(c, x + f(9, 1), y + 12 - (fase === 2 ? 1 : 0), 1, 2, oscuro); r(c, x + f(11, 1), y + 12, 1, 2, oscuro);
@@ -3599,11 +3650,13 @@
     r(c, x + f(10, 1), y + 4, 1, 4, oscuro);                                // oreja caída
     r(c, x + f(14, 1), y + 6, 1, 1, '#1d1b24');                             // hocico
     r(c, x + f(12, 1), y + 5, 1, 1, '#1d1b24');                             // ojo
-    r(c, x + f(1, 2), y + 6 + ((performance.now() / 120) | 0) % 2, 2, 2, pelo); // rabo
+    if (!quieto()) rabo();
   }
 
   // Coches del tráfico, vistos desde arriba (morro a la derecha): grises, negros de la IMT, reparto y patrulla.
   function crearSpriteCoche(tipo) {
+    const propioCoche = SP.lienzo(`coche/${tipo}`);
+    if (propioCoche) return propioCoche;
     const cv = document.createElement('canvas');
     cv.width = 24; cv.height = 14;
     const c = cv.getContext('2d');
@@ -3662,22 +3715,28 @@
   // Ambulancia chunga: furgoneta blanca con óxido, la raya roja desteñida y una sirena que no gira.
   function dibujarAmbulancia(x, y) {
     x = Math.round(x); y = Math.round(y);
+    const sirena = () => r(ctx, x - 1, y - 10, 4, 2, Math.floor(reloj * 2) % 2 ? '#3a6ad8' : '#6a6a7a');
+    if (propio(ctx, 'ambulancia', x, y)) { sirena(); return; }
     r(ctx, x - 15, y + 6, 30, 3, 'rgba(0,0,0,.25)');
     r(ctx, x - 15, y - 8, 30, 15, '#d9d6cc'); r(ctx, x + 8, y - 6, 7, 11, '#a9c8d8');
     r(ctx, x - 15, y - 1, 23, 3, '#b8574e'); r(ctx, x - 6, y - 7, 2, 5, '#c43a3a'); r(ctx, x - 8, y - 5, 6, 2, '#c43a3a');
     r(ctx, x - 13, y + 3, 4, 2, '#8a5a30'); r(ctx, x + 2, y - 8, 3, 2, '#8a5a30'); r(ctx, x - 2, y + 4, 2, 1, '#8a5a30');
     r(ctx, x - 11, y + 7, 5, 3, '#1d1b24'); r(ctx, x + 6, y + 7, 5, 3, '#1d1b24');
-    r(ctx, x - 1, y - 10, 4, 2, Math.floor(reloj * 2) % 2 ? '#3a6ad8' : '#6a6a7a');
+    if (!quieto()) sirena();
   }
 
   // Dron de la sanidad privada: blanco, con cruz verde y foco.
+  function cuerpoDronSalud(c, x, hy) {
+    r(c, x - 7, hy, 14, 6, '#f2f4f6'); r(c, x - 1, hy + 1, 2, 4, '#2fbf5a'); r(c, x - 2, hy + 2, 4, 2, '#2fbf5a');
+  }
   function dibujarDronSalud(x, y, t) {
     x = Math.round(x); y = Math.round(y);
     ctx.fillStyle = 'rgba(120,255,160,0.18)';
     ctx.beginPath(); ctx.ellipse(x, y, 14, 9, 0, 0, Math.PI * 2); ctx.fill();
     const hy = y - 24;
     r(ctx, x - 4, y - 1, 8, 2, 'rgba(0,0,0,.25)');
-    r(ctx, x - 7, hy, 14, 6, '#f2f4f6'); r(ctx, x - 1, hy + 1, 2, 4, '#2fbf5a'); r(ctx, x - 2, hy + 2, 4, 2, '#2fbf5a');
+    if (!propio(ctx, 'dron-salud', x, hy)) cuerpoDronSalud(ctx, x, hy);
+    if (quieto()) return;
     const aspa = Math.floor(t * 22) % 2 ? 6 : 3;
     for (const ax of [-9, 9]) r(ctx, x + ax - Math.floor(aspa / 2), hy - 1, aspa, 1, '#c8ccd2');
   }
@@ -3704,15 +3763,21 @@
     ctx.beginPath(); ctx.ellipse(x, y, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
     const hy = y - 26;                                // en el aire, con su sombra en el suelo
     r(ctx, x - 4, y - 1, 8, 2, 'rgba(0,0,0,.25)');
-    r(ctx, x - 5, hy, 10, 4, '#2e2e36'); r(ctx, x - 2, hy + 4, 4, 2, '#1d1b24');
+    if (!propio(ctx, delInaba ? 'dron-inaba' : 'dron', x, hy)) cuerpoDron(ctx, x, hy, delInaba);
+    if (quieto()) return;
     const aspa = Math.floor(d.t * 20) % 2 ? 5 : 3;
     for (const [ax, ay] of [[-7, -1], [7, -1]]) r(ctx, x + ax - Math.floor(aspa / 2), hy + ay, aspa, 1, '#9aa0aa');
     if (Math.floor(d.t * 3) % 2) r(ctx, x - 1, hy + 1, 2, 2, '#e53935');
-    if (delInaba) { r(ctx, x - 5, hy + 2, 2, 2, '#7b3fbf'); r(ctx, x + 3, hy + 2, 2, 2, '#ffcc00'); }
+  }
+  function cuerpoDron(c, x, hy, delInaba) {
+    r(c, x - 5, hy, 10, 4, '#2e2e36'); r(c, x - 2, hy + 4, 4, 2, '#1d1b24');
+    if (delInaba) { r(c, x - 5, hy + 2, 2, 2, '#7b3fbf'); r(c, x + 3, hy + 2, 2, 2, '#ffcc00'); }
   }
 
   // La furgo vista desde arriba (morro hacia la derecha), pintada una vez y girada al dibujar.
   function crearSpriteFurgo() {
+    const propiaFurgo = SP.lienzo('furgo');
+    if (propiaFurgo) return propiaFurgo;
     const cv = document.createElement('canvas');
     cv.width = 32; cv.height = 20;
     const c = cv.getContext('2d');
@@ -3757,6 +3822,7 @@
   function dibujarBolsa(x, y, t) {
     if (t < 3 && Math.floor(t * 6) % 2) return;     // parpadea antes de que alguien la quite
     x = Math.round(x); y = Math.round(y);
+    if (propio(ctx, 'bolsa', x, y)) return;
     r(ctx, x - 4, y + 3, 9, 2, 'rgba(0,0,0,.3)');
     r(ctx, x - 4, y - 2, 8, 6, '#1d1b24'); r(ctx, x - 3, y - 4, 6, 2, '#1d1b24'); r(ctx, x - 1, y - 6, 2, 2, '#3a3844');
     r(ctx, x - 2, y - 1, 2, 1, '#4a4858');
@@ -3786,7 +3852,7 @@
     if (robo && robo.fase === 'paliza') {
       ctx.fillStyle = `rgba(140,0,40,${0.55 * Math.min(1, robo.t / 0.25)})`; ctx.fillRect(0, 0, W, H);
       textoGrande('PALIZA', W / 2, H / 2 - 12, 24 + Math.sin(reloj * 10) * 2, Math.floor(reloj * 8) % 2 ? '#ff3df0' : '#ffffff', Math.sin(reloj * 3) * 0.07);
-      if (robo.t > 0.35) textoGrande('A: otra vez  ·  B: dejarlo', W / 2, H / 2 + 14, 8, '#f2ead8');
+      if (robo.t > 0.35) textoGrande(`${Entrada.nombre('a')}: otra vez  ·  ${Entrada.nombre('b')}: dejarlo`, W / 2, H / 2 + 14, 8, '#f2ead8');
     }
     let fila = 0;
     for (const g of gritos) {
@@ -3800,6 +3866,70 @@
     ctx.globalAlpha = 1;
     if (comboPie.t > 0 && comboPie.mult > 1) textoGrande(`x${comboPie.mult}  ${comboPie.total.toLocaleString('es-ES')}`, W - 40, 14, 9, '#ffd54a');
   }
+
+  // ------------------------------------------------------------------ catálogo de sprites (juego_sprites.py exportar)
+  // Cada fotograma con su caja (w × h) y su origen (ox, oy): lo que se dibuje encima en la rejilla vuelve al mismo sitio.
+  function catalogarSprites() {
+    if (!SP.catalogar) return;
+    SP.aspectos('conductores', CONDUCTORES.map((a, i) => [String(i), `Conductor ${i + 1}`, a]));
+    SP.ko((c, a, x, y) => cuerpoKo(c, a, x, y));
+    // las funciones que pintan sobre `ctx`: se les cambia el lienzo un momento
+    const en = (fn) => (c, x, y) => { const antes = ctx; ctx = c; try { fn(x, y); } finally { ctx = antes; } };
+    const lados = ['izquierda', 'derecha'];
+    const marco = (clave, etiqueta, w, h, ox, oy, pintar) => ({ clave, etiqueta, w, h, ox, oy, pintar });
+    SP.catalogar('animales', [
+      { id: 'conejo', nombre: 'Conejo', marcos: lados.flatMap((d) => [0, 1].map((f) => marco(`conejo/${d}/${f}`, `${d.slice(0, 3)} ${f}`, 16, 16, 0, 0, (c, x, y) => dibujarConejo(c, x, y, d, f, false, false)))) },
+      { id: 'conejo-mutante', nombre: 'Conejo mutante', marcos: lados.flatMap((d) => [0, 1].map((f) => marco(`conejo-mutante/${d}/${f}`, `${d.slice(0, 3)} ${f}`, 16, 16, 0, 0, (c, x, y) => dibujarConejo(c, x, y, d, f, false, true)))) },
+      { id: 'perro', nombre: 'Perro del tío Pedro (el rabo lo mueve el juego)', marcos: lados.flatMap((d) => [0, 1, 2].map((f) => marco(`perro/${d}/${f}`, `${d.slice(0, 3)} ${f}`, 16, 16, 0, 0, (c, x, y) => dibujarPerro(c, x, y, d, f, false)))) },
+    ]);
+    SP.catalogar('vehiculos', [
+      { id: 'furgo', nombre: 'La furgo (vista desde arriba, morro a la derecha)', marcos: [marco('furgo', 'furgo', 32, 20, 0, 0, (c) => c.drawImage(crearSpriteFurgo(), 0, 0))] },
+      { id: 'coches', nombre: 'Coches (morro a la derecha)', marcos: ['gris', 'imt', 'reparto', 'patrulla'].map((t) => marco(`coche/${t}`, t, 24, 14, 0, 0, (c) => c.drawImage(crearSpriteCoche(t), 0, 0))) },
+      { id: 'bici', nombre: 'Bici', marcos: ['abajo', 'izquierda', 'derecha', 'arriba'].map((d) => marco(`bici/${d}`, d, 16, 18, 0, 0, en((x, y) => dibujarBici(x, y, d)))) },
+      { id: 'ambulancia', nombre: 'Ambulancia chunga (la sirena la pone el juego)', marcos: [marco('ambulancia', 'ambulancia', 30, 21, 15, 10, en((x, y) => dibujarAmbulancia(x, y)))] },
+      { id: 'drones', nombre: 'Drones (solo el cuerpo: aspas y luz las pone el juego)', marcos: [
+        marco('dron', 'vigilancia', 10, 6, 5, 0, (c, x, y) => cuerpoDron(c, x, y, false)),
+        marco('dron-inaba', 'INABA', 10, 6, 5, 0, (c, x, y) => cuerpoDron(c, x, y, true)),
+        marco('dron-salud', 'salud privada', 14, 6, 7, 0, (c, x, y) => cuerpoDronSalud(c, x, y)),
+      ] },
+      { id: 'bolsa', nombre: 'Bolsa de basura (en el suelo)', marcos: [marco('bolsa', 'bolsa', 10, 11, 4, 6, en((x, y) => dibujarBolsa(x, y, 10)))] },
+    ]);
+    SP.catalogar('objetos', [
+      { id: 'objetos', nombre: 'Objetos (el destello lo pone el juego)', marcos: [
+        ...['tornillo', 'modulo', 'tarjeta'].map((o) => marco(`objeto/${o}`, o, 16, 16, 0, 0, (c, x, y) => dibujarObjeto(o, x, y, c))),
+        ...[0, 1, 2, 3].map((f) => marco(`objeto/lidar/${f}`, `lidar ${f}`, 16, 16, 0, 0, (c, x, y) => { const rel = reloj; reloj = f / 8 + 0.01; try { dibujarObjeto('lidar', x, y, c); } finally { reloj = rel; } })),
+      ] },
+    ]);
+    // Casillas: todas las de la leyenda y las que salen en algún mapa. Se pintan en un mapa de 3 × 3 de la misma
+    // casilla, para que las que miran a sus vecinas (carreteras, río, barandillas) salgan enteras.
+    const chars = new Set([...Object.keys(D.tiles || {})]);
+    for (const m of Object.values(D.mapas || {})) for (const fila of m.filas || []) for (const ch of fila) chars.add(ch);
+    chars.delete(' ');
+    const casilla = (ch) => (c, x, y) => {
+      const antes = { ctx, mapa, mapaId, cambios };
+      ctx = c; mapa = { filas: [ch.repeat(3), ch.repeat(3), ch.repeat(3)] }; mapaId = '__sprites'; cambios = {};
+      pisado.__sprites = {};
+      try { dibujarTile(ch, 1, 1, x, y); } finally { ({ ctx, mapa, mapaId, cambios } = antes); delete pisado.__sprites; }
+    };
+    // las del mapa de España las pinta viaje.js: aquí caerían en el negro por defecto y no se exportan
+    const prueba = document.createElement('canvas'); prueba.width = 16; prueba.height = 21;
+    const pc = prueba.getContext('2d');
+    for (const ch of [...chars]) {
+      pc.clearRect(0, 0, 16, 21);
+      try { casilla(ch)(pc, 0, 5); } catch (e) { chars.delete(ch); continue; }
+      const px = pc.getImageData(0, 5, 16, 16).data;
+      let negro = true;
+      for (let i = 0; i < px.length && negro; i += 4) negro = px[i] === 0 && px[i + 1] === 0 && px[i + 2] === 0 && px[i + 3] === 255;
+      if (negro) chars.delete(ch);
+    }
+    SP.catalogar('casillas', [...chars].sort().map((ch) => ({
+      id: `casilla-${ch}`, nombre: `«${ch}» ${(D.tiles || {})[ch] || ''}`.trim(),
+      marcos: [marco(`casilla/${ch}`, '16 × 16 (+5 arriba)', 16, 21, 0, 5, casilla(ch))],
+    })));
+  }
+  catalogarSprites();
+  // Cuando llegan los sprites propios, la furgo y los coches (que se pintan una vez) se vuelven a crear.
+  window.addEventListener('caravan-sprites', () => { spritesCoche = null; if (spriteFurgo) spriteFurgo = crearSpriteFurgo(); });
 
   // Solo en local: estado y atajos para las pruebas automáticas. En la web publicada no existe.
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
@@ -3844,6 +3974,8 @@
       cochesCerca: () => cochesRobables().map((c) => ({ x: Math.round(c.x), y: Math.round(c.y), v: Math.round(c.v), porBolsa: !!c.porBolsa, tipo: c.tipo, ang: +(c.ang ?? angCoche(c)).toFixed(2), robando: !!c.robando })),
       // Hitos de prueba: la partida tal cual está guardada, y cargar otra (null = desde cero) recargando la página.
       partida: () => leerPartida(),
+      // Rejilla de sprites para dibujar encima (juego_sprites.py exportar): PNG en data URL + el JSON de posiciones.
+      sprites: (op) => { const r = SP.exportar(op); return { json: r.json, paginas: r.paginas.map((cv) => cv.toDataURL('image/png')) }; },
       cargarPartida: (p) => {
         borrando = true;           // que el guardado automático no la pise al salir
         try { if (p) localStorage.setItem(PARTIDA, JSON.stringify(p)); else localStorage.removeItem(PARTIDA); } catch (e) { /* nada */ }

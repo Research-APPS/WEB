@@ -189,7 +189,7 @@ window.CaravanPantallas = (() => {
     montar('comandos', `<div class="comandos-caja"><h2>Comandos</h2>
       <table><thead><tr><th>Para</th><th>Teclado</th><th>Mando</th><th>Táctil</th></tr></thead>
       <tbody>${COMANDOS.map((f) => `<tr>${f.map((c, i) => (i ? `<td><kbd>${c}</kbd></td>` : `<td>${c}</td>`)).join('')}</tr>`).join('')}</tbody></table>
-      <p>Basura: a pie o en bici, pasa por encima; en la furgo, arrímate despacio y pulsa A. Se lleva al centro de reciclaje de WTF. Animales desmayados por el humo: al hospital de fauna de WTF. Atropellos: con dinero viene el dron del seguro privado; sin dinero, la ambulancia chunga. Cada choque rompe un poco la furgo (🔧 %): Bill el Púas la arregla en Mérida. En los campamentos de WTF tu huella baja sola, despacio. Con micelio en los pies dejas un rastro que se vuelve negro: si hay demasiado negro a la vez, la tierra te traga.</p>
+      <p>Basura: a pie o en bici, pasa por encima; en la furgo, arrímate despacio y pulsa A (Z o Espacio en el teclado, ✕ en el mando). Se lleva al centro de reciclaje de WTF. Animales desmayados por el humo: al hospital de fauna de WTF. Atropellos: con dinero viene el dron del seguro privado; sin dinero, la ambulancia chunga. Cada choque rompe un poco la furgo (🔧 %): Bill el Púas la arregla en Mérida. En los campamentos de WTF tu huella baja sola, despacio. Con micelio en los pies dejas un rastro que se vuelve negro: si hay demasiado negro a la vez, la tierra te traga.</p>
       <button type="button" data-volver>◀ Volver</button></div>`);
     raiz.querySelector('[data-volver]').addEventListener('click', () => abrir(menuPausa ? 'pausa' : 'menu'));
     return true;

@@ -10,6 +10,8 @@ window.CaravanPersonas = (() => {
   const r = (c, x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
 
   function dibujar(c, a, x, y, dir, fase, sombra, reloj = 0) {
+    // ¿Hay un sprite dibujado a mano para este aspecto? (nucleo/sprites.js, juego_sprites.py importar)
+    if (window.CaravanSprites && window.CaravanSprites.persona(c, a, x, y, dir, fase, sombra)) return;
     x = Math.round(x); y = Math.round(y);
     const bote = fase ? 1 : 0;
     if (sombra) r(c, x + 3, y + 15, 10, 2, 'rgba(0,0,0,.25)');

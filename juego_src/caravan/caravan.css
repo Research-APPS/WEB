@@ -408,3 +408,20 @@ body.vertical .b-radio { right: 100px; }
 /* subsuelo: meditar */
 .meditar-texto { margin: 0; padding: 6px 10px; background: #07050ae6; border: 2px solid #6a3fa0; border-radius: 6px;
   color: #e8dcff; font-size: clamp(11px, 1.9vw, 15px); text-align: center; }
+
+/* Tren de los sueños */
+.tren-panel { position: fixed; inset: 0; z-index: 40; background: #14121acc; display: grid; place-items: center; padding: 16px; }
+.tren-caja { width: min(640px, 96vw); max-height: 92vh; overflow: auto; background: #1b1824; border: 2px solid #c9a227;
+  border-radius: 8px; padding: 12px 14px 16px; color: #f2ead8; }
+.tren-caja header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tren-caja header button, .tren-acciones button, .tren-escena button, #tren-lista button {
+  font: inherit; color: #14121a; background: #ffd54a; border: 0; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+.tren-mapa-nota, #tren-lista small { display: block; font-size: 12px; opacity: .8; margin: 4px 0 8px; }
+#tren-mapa { width: 100%; height: auto; background: #1b2430; border: 1px solid #c9a22755; }
+#tren-lista { margin: 8px 0; padding-left: 0; list-style: none; }
+#tren-lista li { margin: 0 0 8px; }
+#tren-lista button { background: #2c2440; color: #f2ead8; border: 1px solid #c9a227; }
+.tren-acciones { display: flex; gap: 8px; margin: 8px 0; }
+.tren-escena { border-top: 1px solid #c9a22755; padding-top: 8px; }
+#tren-quien { margin: 0 0 4px; color: #ffd54a; font-size: 13px; }
+#tren-texto { margin: 0 0 8px; line-height: 1.4; }

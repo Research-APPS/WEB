@@ -783,9 +783,9 @@ window.CARAVAN = {
           id: "paco", nombre: "Paco", x: 6, y: 3, dir: "izquierda",
           aspecto: { pelo: "#6a4a2a", piel: "#e9b58c", camisa: "#2f4f8a", pantalon: "#2f3f8a", gorra: "#f3c53b" },
           dialogos: [
-            { si: "bici", lineas: ["La bici es tuya. Fuera, pulsa B para montarte. No echa humo, ¡y te baja la huella!"] },
+            { si: "bici", lineas: ["La bici es tuya. Fuera, pulsa {bici} para montarte. No echa humo, ¡y te baja la huella!"] },
             { escena: "ajedrez", op: { rival: "Paco", nivel: 1 }, gana: "bici",
-              alGanar: ["Jaque mate… ¿a mí? Vale, vale. Te dejo mi bici: yo ya voy en patinete.", "Fuera, pulsa B para montarte."],
+              alGanar: ["Jaque mate… ¿a mí? Vale, vale. Te dejo mi bici: yo ya voy en patinete.", "Fuera, pulsa {bici} para montarte."],
               alPerder: ["¡Ja! Vuelve cuando quieras la revancha."],
               lineas: ["Estoy en mi descanso. ¿Una partida de ajedrez?", "Si me ganas, te dejo mi bici. Yo ya voy en patinete."] },
           ],
@@ -1174,7 +1174,7 @@ window.CARAVAN = {
           { si: "ausente", lineas: ["(No hay nadie a quien preguntar.)"] },
           { si: "!tarea1", hace: "tarea1", lineas: [
             "Primera tarea: en el pasillo B hay tres charcos de residuos.",
-            "Límpialos. Ponte delante de cada uno y pulsa A. Y no los pises, que luego dejas huellas fluorescentes.",
+            "Límpialos. Ponte delante de cada uno y pulsa {A}. Y no los pises, que luego dejas huellas fluorescentes.",
           ] },
           { si: "!tarea1_hecha", lineas: ["¿Los tres charcos del pasillo B? Pues no lo parece."] },
           { si: "!tarea2", hace: "tarea2", lineas: [

@@ -1,4 +1,5 @@
 // CAR(A)VAN · el subsuelo: meditar para salir (A y B a tiempo) y, si no sale, game over.
+// En pantalla, cada botón con el nombre que tiene en lo que usas: Z / X en el teclado, ✕ / ○ en el mando, A / B en el móvil.
 // Lo abre motor.js desde el hueco del fondo del mapa «subsuelo» (datos.js). Configuración: CARAVAN.subsuelo.
 (() => {
   const E = (window.CaravanEscenas = window.CaravanEscenas || {});
@@ -8,7 +9,8 @@
   E.meditar = (API, op, fin) => {
     const RONDAS = op.rondas || 10, FALLOS = op.fallos || 3, VENTANA = op.ventana || 1.25;
     const ui = API.ui();
-    ui.innerHTML = '<p class="meditar-texto">Te sientas. Las teles no se callan. Respira… y cuando aparezca A o B en el círculo, púlsala antes de que se cierre.</p>';
+    const N = (k) => API.Entrada.nombre(k);
+    ui.innerHTML = `<p class="meditar-texto">Te sientas. Las teles no se callan. Respira… y cuando aparezca ${N('a')} o ${N('b')} en el círculo, púlsala antes de que se cierre.</p>`;
     const texto = ui.querySelector('.meditar-texto');
     let t = 0, fase = 'intro', espera = 3, pide = null, aciertos = 0, fallos = 0, flash = null, hecho = 0;
     const FRASES = ['Inspira…', 'Suelta el aire…', 'Las teles siguen. Tú, no.', 'Nota los pies. Sin micelio.', 'Inspira…', 'Suelta…'];
@@ -73,7 +75,7 @@
           c.fillStyle = pide.tecla === 'a' ? '#ff4d3d' : '#d8d2e8';
           c.beginPath(); c.arc(cx, cy, 16, 0, Math.PI * 2); c.fill();
           c.fillStyle = '#14121a'; c.font = 'bold 18px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.fillText(pide.tecla.toUpperCase(), cx, cy + 1);
+          c.fillText(N(pide.tecla), cx, cy + 1);
           c.textBaseline = 'alphabetic';
         }
         if (flash) {
@@ -113,7 +115,7 @@
         c.fillStyle = '#14121a'; c.font = 'bold 22px monospace'; c.fillText('HAS MUERTO', W / 2 + 2, H / 2 - 8);
         c.fillStyle = Math.floor(t * 4) % 2 ? '#c0392b' : '#ff2a4a'; c.fillText('HAS MUERTO', W / 2, H / 2 - 10);
         c.fillStyle = '#9aa0aa'; c.font = '8px monospace'; c.fillText('La tierra se queda contigo.', W / 2, H / 2 + 10);
-        if (listo) { c.fillStyle = '#f2ead8'; c.fillText('A: empezar de nuevo (la partida se borra)', W / 2, H / 2 + 34); }
+        if (listo) { c.fillStyle = '#f2ead8'; c.fillText(`${API.Entrada.nombre('a')}: empezar de nuevo (la partida se borra)`, W / 2, H / 2 + 34); }
         c.globalAlpha = 1; c.textAlign = 'start';
       },
     };
